@@ -13,11 +13,12 @@ test("every member route, alias and descendant rejects absent or forged credenti
   }
 });
 
-test("RSC, prefetch and middleware header spoofing do not bypass the guard", async () => {
-  for (const headers of [{ RSC: "1", "Next-Router-Prefetch": "1" }, { "x-middleware-subrequest": "src/proxy:".repeat(5) }, { RSC: "1", Cookie: "buildgen_access=forged" }]) {
-    const r = await f.get("/studio", {}, headers);
-    assert.ok([307, 400, 401, 403].includes(r.status)); assert.doesNotMatch(await r.text(), /GROUND FLOOR PLAN/);
-  }
+test("the standalone API independently denies sessions without provider credentials", async () => {
+  const response = await fetch(f.backendBase + "/api/auth/session");
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).user, null);
+  const health = await fetch(f.backendBase + "/studio");
+  assert.equal(health.status, 404);
 });
 
 test("provider-issued anonymous and unconfirmed identities are not confirmed members", async () => {

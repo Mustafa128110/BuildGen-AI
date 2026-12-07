@@ -1,13 +1,13 @@
 import test, { before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import puppeteer from "puppeteer-core";
+import { launchBrowser } from "../../support/browser.mjs";
 import { startFixture } from "../../auth/support/fixture.mjs";
 
 let fixture, browser, context, page, errors;
 before(async () => {
   fixture = await startFixture();
-  browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+  browser = await launchBrowser();
   mkdirSync("tests/artifacts/features", { recursive: true });
 });
 after(async () => { await browser?.close(); await fixture?.stop(); });
@@ -15,7 +15,7 @@ beforeEach(async () => {
   context = await browser.createBrowserContext(); page = await context.newPage(); errors = [];
   await page.setViewport({ width: 1440, height: 1000 });
   await page.setRequestInterception(true);
-  page.on("request", request => request.url().startsWith(fixture.base) || /fonts\.googleapis\.com|fonts\.gstatic\.com/.test(request.url()) ? request.continue() : request.abort());
+  page.on("request", request => request.url().startsWith(fixture.base) ? request.continue() : request.abort());
   page.on("pageerror", error => errors.push(error.message));
 });
 afterEach(async () => { await context?.close(); assert.deepEqual(errors, []); });

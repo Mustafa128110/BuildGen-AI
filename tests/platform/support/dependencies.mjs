@@ -37,9 +37,11 @@ export function analyzeDependencies(sources) {
       const publicEntry = target && (/^src\/features\/[^/]+\/(page|client|server|contracts|fixtures|api|member-layout|sign-in-modal)\.tsx?$/.test(target) || /^src\/lib\/auth\/(server|http|validation|types)\.ts$/.test(target));
       const draftingAdapter = target && file.startsWith("src/components/cad/") && target === file.replace("src/components/cad/", "src/features/drafting/components/");
       if (specifier.includes("tests/") || specifier.startsWith("node:test")) fail("runtime must not import tests");
-      if (specifier.startsWith("@supabase/") && file !== "src/lib/auth/provider.ts") fail("vendor SDK belongs to the auth provider adapter");
+      if (specifier.startsWith("@supabase/")) fail("vendor SDK belongs to the backend auth provider adapter");
+      if (/^(next|server-only)(\/|$)/.test(specifier)) fail("runtime must be independent of Next.js");
+      if (specifier.split("/").includes("backend")) fail("frontend runtime must use the HTTP API");
       if (/^gsap(?:\/|$)/.test(specifier) && file !== "src/shared/animation.ts") fail("animation configuration belongs to the shared adapter");
-      if (feature && (specifier.startsWith("@/app/") || target?.startsWith("src/app/"))) fail("features must not depend on application routes");
+      if (feature && (specifier.startsWith("@/app") || target === "src/app.tsx" || target?.startsWith("src/app/"))) fail("features must not depend on application routes");
       if (feature && targetFeature && feature !== targetFeature && target !== "src/features/auth/client.ts" && !/\/contracts\.ts$/.test(target)) fail("cross-feature implementation dependency");
       if (!feature && targetFeature && !publicEntry && !draftingAdapter) fail("application consumers must use a public feature entry point");
       if (feature && target && /src\/(context|components|data|types)\//.test(target)) fail("feature must not use a legacy compatibility adapter");
@@ -63,4 +65,4 @@ export function analyzeDependencies(sources) {
   return errors;
 }
 
-export const readSources = () => Object.fromEntries(sourceFiles().map(file => [file, readFileSync(file, "utf8")]));
+export const readSources = () => Object.fromEntries(sourceFiles("frontend/src").map(file => [file.replace(/^frontend\//, ""), readFileSync(file, "utf8")]));

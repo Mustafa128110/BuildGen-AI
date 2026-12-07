@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeReturnTo, isMemberPath, validateCredentials, validateRegistration } from "../../../src/lib/auth/validation.ts";
+import { validateCredentials, validateRegistration } from "../../../backend/src/auth/validation.ts";
+import { safeReturnTo } from "../../../frontend/src/lib/return-to.ts";
+import { isMemberPath } from "../../../frontend/src/lib/feature-registry.ts";
 
 const registration = { fullName: "Alex O'Connor", organization: "Student Studio", email: "  Alex@Example.com ", password: "  Exact Password 42!  ", confirmPassword: "  Exact Password 42!  " };
 

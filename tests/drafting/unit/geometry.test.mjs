@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { snapToGrid, pxToMeters, calculateAreaM2 } from "../../../src/features/drafting/model/geometry.ts";
+import { snapToGrid, pxToMeters, calculateAreaM2 } from "../../../frontend/src/features/drafting/model/geometry.ts";
 
 test("drafting snapping respects enabled state, custom grids and negative coordinates", () => {
   assert.equal(snapToGrid(24, true), 20); assert.equal(snapToGrid(24, false), 24);

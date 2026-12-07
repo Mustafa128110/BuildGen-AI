@@ -1,7 +1,7 @@
 import { registerHooks } from "node:module";
 
-// Test-only resolution for Node's native TS stripping. Production resolution is
-// left to Next.js; no test loader or mocking hook is imported by application code.
+// Test-only resolution for extensionless frontend TypeScript imports. Vite
+// resolves these imports in the browser bundle.
 registerHooks({
   resolve(specifier, context, nextResolve) {
     try { return nextResolve(specifier, context); }

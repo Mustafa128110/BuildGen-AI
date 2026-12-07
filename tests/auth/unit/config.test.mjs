@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readAuthConfiguration } from "../../../src/lib/auth/config.ts";
+import { readAuthConfiguration } from "../../../backend/src/auth/config.ts";
 const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_ANON_KEY: "sb_publishable_example" };
 
 test("uses server configuration and normalizes an API URL", () => {

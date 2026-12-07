@@ -9,13 +9,12 @@ const files = (path) => readdirSync(path, { withFileTypes: true }).flatMap((entr
 test("all existing styles, HTML and public assets are byte-identical to the pre-refactor baseline", () => {
   const baseline = JSON.parse(read("tests/platform/fixtures/ui-baseline.json"));
   for (const [path, hash] of Object.entries(baseline)) {
-    if (path.endsWith(".tsx")) continue;
-    assert.ok(existsSync(path), `UI file was moved: ${path}`);
+    assert.ok(existsSync(path), `UI file is missing: ${path}`);
     assert.equal(createHash("sha256").update(readFileSync(path)).digest("hex"), hash, `UI changed: ${path}`);
   }
 });
 
-test("all original JSX markup is preserved across relocated views and extracted components", () => {
+test("migrated feature views retain their JSX", () => {
   const baseline = JSON.parse(read("tests/platform/fixtures/ui-markup-baseline.json"));
   for (const [original, { destinations, fingerprints }] of Object.entries(baseline)) {
     assert.deepEqual(destinations.flatMap(path => markupFingerprints(read(path))).sort(), fingerprints, `Rendered markup changed: ${original}`);
@@ -23,18 +22,25 @@ test("all original JSX markup is preserved across relocated views and extracted 
 });
 
 test("auth transport uses the public server facade and never invokes the vendor SDK directly", () => {
-  for (const path of files("src/app/api/auth").concat(["src/app/auth/confirm/route.ts"])) {
+  for (const path of files("backend/src/routes")) {
     const source = read(path);
     assert.doesNotMatch(source, /@supabase\/|\.auth\.(signIn|signUp|verifyOtp|signOut|setSession)/, path);
-    assert.match(source, /@\/lib\/auth\/server/, path);
+    assert.match(source, /\.\.\/auth\/server\.ts/, path);
   }
-  assert.match(read("src/lib/auth/server.ts"), /import "server-only"/);
-  assert.match(read("src/proxy.ts"), /isMemberPath\(request.nextUrl.pathname\)/);
 });
 
-test("runtime modules cannot import tests or other features' pages", () => {
-  for (const path of files("src/lib").filter((p) => /\.ts$/.test(p))) {
-    assert.doesNotMatch(read(path), /(?:from|import)\s*[('"].*(?:tests\/|@\/app\/)/, path);
+test("frontend and backend have independent package and runtime dependencies", () => {
+  const frontend = JSON.parse(read("frontend/package.json"));
+  const backend = JSON.parse(read("backend/package.json"));
+  assert.ok(frontend.dependencies.react && frontend.devDependencies.vite);
+  assert.ok(backend.dependencies["@supabase/supabase-js"]);
+  for (const pkg of [frontend, backend]) {
+    const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
+    assert.equal(dependencies.next, undefined);
   }
-  for (const path of ["dashboard", "projects", "studio", "cad", "requirements"]) assert.match(read(`src/app/${path}/layout.tsx`), /MemberLayout/);
+  assert.equal(frontend.dependencies["@supabase/supabase-js"], undefined);
+  assert.equal(backend.dependencies.react, undefined);
+  for (const path of files("backend/src").filter(file => file.endsWith(".ts"))) {
+    assert.doesNotMatch(read(path), /(?:from|import)\s*['"].*(?:frontend\/|tests\/|next(?:\/|['"]))/);
+  }
 });

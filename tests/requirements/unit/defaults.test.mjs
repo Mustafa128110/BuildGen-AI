@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRequirementsDraft } from "../../../src/features/requirements/model/defaults.ts";
+import { createRequirementsDraft } from "../../../frontend/src/features/requirements/model/defaults.ts";
 
 test("requirements drafts preserve the five-room academic brief and connectivity", () => {
   const draft = createRequirementsDraft();

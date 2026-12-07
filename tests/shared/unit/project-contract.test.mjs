@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SAMPLE_PROJECT_REFERENCES, resolveProjectReference } from "../../../src/shared/contracts/project.ts";
+import { SAMPLE_PROJECT_REFERENCES, resolveProjectReference } from "../../../frontend/src/shared/contracts/project.ts";
 
 test("project handoff uses the shared sample identity and returns copies", () => {
   assert.equal(resolveProjectReference("villa-sognate").code, "VS-049");

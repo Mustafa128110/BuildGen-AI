@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { proposeStudioChange } from "../../../src/features/studio/services/copilot.ts";
+import { proposeStudioChange } from "../../../frontend/src/features/studio/services/copilot.ts";
 
 test("studio proposal returns only the requested control changes", () => {
   assert.deepEqual(proposeStudioChange("Add LOUVERS").patch, { louverDensity: 10, diffStatus: "proposed" });

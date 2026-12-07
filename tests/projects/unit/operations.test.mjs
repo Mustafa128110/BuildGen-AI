@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProject, selectProjects } from "../../../src/features/projects/model/operations.ts";
+import { createProject, selectProjects } from "../../../frontend/src/features/projects/model/operations.ts";
 
 const sample = (overrides = {}) => ({ id: "p", title: "Villa", plotCode: "VS-049", subtitle: "Courtyard", zoning: "R-1", category: "Residential", areaNum: 100, lodNum: 200, revisionOrder: 2, ...overrides });
 const input = { newTitle: "A New Plot!", newArea: "1,480", newCategory: "Residential", newZoning: "R-2", newLevels: "3 Levels", newPrompt: "A courtyard", createPreset: "ai" };

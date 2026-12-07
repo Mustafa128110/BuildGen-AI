@@ -1,5 +1,7 @@
 # Application-wide refactor review
 
+> Historical report for the previous Next.js feature refactor. See the [current architecture](architecture.md) and [test guide](../tests/README.md) for the React and API split.
+
 Validated locally on 9 November 2026. This document covers the authentication hardening and application-wide feature refactor included in the release commit.
 
 ## What changed and why

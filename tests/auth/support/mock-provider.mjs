@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 // Test infrastructure ONLY. Faults are real upstream responses to the compiled
 // application; there are no mock flags or bypasses in the production feature.
 export async function startProvider() {
-  const accounts = new Map(), tokens = new Map(), refreshTokens = new Map(), confirmations = new Map();
+  const accounts = new Map(), tokens = new Map(), refreshTokens = new Map(), confirmations = new Map(), emailCodes = new Map();
   const state = { confirmationRequired: false, outage: false, userStatus: 0, profileStatus: 0, logoutStatus: 0,
     tokenStatus: 0, failAfterRefresh: false, failNextUser: false, lastVerification: null, requests: [] };
   function user(record) {
@@ -33,6 +33,14 @@ export async function startProvider() {
       if (!record.confirmed) { confirmations.set("a".repeat(64), record); return reply(200, user(record)); }
       return reply(200, session(record));
     }
+    if (url.pathname === "/auth/v1/otp") {
+      if (!accounts.has(body.email)) {
+        if (!body.create_user) return reply(400, { msg: "User not found" });
+        accounts.set(body.email, { id: randomUUID(), email: body.email, data: body.data, confirmed: false });
+      }
+      emailCodes.set(body.email, String(randomInt(100000, 1000000)));
+      return reply(200, {});
+    }
     if (url.pathname === "/auth/v1/token") {
       if (state.tokenStatus) return reply(state.tokenStatus, { msg: "Token temporarily unavailable" });
       if (url.searchParams.get("grant_type") === "refresh_token") {
@@ -51,6 +59,7 @@ export async function startProvider() {
       if (state.failNextUser) { state.failNextUser = false; return reply(503, { msg: "Verification temporarily unavailable" }); }
       if (state.userStatus) return reply(state.userStatus, { msg: "Verification temporarily unavailable" });
       const record = tokens.get(token);
+      if (record && req.method === "PUT") record.password = body.password;
       return record ? reply(200, user(record)) : reply(401, { msg: "Invalid token", code: "bad_jwt" });
     }
     if (url.pathname === "/auth/v1/logout") {
@@ -59,6 +68,13 @@ export async function startProvider() {
     }
     if (url.pathname === "/auth/v1/verify") {
       state.lastVerification = body.type;
+      if (body.token !== undefined) {
+        const record = accounts.get(body.email);
+        if (!record || body.token !== emailCodes.get(body.email)) return reply(403, { msg: "Expired code", code: "otp_expired" });
+        emailCodes.delete(body.email);
+        record.confirmed = true;
+        return reply(200, session(record));
+      }
       const record = confirmations.get(body.token_hash);
       if (!record) return reply(403, { msg: "Expired link", code: "otp_expired" });
       confirmations.delete(body.token_hash); record.confirmed = true; return reply(200, session(record));
@@ -67,6 +83,6 @@ export async function startProvider() {
     return reply(404, { message: "Unknown test endpoint" });
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return { url: `http://127.0.0.1:${server.address().port}`, state, accounts, session,
+  return { url: `http://127.0.0.1:${server.address().port}`, state, accounts, session, emailCodes,
     async stop() { server.closeAllConnections(); await new Promise((resolve) => server.close(resolve)); } };
 }

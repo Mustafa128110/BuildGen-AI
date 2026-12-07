@@ -13,13 +13,12 @@ export async function freePort() {
   return port;
 }
 
-export async function startApp(environment) {
-  assert.ok(existsSync(".next/BUILD_ID"), "Run npm run build first");
-  const port = await freePort(), base = `http://127.0.0.1:${port}`;
+async function startProcess(directory, entry, environment, readyUrl) {
   let logs = "";
-  const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
+  const child = spawn(process.execPath, [entry], {
+    cwd: directory,
     windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", ...environment },
+    env: { ...process.env, NODE_ENV: "production", ...environment },
   });
   child.stdout.on("data", (v) => { logs += v; });
   child.stderr.on("data", (v) => { logs += v; });
@@ -31,12 +30,27 @@ export async function startApp(environment) {
     const deadline = Date.now() + 25000;
     while (true) {
       if (child.exitCode !== null) throw new Error(logs);
-      try { if ((await fetch(base + "/sign-in")).ok) break; } catch { /* Wait for startup. */ }
+      try { await fetch(readyUrl); break; } catch { /* Wait for startup. */ }
       assert.ok(Date.now() < deadline, logs || "Application startup timed out");
       await delay(100);
     }
-    return { base, stop };
+    return stop;
   } catch (error) { await stop(); throw error; }
+}
+
+export async function startApp(environment) {
+  assert.ok(existsSync("frontend/dist/index.html") && existsSync("backend/dist/index.js"), "Run npm run build first");
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
+  const backendPort = await freePort(), backendBase = `http://127.0.0.1:${backendPort}`;
+  const stopBackend = await startProcess("backend", "dist/index.js", {
+    ...environment, APP_ORIGIN: base, BACKEND_HOST: "127.0.0.1", BACKEND_PORT: String(backendPort),
+  }, backendBase + "/api/auth/session");
+  try {
+    const stopFrontend = await startProcess("frontend", "serve.mjs", {
+      BACKEND_URL: backendBase, FRONTEND_HOST: "127.0.0.1", FRONTEND_PORT: String(port),
+    }, base + "/sign-in");
+    return { base, backendBase, async stop() { await Promise.all([stopFrontend(), stopBackend()]); } };
+  } catch (error) { await stopBackend(); throw error; }
 }
 
 export function cookieHeader(jar = {}) {
