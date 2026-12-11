@@ -17,4 +17,5 @@ The [FYP-I schedule](../project-context.md#fyp-i-implementation-schedule) sets p
 | Verified | Compose API connects to PostgreSQL as `buildgen_app`. The connection probe wrote and read a temporary table. |
 | Implemented | [Password authentication](../features/authentication.md) uses PostgreSQL accounts, unique usernames and emails, readable form validation, and revocable sessions. |
 | Owner follow-up | OTP delivery, verified email enrollment and recovery. |
-| Planned | [Canonical geometry and revisions](decisions/0001-plan-revision-contract.md), then the FYP-I brief-to-3D workflow linked from the feature index. |
+| Implemented and verified | [Canonical geometry and revisions](../features/projects-revisions.md), including PostgreSQL concurrency and two-tab conflict recovery. |
+| Planned | The full FYP-I brief-to-3D workflow linked from the feature index. |

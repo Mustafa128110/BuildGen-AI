@@ -6,6 +6,7 @@ const pages = {
   marketing: lazy(() => import("@/features/marketing/page")),
   auth: lazy(() => import("@/features/auth/page")),
   projects: lazy(() => import("@/features/projects/page")),
+  plans: lazy(() => import("@/features/plan-revisions/page")),
   studio: lazy(() => import("@/features/studio/page")),
   requirements: lazy(() => import("@/features/requirements/page")),
 };
@@ -14,6 +15,7 @@ const routes = new Map<string, ComponentType>([
   ...FEATURE_REGISTRY.marketing.publicRoutes.map(path => [path, pages.marketing] as const),
   ...FEATURE_REGISTRY.auth.publicRoutes.map(path => [path, pages.auth] as const),
   ...FEATURE_REGISTRY.projects.memberRoutes.map(path => [path, pages.projects] as const),
+  ...FEATURE_REGISTRY["plan-revisions"].memberRoutes.map(path => [path, pages.plans] as const),
   ...FEATURE_REGISTRY.studio.memberRoutes.map(path => [path, pages.studio] as const),
   ...FEATURE_REGISTRY.requirements.memberRoutes.map(path => [path, pages.requirements] as const),
 ]);

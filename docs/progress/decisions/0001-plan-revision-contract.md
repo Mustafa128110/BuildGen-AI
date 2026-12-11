@@ -1,20 +1,20 @@
 # 0001 · Canonical plan and revision contract
 
-**Status:** agreed direction. Schema details and persistence design are open until the foundation or first consuming feature chat.
+**Status:** implemented for version 1 and verified through the Saved plans workflow.
 
-## Direction
+## Geometry
 
-Use one versioned metric plan representation for the plot, room polygons, walls, openings, adjacency requirements, and stable element IDs. Keep view coordinates and camera state in their respective presentations. Transform from the shared representation at each renderer boundary.
+- The [Python schema](../../../backend/buildgen_api/plan_geometry.py) owns validation. The [TypeScript contract](../../../frontend/src/shared/contracts/plan-geometry.ts) describes the same JSON. The [two-room fixture](../../../frontend/src/features/plan-revisions/data/two-room-plan.json) is used in both runtimes and in the browser's example action.
+- Store integer millimetres in local plot coordinates with positive X right and positive Y up. Renderers convert at their boundary. Geometry v1 performs exact checks at integer coordinates and rejects fractional input. Any future real-world input adapter must normalize to whole millimetres before submitting and document its rounding.
+- A plot or room has one counterclockwise, implicitly closed rectilinear ring. Rings require positive area, distinct vertices, and simple boundaries. The shape is single-storey and has no holes. Walls are directed centreline segments with thickness and height. Openings reference a wall and use offset and width along the centreline plus height and sill. A room polygon is a layout zone. Clear floor area depends on a later wall-face convention.
+- IDs are unique within each snapshot and keep their meaning across edits in the same plan. Move and slide retain identity. Reversing a wall keeps the opening's span by transforming its offset. Splitting generates two IDs and remaps openings that fit wholly on a segment. Splits through openings are rejected. Deleting a wall and its hosted openings requires confirmation in the workspace.
+- An empty plan with a valid plot is saveable. Geometry and references that cannot safely reopen are rejected. Saveable room overlap, out-of-plot rooms, and missing required room types return individual warnings. Complete connectivity, checks with tolerances, regulatory applicability, and export eligibility belong to their consuming features.
 
-- A confirmed brief is the generation input and supplies the associated requirements version.
-- Candidate and repair proposals carry provenance and the appropriate base identity. User approval is explicit before adoption.
-- Saved revisions are immutable. Saving from an older base must leave the current revision intact and report a recoverable conflict. Verify concurrent save behavior in PostgreSQL.
-- Derived results identify the saved revision or draft geometry they consumed. Pending edits must not be presented as an already saved result.
+## Revision
 
-## Evidence and decisions to complete
+- A project has confirmed brief versions and plans. Confirming a brief creates an immutable snapshot independently of saving geometry. A saved revision references a brief version from the same project. The version records plot dimensions, notes and required room types. The full F02 bounds and adjacency contract can extend this foundation.
+- A plan begins with a null head. Each save supplies `baseRevisionId` (null only for the first save), `briefVersionId`, and a complete geometry snapshot. Its revision gets an ID, increasing plan-scoped number, parent ID, linked brief, author, and timestamp. PostgreSQL stores the complete geometry as JSONB.
+- The store locks the authorized plan row, compares the exact expected and current head IDs, inserts the new immutable snapshot, and updates the head within one transaction. A stale save returns `409 stale_revision` with `currentRevisionId` and creates no row. The client holds the working draft, displays latest and local geometry side by side on request, and asks before discarding and reopening. Recovery in v1 uses manual reapplication.
+- A saved view is identified by its revision ID. A changed working copy is an unsaved draft. Future 3D, measurements and exports should carry the identity of the exact snapshot they consume. Candidates and repair proposals should also carry their provenance and require explicit adoption.
 
-The [drafting model](../../../frontend/src/features/drafting/model/types.ts) describes existing UI types. The active checkout has no canonical schema or revision migrations. Define and test these with the standalone PostgreSQL connection after the contract is approved.
-
-The first implementation must record the authoritative schema location, coordinate origin and axes, canonical units and rounding, geometric tolerance, stable ID lifecycle, empty or partial input rules, and a representative fixture. Also specify the transaction boundary and public conflict/error contract that keep revision writes safe. Consumers should use that schema or fixtures that verify compatibility across Python and TypeScript.
-
-Separate research thresholds, regulatory limits, and renderer scale from geometry tolerance. Approve a change here when a consumer needs new shared data or semantics. Link the implemented schema, migration, and verification from this decision once available.
+See the [handoff](../../features/projects-revisions.md) for routes, migration, tests and diagram contexts.

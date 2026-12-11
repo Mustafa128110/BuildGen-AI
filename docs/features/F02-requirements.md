@@ -1,7 +1,7 @@
 # F02 · Custom design requirements
 
 **Milestone:** FYP-I core  
-**Status:** Existing local form. Persisted confirmation is planned.
+**Status:** Existing local form. Saved plans has a minimal persisted brief confirmation; full F02 integration is planned.
 
 ## Current code map
 
@@ -13,7 +13,7 @@ Capture and review plot dimensions, room types/counts and bounds, and adjacency 
 
 ## Contracts and PostgreSQL
 
-Own draft and confirmed brief semantics. A confirmed identifier must be project-scoped and stable for F01 and F03. Define the confirmed brief storage in the standalone PostgreSQL migration and verify existing-data handling and cross-project boundaries.
+Own draft and confirmed brief semantics. Reuse the project-scoped brief versions from [projects and revisions](projects-revisions.md). Extend that contract for dimension bounds and adjacency. F01 and F03 should consume the confirmed version.
 
 ## Acceptance and follow-up
 

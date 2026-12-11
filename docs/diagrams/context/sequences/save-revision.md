@@ -1,22 +1,20 @@
 # Sequence diagram · Save a plan revision
 
-**Status:** planned F05 and project persistence workflow. Names below identify roles. Use actual routes and symbols when implemented.  
+**Status:** implemented and verified against PostgreSQL in the Saved plans workspace.
+
 **Print:** A4 landscape.
 
 ## Participants
 
-Designer, React Studio editor, FastAPI revision route, revision use case, PostgreSQL.
+Designer, React `PlanEditor`, Express proxy, FastAPI revision router, revision store, PostgreSQL.
 
 ## Messages and branches
 
-1. Designer requests Save from the editor. The editor submits the draft geometry, schema version and expected base revision via the feature API.
-2. FastAPI authenticates the user, enforces project access and validates the request before calling the revision use case.
-3. The use case compares the expected base to the stored head. For a matching base, it writes a new immutable revision and updates the head in the same PostgreSQL transaction.
-4. On success, the API returns the new saved identity. The editor labels that revision as saved. Reopen retrieves the saved plan through the project/revision interface.
-5. If the base is stale, no new head is committed. The API returns a recoverable conflict and the editor offers the approved recovery action.
+1. The designer selects **Save draft**. `PlanEditor` sends `POST /api/v1/plans/{id}/revisions` through Express with the expected `baseRevisionId`, confirmed `briefVersionId`, and complete versioned geometry.
+2. The router resolves the browser session and validates the origin and body. A structurally invalid request returns `422`, and the editor keeps the working geometry.
+3. The store begins a transaction and selects the requested plan for the authorized owner with a row lock. A missing or foreign plan returns `404`.
+4. If the base differs from the stored head, the transaction ends without an insert and the router returns `409 stale_revision` with the current head ID. The dirty editor remains open and can fetch the latest plan separately to display a comparison. Discarding the draft to reopen requires confirmation.
+5. If the base matches, the store checks that the brief belongs to the same project. It inserts a new revision with the next plan-scoped number and the former head as parent. It updates the plan head and commits both writes together.
+6. The router returns `201` with saved geometry, revision identity, and any draft warnings. React presents the saved revision. Reopening through `GET /api/v1/plans/{id}` loads the stored head and metadata for earlier revisions.
 
-The exact endpoint, transaction method and response payload are pending the [plan and revision decision](../../../progress/decisions/0001-plan-revision-contract.md).
-
-## Evidence
-
-[Editor feature](../../../features/F05-editor.md) · [Projects and revisions feature](../../../features/projects-revisions.md)
+[Editor](../../../../frontend/src/features/plan-revisions/plan-editor.tsx) · [Router](../../../../backend/buildgen_api/revision_routes.py) · [Store](../../../../backend/buildgen_api/revision_store.py) · [PostgreSQL tests](../../../../tests/plan-revisions/postgres/revisions.test.mjs)

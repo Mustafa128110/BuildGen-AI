@@ -12,6 +12,8 @@ From the repository root, install root and frontend dependencies with `npm ci` a
 | `studio/unit` | Proposal rules, priority and independent results. |
 | `requirements/unit` | Room/connectivity defaults and per-instance isolation. |
 | `drafting/unit` | Snapping, distance and area semantics. |
+| `plan-revisions/unit` | Geometry validation and cross-runtime fixture use, plus stable wall and opening IDs during edits. |
+| `plan-revisions/postgres` | Ownership, brief version isolation, immutable history, concurrent saves, and browser conflict recovery. |
 | `shared/unit` | Project identity handoff, immutable catalogue and unknown IDs. |
 | `features/browser` | Marketing and login, the expected 404 for the retired About route, projects/studio/requirements interactions, aliases and mobile routes. |
 | `platform` | Runtime separation, frontend boundaries, dependency cycles, route registry and active UI baselines. |
@@ -23,6 +25,7 @@ npm test                       # full sequence, builds before HTTP/browser suite
 npm run test:backend           # Python auth configuration and validation
 npm run test:auth              # frontend auth unit and platform checks
 npm run test:features          # feature/shared domain tests
+npm run test:geometry          # Python geometry validation and TypeScript edits
 npm run test:boundaries        # source graph + negative cases
 npm run build                 # boundary gate + production build
 npm run test:auth-flow         # needs frontend build and installed Python dependencies
@@ -61,5 +64,18 @@ docker compose -p buildgen-auth-test -f compose.yaml -f .cache/auth-test.yaml do
 The cleanup command removes the disposable project's test volume. Keep the test override in both commands so the test stack uses its own volume. The tests leave no accounts in the normal BuildGen volume.
 
 If a restricted test runner prevents Chrome from initializing its sandbox, set `CHROME_NO_SANDBOX=1` for the local browser suites.
+
+### PostgreSQL revision acceptance
+
+Copy the auth override above to `.cache/geometry-test.yaml`. In that copy, use port `3101` in both service settings and the volume name `buildgen-geometry-test-pgdata`. Use an unused Compose project name and a separate test volume. Keep both Compose files in the cleanup command.
+
+```powershell
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml up --build -d --wait
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+npm run test:geometry-postgres
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml down -v
+```
+
+The suite writes disposable accounts, projects, brief versions, and revisions. The shared two-room fixture is also available through the browser's example action.
 
 `platform/fixtures/ui-baseline.json` keeps original static-file hashes. `ui-markup-baseline.json` keeps original JSX fingerprints and their destination files, normalizing line endings and trailing formatting whitespace. Imports, controllers and locations can change without hiding markup regressions. Static hashes are from before the split. JSX fingerprints account for native links and React loading wrappers.

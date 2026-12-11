@@ -10,7 +10,8 @@
 
 1. Read [project context](docs/project-context.md), [architecture](docs/architecture.md), and the [progress overview](docs/progress/README.md). Use the [feature index](docs/features/index.md) to open the assigned feature record and its linked decisions.
 2. Use the user's feature brief or approved SRS as acceptance authority. Confirm the scope, prerequisite contracts, and expected behavior before changing them. Follow the handoff's code map to verify the relevant implementation.
-3. If evidence differs from the plan, label the gap and continue with the approved scope. Record missing decisions and proposed refinements in the feature record. A feature chat starts from its checkout and assigned brief. The brief should link or attach external references that are not in the repository.
+3. Before feature implementation, agree with the user on the exact diagram-context paths to create or update. List each path, its action, and why the feature affects it. Record the approved list, or an explicit agreement that no diagram changes are needed, in the feature handoff. An approved brief may already supply this agreement.
+4. If evidence differs from the plan, label the gap and continue with the approved scope. Record missing decisions and proposed refinements in the feature record. A feature chat starts from its checkout and assigned brief. The brief should link or attach external references that are not in the repository.
 
 ## Deliver a complete feature
 
@@ -26,4 +27,4 @@
 
 1. Verify feature-specific rules, the HTTP and storage behavior when applicable, and the user-visible workflow through its normal entry point. See the [test guide](tests/README.md). Record exact commands and results, including anything unverified.
 2. Update the assigned [feature record](docs/features/index.md) using the [handoff format](docs/features/_handoff.md). Record shared fixes in [maintenance](docs/progress/maintenance.md), architecture decisions and their rationale in [decisions](docs/progress/decisions.md), and changed system entry points in the [code map](docs/progress/codebase.md). Update the [progress overview](docs/progress/README.md) when milestone status changes. Keep one copy of each explanation and link to it.
-3. Update affected [diagram contexts](docs/diagrams/index.md) from implemented code, migrations, and fixtures. Keep each diagram prompt self-contained and mark planned versus verified behavior. PlantUML and SVG generation belong in the separate diagram chats. Document scope changes and unresolved issues in the handoff.
+3. Update only the approved [diagram context files](docs/diagrams/index.md) from implemented code, migrations, and fixtures. If findings call for a different or additional file, including the diagram index, explain why and wait for the user's approval before changing it. Keep each prompt self-contained and mark planned versus verified behavior. PlantUML and SVG generation belong in the separate diagram chats. Document scope changes and unresolved issues in the handoff.

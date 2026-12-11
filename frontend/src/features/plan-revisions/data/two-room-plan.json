@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "units": "mm",
+  "plot": [[0, 0], [10000, 0], [10000, 8000], [0, 8000]],
+  "rooms": [
+    {"id": "room-living", "type": "living", "polygon": [[500, 500], [5000, 500], [5000, 6500], [500, 6500]]},
+    {"id": "room-kitchen", "type": "kitchen", "polygon": [[5000, 500], [8500, 500], [8500, 6500], [5000, 6500]]}
+  ],
+  "walls": [
+    {"id": "wall-partition", "start": [5000, 500], "end": [5000, 6500], "thicknessMm": 150, "heightMm": 2800}
+  ],
+  "openings": [
+    {"id": "door-kitchen", "kind": "door", "wallId": "wall-partition", "offsetMm": 1050, "widthMm": 900, "heightMm": 2100, "sillMm": 0}
+  ]
+}
