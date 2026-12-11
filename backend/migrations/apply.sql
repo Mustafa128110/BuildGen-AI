@@ -15,4 +15,9 @@ SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 2) A
 \ir 0002_account_usernames.sql
 INSERT INTO public.buildgen_migrations (version) VALUES (2);
 \endif
+SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 3) AS install_plans \gset
+\if :install_plans
+\ir 0003_plan_revisions.sql
+INSERT INTO public.buildgen_migrations (version) VALUES (3);
+\endif
 COMMIT;

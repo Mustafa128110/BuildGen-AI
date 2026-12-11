@@ -1,6 +1,6 @@
 # Feature handoff format
 
-This is the repository record format used after a feature chat receives its researched brief. Use the owner's prompt or revised SRS to define the approved scope. Add a section only when it supplies evidence or actionable context.
+Start this record when a feature chat receives its researched brief. Use the owner's prompt or revised SRS to define the approved scope. Agree on diagram files before implementation, then complete the remaining fields as evidence becomes available.
 
 | Field | Record |
 | --- | --- |
@@ -11,7 +11,8 @@ This is the repository record format used after a feature chat receives its rese
 | Contracts and need | Public input/output, errors, permissions, data version, owning module, consumers, and why the boundary is needed. Link the authoritative schema and examples when available. |
 | PostgreSQL and artifacts | Tables or fields changed, migration, keys/constraints/ownership, existing-data handling, and storage impact. If a feature consumes existing records or computes a view, record the reused contract and why no schema change is needed. |
 | Acceptance and evidence | Expected user-visible result, failure paths, feature-specific tests and fixtures, commands run and their results. Record exact manual checks and any unverified behavior. |
-| Diagram impact | Link affected diagram-context files and the source code, migrations, or fixture behind each change. |
+| Approved diagram scope | Before implementation, record the owner's agreement on each exact repository path, whether to create or update it, and why. Record an explicit agreement if no diagram changes are needed. Link the approved brief or identify the approval in the feature chat. |
+| Diagram delivery | Link only the approved diagram files that were created or updated, with the code, migration, or fixture that supports each change. If another file is needed, explain why and get approval before editing it. Record any approved additions to the scope. |
 | Follow-up | Limitations, enhancements worth discussing, and decisions that need owner approval. Keep tentative ideas visibly separate from shipped behavior. |
 | Verification reference | Commit or PR once available. If the work is still local, say so. |
 

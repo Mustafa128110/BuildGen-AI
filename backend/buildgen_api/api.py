@@ -1,15 +1,18 @@
-import json
 import logging
 
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from psycopg import Error as DatabaseError
 from starlette.exceptions import HTTPException
-from starlette.requests import ClientDisconnect
 
 from .auth import REMEMBERED_LIFETIME, SESSION_COOKIE, AttemptLimitReached, AuthService, token_digest
 from .auth_store import DuplicateAccount
 from .config import Settings
+from .json_request import JsonRequestError, json_body
+from . import revision_store
+from .revision_routes import (
+    RevisionHTTPError, missing_resource, revision_http_error, revision_router, stale_revision, unknown_brief,
+)
 from .validation import AuthValidationError, valid_email, validate_credentials, validate_registration
 
 ACCESS_COOKIE = "buildgen_access"
@@ -20,12 +23,6 @@ UNAVAILABLE = "Authentication is unavailable. Please try again."
 logger = logging.getLogger(__name__)
 
 
-class AuthRequestError(Exception):
-    def __init__(self, status: int, message: str):
-        super().__init__(message)
-        self.status = status
-
-
 def auth_json(body: dict, status: int = 200) -> JSONResponse:
     return JSONResponse(body, status_code=status, headers=AUTH_HEADERS)
 
@@ -33,22 +30,6 @@ def auth_json(body: dict, status: int = 200) -> JSONResponse:
 def clear_session(response: Response, secure: bool) -> None:
     for name in (SESSION_COOKIE, ACCESS_COOKIE, REFRESH_COOKIE, REMEMBER_COOKIE):
         response.delete_cookie(name, secure=secure, httponly=True, samesite="lax")
-
-
-def invalid_constant(value: str):
-    raise ValueError(f"Invalid JSON constant: {value}")
-
-
-def require_utf8_strings(value) -> None:
-    if isinstance(value, str):
-        value.encode("utf-8")
-    elif isinstance(value, dict):
-        for key, child in value.items():
-            key.encode("utf-8")
-            require_utf8_strings(child)
-    elif isinstance(value, list):
-        for child in value:
-            require_utf8_strings(child)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -61,8 +42,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return auth_json({"success": False, "user": None, "error": UNAVAILABLE}, 503)
 
     @app.exception_handler(DatabaseError)
-    async def database_error(_request: Request, error: DatabaseError):
-        logger.warning("Authentication database operation failed (SQLSTATE %s)", error.sqlstate)
+    async def database_error(request: Request, error: DatabaseError):
+        logger.warning("Database operation failed (SQLSTATE %s)", error.sqlstate)
+        if request.url.path.startswith("/api/v1/"):
+            return auth_json({"code": "storage_unavailable", "error": "Project storage is unavailable. Try again."}, 503)
         return unavailable()
 
     @app.exception_handler(AttemptLimitReached)
@@ -83,24 +66,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return auth_json({"success": False, "error": message, "field": error.field}, 409)
 
     async def auth_body(request: Request) -> dict:
-        if request.headers.get("origin") != settings.app_origin or request.headers.get("sec-fetch-site") == "cross-site":
-            raise AuthRequestError(403, "Request origin is not allowed.")
-        if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
-            raise AuthRequestError(415, "Send a JSON request.")
-        data = bytearray()
-        try:
-            async for chunk in request.stream():
-                if len(data) + len(chunk) > 8192:
-                    raise AuthRequestError(413, "Request is too large.")
-                data.extend(chunk)
-            value = json.loads(data.decode("utf-8"), parse_constant=invalid_constant)
-            require_utf8_strings(value)
-        except (ValueError, ClientDisconnect, RecursionError) as error:
-            raise AuthRequestError(400, "Invalid JSON request.") from error
+        value = await json_body(request, settings.app_origin, 8192)
         return value if isinstance(value, dict) else {}
 
-    @app.exception_handler(AuthRequestError)
-    async def auth_error(_request: Request, error: AuthRequestError):
+    @app.exception_handler(JsonRequestError)
+    async def body_error(_request: Request, error: JsonRequestError):
         return auth_json({"success": False, "error": str(error)}, error.status)
 
     @app.exception_handler(HTTPException)
@@ -181,4 +151,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "Referrer-Policy": "no-referrer",
         })
 
+    app.add_exception_handler(RevisionHTTPError, revision_http_error)
+    app.add_exception_handler(revision_store.MissingResource, missing_resource)
+    app.add_exception_handler(revision_store.UnknownBrief, unknown_brief)
+    app.add_exception_handler(revision_store.StaleRevision, stale_revision)
+    app.include_router(revision_router(settings.app_origin, accounts))
     return app

@@ -7,7 +7,7 @@ Record the decision, its status, and the reason in one or two sentences. Link a 
 | In use | Standalone React served through Express and a separate FastAPI service. The same-origin proxy keeps browser session and API routing in one place. |
 | In use | Organize code around feature boundaries. Share genuine rules through the owning module and keep cross-feature calls at public contracts to avoid competing implementations. |
 | In use | Keep source explanations and shared fixes in the [maintenance record](maintenance.md) and feature handoffs. A later chat can trace decisions from Markdown and code paths. |
-| Agreed direction | [Canonical metric geometry and immutable revisions](decisions/0001-plan-revision-contract.md). Stable IDs and revision snapshots give the editor, validator, and derived views a common reference. The contract is pending implementation. |
+| In use | [Canonical metric geometry and immutable revisions](decisions/0001-plan-revision-contract.md). Integer millimetres and stable IDs give consumers one representation. A transactional head pointer prevents stale saves from overwriting approved history. |
 | In use | Use [Docker Compose](../../compose.yaml) to run web, API, and PostgreSQL separately. The database volume persists independently of app images. |
 | In use | Use [PostgreSQL-backed opaque sessions](../features/authentication.md). A server-side session can expire or be revoked immediately; the browser holds a random token and the database holds only its digest. |
 | In use | Apply [versioned migrations](../../backend/migrations/apply.sql) with an administrator service before starting FastAPI. The runtime role can operate on its tables without schema management privileges. |

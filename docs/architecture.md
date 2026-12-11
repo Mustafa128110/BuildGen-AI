@@ -8,18 +8,18 @@ This baseline describes the local FastAPI working tree, which includes changes b
 | --- | --- |
 | Browser | [React entry](../frontend/src/main.tsx), [route selection](../frontend/src/app.tsx), and [feature registry](../frontend/src/lib/feature-registry.ts). Feature controllers and views live under `frontend/src/features/`. |
 | Web server | [serve.mjs](../frontend/serve.mjs) serves the SPA, forwards API/confirmation traffic, and checks the auth session before serving member pages. |
-| API | [FastAPI app](../backend/buildgen_api/api.py) exposes password registration, login, session validation and logout. The [auth handoff](features/authentication.md) maps transport, business logic and persistence. |
-| Data | The Compose database holds accounts and sessions. A [migration runner](../backend/migrations/apply.sql) applies schema changes before the API starts. The API uses a limited role. Project and geometry storage are pending. |
+| API | [FastAPI app](../backend/buildgen_api/api.py) exposes account routes and project, brief and revision routes. See [authentication](features/authentication.md) and [projects and revisions](features/projects-revisions.md) for feature ownership. |
+| Data | PostgreSQL holds accounts, projects, confirmed briefs, plans and revision snapshots. A [migration runner](../backend/migrations/apply.sql) applies schema changes before the API starts. The API uses a limited role. |
 | Verification | [Test guide](../tests/README.md) covers the PostgreSQL-backed auth flow and the fail-closed API without a database. Frontend feature-browser tests can still use an isolated session fixture. |
 
-Projects and requirements currently use local React state. The active Studio route uses its own controller and SVG-based presentation, with simulated copilot behavior. The separate drafting components are candidate reuse points. The [feature records](features/index.md) distinguish the reachable UI from supporting code and planned behavior.
+Studio links to a Saved plans workspace for persisted plans and supported wall and opening edits. The sample project catalogue, requirements screen, and Studio copilot still use local prototype data. The [feature records](features/index.md) track which consumers use the canonical contract.
 
 ## Target boundaries
 
 - Keep one standalone React frontend and one modular FastAPI application. Use `/api/v1` for new feature contracts. The existing `/api/auth/*` paths remain the browser's account interface.
 - Organize frontend modules around feature entry points and backend modules around use cases. Routes handle transport and authorization, domain logic owns decisions, and persistence handles queries and transactions. Reuse the existing authentication and feature boundaries within their approved scope.
 - PostgreSQL stores authentication records and is the target for application records. Private file artifacts use local file storage with an authorized application path. The [authentication record](features/authentication.md) identifies where the owner-led OTP work will attach.
-- Keep one canonical plan schema and revision identity. Renderers and derived outputs consume the active draft or saved revision through a contract. See the [plan/revision decision](progress/decisions/0001-plan-revision-contract.md) for what still needs agreement.
+- Keep one canonical plan schema and revision identity. Renderers and derived outputs consume the active draft or saved revision through the [plan and revision contract](progress/decisions/0001-plan-revision-contract.md).
 
 ## Ownership and testing
 

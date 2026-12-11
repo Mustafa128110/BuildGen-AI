@@ -4,12 +4,14 @@ Give a diagram chat only the relevant Markdown context file under `context/`. Ea
 
 | Diagram | Context | What it answers |
 | --- | --- | --- |
-| ERD | [PostgreSQL data model](context/erd.md) | Which authentication records exist and which project entities remain planned. |
-| Class | [Authentication types and service](context/class.md) | How the implemented types and service relate. |
+| ERD | [PostgreSQL data model](context/erd.md) | How accounts, projects, briefs, plans and revision history relate. |
+| Class | [Authentication and plan contracts](context/class.md) | How implemented authentication and revision types relate. |
 | Component | [Current system](context/components/system.md) | Which runtime components communicate and through what interfaces. |
 | State chart | [Candidate review](context/states/candidate-review.md) | Which events and guards change a candidate's lifecycle. |
+| State chart | [Plan draft and save](context/states/plan-draft.md) | How the editor transitions through unsaved changes, save, and conflict recovery. |
 | Object | [Sample project reference](context/objects/project-reference.md) | What one concrete, test-backed instance contains. |
-| Sequence | [Save revision](context/sequences/save-revision.md) | How a save or stale conflict would flow across components. |
+| Object | [Two-room canonical fixture](context/objects/two-room-plan.md) | Which geometry elements and references a concrete plan contains. |
+| Sequence | [Save revision](context/sequences/save-revision.md) | How the verified save and stale conflict flow across components. |
 | Sequence | [Password sign-in](context/sequences/password-sign-in.md) | How credentials become a revocable session and how member routes check it. |
 | Activity | [Brief to adopted plan](context/activities/brief-to-adopted-plan.md) | What the user and system do at each decision. |
 
