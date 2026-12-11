@@ -1,0 +1,20 @@
+# BuildGen progress
+
+Open this folder as the entry point for an Obsidian view, or browse the relative Markdown links in Git. Open the repository as the vault if you want links to features, source code, and tests to resolve.
+
+| File | Maintain when |
+| --- | --- |
+| [Decisions](decisions.md) | A shared architecture decision is made, changed, or deferred. Record its status and a short rationale. |
+| [Code map](codebase.md) | A runtime entry point or a cross-feature dependency changes. Link detailed feature maps rather than listing every file. |
+| [Maintenance](maintenance.md) | A shared fix has no single feature owner. This file also owns the source-comment policy. |
+
+## Milestone status
+
+The [FYP-I schedule](../project-context.md#fyp-i-implementation-schedule) sets planned scope. The [feature index](../features/index.md) and handoffs describe current evidence.
+
+| Status | Milestone |
+| --- | --- |
+| Verified | Compose API connects to PostgreSQL as `buildgen_app`. The connection probe wrote and read a temporary table. |
+| Implemented | [Password authentication](../features/authentication.md) uses PostgreSQL accounts, unique usernames and emails, readable form validation, and revocable sessions. |
+| Owner follow-up | OTP delivery, verified email enrollment and recovery. |
+| Planned | [Canonical geometry and revisions](decisions/0001-plan-revision-contract.md), then the FYP-I brief-to-3D workflow linked from the feature index. |

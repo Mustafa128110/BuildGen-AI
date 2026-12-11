@@ -1,0 +1,16 @@
+# Current code map
+
+## Runtime
+
+| Entry point | Connections |
+| --- | --- |
+| [Compose](../../compose.yaml) | Builds the [frontend image](../../frontend/Dockerfile) and [backend image](../../backend/Dockerfile). Starts PostgreSQL with a named volume and [first-start role setup](../../docker/postgres/01-app-role.sql), then runs [versioned migrations](../../backend/migrations/apply.sql) before the API starts. |
+| [React startup](../../frontend/src/main.tsx) | Mounts [App](../../frontend/src/app.tsx). The [route registry](../../frontend/src/lib/feature-registry.ts) identifies the page and its public or member status. |
+| [Frontend server](../../frontend/serve.mjs) | Serves built React and proxies API requests to FastAPI. Member page requests check the session API before HTML is served. |
+| [Python launcher](../../backend/buildgen_api/__main__.py) | Loads runtime configuration and starts the [FastAPI app](../../backend/buildgen_api/api.py). |
+| [Auth UI and API](../features/authentication.md) | Maps the sign-in form, browser client, member guard, API endpoints, service and database store. Other features use the verified account at the API boundary. |
+| [Projects and revisions](../features/projects-revisions.md) | Maps the current project-to-Studio flow and the planned persistence boundary. |
+
+Frontend package changes belong in [package.json](../../frontend/package.json) and its lockfile. Python packages belong in [requirements.txt](../../backend/requirements.txt). Deployment and feature documentation can link these sources rather than duplicating dependency lists.
+
+Use the [feature index](../features/index.md) for paths and symbols inside each feature, the [test guide](../../tests/README.md) for verification commands, and the [diagram index](../diagrams/index.md) for separately scoped diagram inputs.

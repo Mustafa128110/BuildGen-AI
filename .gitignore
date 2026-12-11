@@ -13,6 +13,9 @@ node_modules/
 # testing
 /coverage
 /tests/artifacts/
+.coverage
+.coverage.*
+.pytest_cache/
 
 # production
 dist/
@@ -28,15 +31,20 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# local credentials and overrides
 .env*
 !.env.example
+.pgpass
+pgpass.conf
+/compose.local.yaml
+/compose.local.yml
 
 # typescript
 *.tsbuildinfo
 
 # local setup scripts
-scripts/
+/script_file.txt
+/scripts/local/
 
 # Local reviews, reports and temporary tooling (keep on disk, never publish)
 /tmp/
@@ -47,14 +55,30 @@ scripts/
 /.review-tools/
 /.cache/
 
+# database backups, private data, and generated training artifacts
+/backups/
+*.dump
+*.backup
+*.sql.gz
+/local-data/
+/local-artifacts/
+/datasets/raw/
+/datasets/processed/
+/checkpoints/
+/model-weights/
+/training/runs/
+
 # Local credentials, caches and workstation files
 /.aws/
 /.codex/
+.obsidian/
 *.key
 *.p12
 *.pfx
 __pycache__/
 *.py[cod]
 .venv/
+.mypy_cache/
+.ruff_cache/
 Thumbs.db
 Desktop.ini

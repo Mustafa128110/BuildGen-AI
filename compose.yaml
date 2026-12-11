@@ -1,0 +1,64 @@
+name: buildgen
+
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: buildgen
+      POSTGRES_USER: buildgen
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      BUILDGEN_DB_PASSWORD: ${BUILDGEN_DB_PASSWORD:?Set BUILDGEN_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/01-app-role.sql:/docker-entrypoint-initdb.d/01-app-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "buildgen", "-d", "buildgen"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    image: postgres:18.7-bookworm
+    environment:
+      PGHOST: db
+      PGDATABASE: buildgen
+      PGUSER: buildgen
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./backend/migrations:/migrations:ro
+    command: ["psql", "-X", "-w", "-f", "/migrations/apply.sql"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment:
+      BACKEND_HOST: "0.0.0.0"
+      BACKEND_PORT: "4000"
+      APP_ORIGIN: http://localhost:3000
+      APP_ENV: development
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: buildgen
+      PGUSER: buildgen_app
+      PGPASSWORD: ${BUILDGEN_DB_PASSWORD:?Set BUILDGEN_DB_PASSWORD in .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    environment:
+      FRONTEND_HOST: "0.0.0.0"
+      FRONTEND_PORT: "3000"
+      BACKEND_URL: http://api:4000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+    external: true
+    name: buildgen_pgdata

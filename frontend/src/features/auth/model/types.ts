@@ -2,6 +2,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  username: string | null;
   role: string;
   organization: string;
   avatar: string;
@@ -13,6 +14,8 @@ export interface AuthResult {
   success: boolean;
   error?: string;
   message?: string;
-  isRateLimited?: boolean;
+  field?: AuthField;
   user?: User;
 }
+
+export type AuthField = "username" | "email" | "identifier" | "fullName" | "organization" | "password" | "confirmPassword" | "remember";

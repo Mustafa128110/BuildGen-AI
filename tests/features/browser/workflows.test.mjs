@@ -2,11 +2,11 @@ import test, { before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { launchBrowser } from "../../support/browser.mjs";
-import { startFixture } from "../../auth/support/fixture.mjs";
+import { startMemberViewFixture } from "../support/member-view-fixture.mjs";
 
 let fixture, browser, context, page, errors;
 before(async () => {
-  fixture = await startFixture();
+  fixture = await startMemberViewFixture();
   browser = await launchBrowser();
   mkdirSync("tests/artifacts/features", { recursive: true });
 });
@@ -28,10 +28,7 @@ const clickText = async text => {
   assert.ok(found, `Button missing: ${text}`);
 };
 async function authenticate() {
-  const { input } = await fixture.account({ login: false });
-  await visit("/sign-in");
-  const status = await page.evaluate(async input => (await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) })).status, input);
-  assert.equal(status, 200);
+  await context.setCookie(fixture.cookie);
 }
 
 test("public marketing, removed about route and login alias render through their feature entries", { timeout: 40000 }, async () => {
