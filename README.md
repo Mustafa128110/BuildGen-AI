@@ -1,26 +1,45 @@
 # BuildGen AI
 
-BuildGen is an architectural design application with two independent Node.js packages.
+BuildGen is an architectural design application with a React frontend and a FastAPI backend.
 
 | Folder | Responsibility |
 | --- | --- |
 | `frontend/` | React views, browser interactions, styles and assets. Vite builds the browser bundle. A small web server serves pages and forwards API requests. |
-| `backend/` | Node.js HTTP API, Supabase authentication, session cookies, profile lookup and database schema. |
+| `backend/` | FastAPI HTTP API, PostgreSQL-backed authentication, and versioned migrations. |
+
+## Project context
+
+Start with the [repository instructions](AGENTS.md), [progress overview](docs/progress/README.md), and [feature index](docs/features/index.md). The [architecture](docs/architecture.md) separates current runtime behavior from the target design. The [diagram index](docs/diagrams/index.md) links the standalone context for each diagram.
+
+## Run with Docker
+
+On a fresh machine, copy [.env.example](.env.example) to `.env` and set distinct passwords for `POSTGRES_PASSWORD` and `BUILDGEN_DB_PASSWORD`. Reuse the existing values if the database volume already contains data. Run from the repository root:
+
+```powershell
+docker volume create buildgen_pgdata
+docker compose up --build -d --wait
+docker compose ps
+```
+
+The `db` service initializes PostgreSQL and creates the app login on a fresh volume. The `migrate` service applies the [versioned migrations](backend/migrations/apply.sql) before FastAPI starts. Open [http://localhost:3000/sign-in](http://localhost:3000/sign-in) to register and sign in with a password. The local setup uses loopback HTTP. Configure the browser-facing HTTPS origin and production environment before exposing it to other users.
+
+`docker compose down` preserves the external PostgreSQL volume. Keep `.env` and database backups outside Git.
 
 ## Run locally
 
-Use Node.js 24 or newer. From this repository, run the backend and frontend in separate terminals.
+Use Node.js 24+ for the frontend and Python 3.11+ for the backend. Run the two services in separate terminals.
 
 **Backend**
 
 ```powershell
 cd backend
-npm ci
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env.local
-npm run dev
+.\.venv\Scripts\python.exe -m buildgen_api --reload
 ```
 
-For a fresh setup, set valid Supabase credentials in `backend/.env.local` to use authentication. Existing local settings from the combined app live in `backend/.env`. See the [authentication guide](docs/authentication.md).
+To use password authentication outside Compose, point the backend's `PG*` settings at PostgreSQL with the authentication migration already applied. The API declines authentication when `PGHOST` is unset or the database is unavailable. See the [auth handoff](docs/features/authentication.md) for the account and OTP boundaries.
 
 **Frontend**
 
@@ -34,9 +53,9 @@ Open [http://localhost:3000](http://localhost:3000). The frontend forwards `/api
 
 ## Build and verify
 
-Both packages support `npm run build` and `npm start`. The frontend serves the built bundle from `frontend/dist`, and the backend runs the compiled server in `backend/dist`. For HTTPS deployments, point the frontend at the backend over your internal network and set the backend's `APP_ORIGIN` to the public HTTPS origin.
+The frontend serves its production bundle from `frontend/dist` with `npm --prefix frontend start`. Start the backend from `backend/` with `python -m buildgen_api` using the installed Python environment. For HTTPS deployments, point the frontend at the backend over your internal network and set the backend's `APP_ORIGIN` to the public HTTPS origin.
 
-To run all checks from the repository root after installing both packages:
+To run all checks from the repository root after installing both services:
 
 ```powershell
 npm ci
@@ -44,4 +63,4 @@ npm test
 npm run lint
 ```
 
-Browser tests require Chrome. Set `CHROME_PATH` if it is installed somewhere other than the default Windows location. See the [test guide](tests/README.md) and [architecture guide](docs/architecture.md).
+Browser tests require Chrome. Set `CHROME_PATH` if it is installed somewhere other than the default Windows location. The root backend commands pick up `backend/.venv` automatically. Set `BUILDGEN_PYTHON` to use a different interpreter. See the [test guide](tests/README.md).

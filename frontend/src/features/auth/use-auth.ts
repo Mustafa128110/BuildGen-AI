@@ -1,5 +1,6 @@
 import { BLUEPRINT_NODES } from "./data/blueprint-nodes";
 import { AuthMode,BlueprintNode } from "./model/page-types";
+import type { AuthField } from "./model/types";
 
 import { useAuth } from "@/features/auth/client";
 import { safeReturnTo } from "@/lib/return-to";
@@ -9,10 +10,16 @@ import React,{ useEffect,useLayoutEffect,useRef,useState } from "react";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+type AuthNotice = {
+  type: "idle" | "loading" | "success" | "error" | "info";
+  message?: string;
+  field?: AuthField;
+};
+
 export function useAuthPage() {
   const [search, setSearch] = useState(() => window.location.search);
   const searchParams = new URLSearchParams(search);
-  const { user, loading, sendOtp, verifyOtp, logout } = useAuth();
+  const { user, loading, register, loginWithCredentials, logout } = useAuth();
   const destination = safeReturnTo(searchParams.get("next")) || "/dashboard";
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -23,30 +30,16 @@ export function useAuthPage() {
   const cursorPxRef = useRef<HTMLDivElement>(null);
 
   const mode: AuthMode = searchParams.get("mode") === "signup" ? "signup" : "signin";
-  const [stage, setStage] = useState<"credentials" | "otp">("credentials");
   const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [studioDomain, setStudioDomain] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submittingRef = useRef(false);
-
-  // OTP Verification state
-  const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
-  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  // Resend cooldown timer
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setInterval(() => {
-      setResendCooldown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [resendCooldown]);
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchRafRef = useRef<number | null>(null);
@@ -58,12 +51,9 @@ export function useAuthPage() {
     vectors: true,
     exploded: false,
   });
-  const [authStatus, setAuthStatus] = useState<{
-    type: "idle" | "loading" | "success" | "error" | "info";
-    message?: string;
-  }>({ type: "idle" });
-  const notice = authStatus.type !== "idle" ? authStatus
-    : searchParams.get("registered") === "1" ? { type: "success", message: "Registration received. Confirm your email if required, then sign in with your password." }
+  const [authStatus, setAuthStatus] = useState<AuthNotice>({ type: "idle" });
+  const notice: AuthNotice = authStatus.type !== "idle" ? authStatus
+    : searchParams.get("registered") === "1" ? { type: "success", message: "Account created. Sign in with your password." }
     : searchParams.get("confirmed") === "1" ? { type: "success", message: "Email confirmed. Sign in with your password to continue." }
     : searchParams.get("error") === "confirmation" ? { type: "error", message: "This confirmation link is invalid or expired. Please register again or request a new link from your administrator." }
     : { type: "idle" };
@@ -168,12 +158,11 @@ export function useAuthPage() {
 
   // Animate mode switch between Sign In and Sign Up
   const handleModeSwitch = (newMode: AuthMode) => {
-    if (newMode === mode && stage === "credentials") return;
+    if (newMode === mode) return;
     if (submittingRef.current) return;
     setAuthStatus({ type: "idle" });
-    setStage("credentials");
-    setOtpDigits(["", "", "", "", "", ""]);
     setPassword("");
+    setConfirmPassword("");
     const nextSearch = `?mode=${newMode}&next=${encodeURIComponent(destination)}`;
     window.history.replaceState(null, "", "/sign-in" + nextSearch);
     setSearch(nextSearch);
@@ -400,210 +389,32 @@ export function useAuthPage() {
     });
   };
 
-  const handleDigitChange = (index: number, val: string) => {
-    const numeric = val.replace(/[^0-9]/g, "").slice(-1);
-    const updated = [...otpDigits];
-    updated[index] = numeric;
-    setOtpDigits(updated);
-
-    if (numeric && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
-
-    if (numeric && updated.every((d) => d.length === 1)) {
-      const fullCode = updated.join("");
-      void submitOtpDirectly(fullCode);
-    }
-  };
-
-  const handleDigitKeyDown = (
-    index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
-  ) => {
-    if (e.key === "Backspace") {
-      if (!otpDigits[index] && index > 0) {
-        otpInputRefs.current[index - 1]?.focus();
-      }
-    } else if (e.key === "ArrowLeft" && index > 0) {
-      otpInputRefs.current[index - 1]?.focus();
-    } else if (e.key === "ArrowRight" && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-
-    const updated = [...otpDigits];
-    for (let i = 0; i < 6; i++) {
-      updated[i] = pasted[i] || "";
-    }
-    setOtpDigits(updated);
-
-    const focusIdx = Math.min(pasted.length, 5);
-    otpInputRefs.current[focusIdx]?.focus();
-
-    if (pasted.length === 6) {
-      void submitOtpDirectly(pasted);
-    }
-  };
-
-  const submitOtpDirectly = async (tokenCode: string) => {
-    if (isVerifyingOtp || submittingRef.current) return;
-    setIsVerifyingOtp(true);
-    setAuthStatus({
-      type: "loading",
-      message: "VERIFYING VERIFICATION CODE...",
-    });
-
-    try {
-      const res = await verifyOtp(email.trim(), tokenCode, {
-        password: password.trim(),
-        isSignUp: mode === "signup",
-        remember: rememberMe,
-      });
-
-      if (!res.success) {
-        setAuthStatus({
-          type: "error",
-          message:
-            res.error ||
-            "INVALID OR EXPIRED VERIFICATION CODE. PLEASE TRY AGAIN.",
-        });
-        setIsVerifyingOtp(false);
-        return;
-      }
-
-      setAuthStatus({
-        type: "success",
-        message: "TOKEN VALIDATED // LAUNCHING STUDIO WORKSTATION...",
-      });
-
-      setTimeout(() => {
-        window.location.assign(destination || "/dashboard");
-      }, 350);
-    } catch {
-      setAuthStatus({
-        type: "error",
-        message: "VERIFICATION FAILED. PLEASE TRY AGAIN.",
-      });
-      setIsVerifyingOtp(false);
-    }
-  };
-
-  const handleOtpSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const fullCode = otpDigits.join("");
-    if (fullCode.length < 6) {
-      setAuthStatus({
-        type: "error",
-        message: "PLEASE ENTER ALL 6 DIGITS OF THE VERIFICATION CODE.",
-      });
-      return;
-    }
-    await submitOtpDirectly(fullCode);
-  };
-
-  const handleResendOtp = async () => {
-    if (resendCooldown > 0) return;
-    setAuthStatus({
-      type: "loading",
-      message: "SENDING VERIFICATION CODE...",
-    });
-
-    const res = await sendOtp(email.trim(), {
-      isSignUp: mode === "signup",
-      fullName: fullName.trim(),
-      organization: studioDomain.trim(),
-    });
-
-    if (!res.success) {
-      setAuthStatus({
-        type: "error",
-        message: res.error || "COULD NOT SEND VERIFICATION CODE. PLEASE TRY AGAIN.",
-      });
-      return;
-    }
-
-    if (res.isRateLimited) {
-      setAuthStatus({
-        type: "error",
-        message: "EMAIL SEND RATE LIMIT REACHED. PLEASE WAIT BEFORE RETRYING.",
-      });
-    } else {
-      setAuthStatus({ type: "idle" });
-    }
-    setResendCooldown(60);
-    setOtpDigits(["", "", "", "", "", ""]);
-    setTimeout(() => {
-      otpInputRefs.current[0]?.focus();
-    }, 150);
-  };
-
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleFormSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (submittingRef.current || loading) return;
-
-    const cleanEmail = email.trim();
-    const cleanPass = password.trim();
-
-    if (!cleanEmail) {
-      setAuthStatus({ type: "error", message: "PLEASE ENTER YOUR WORK EMAIL." });
-      return;
-    }
-    if (!cleanPass) {
-      setAuthStatus({ type: "error", message: "PLEASE ENTER YOUR PASSWORD." });
-      return;
-    }
-    if (mode === "signup" && !fullName.trim()) {
-      setAuthStatus({ type: "error", message: "PLEASE ENTER YOUR NAME." });
-      return;
-    }
 
     submittingRef.current = true;
     setIsSubmitting(true);
-    setAuthStatus({
-      type: "loading",
-      message: "SENDING VERIFICATION CODE...",
-    });
-
+    setAuthStatus({ type: "loading", message: mode === "signup" ? "Creating your account…" : "Signing in…" });
     try {
-      const otpRes = await sendOtp(cleanEmail, {
-        isSignUp: mode === "signup",
-        fullName: fullName.trim(),
-        organization: studioDomain.trim(),
-      });
-
-      if (!otpRes.success) {
-        setAuthStatus({
-          type: "error",
-          message: otpRes.error || "COULD NOT SEND VERIFICATION CODE. PLEASE TRY AGAIN.",
-        });
+      const address = email.trim();
+      const result = mode === "signup"
+        ? await register({ username, email: address, password, confirmPassword, fullName, organization: studioDomain })
+        : await loginWithCredentials(address, password, rememberMe);
+      if (!result.success) {
+        setAuthStatus({ type: "error", field: result.field, message: result.error ?? "Unable to complete the request. Please try again." });
         return;
       }
-
-      if (otpRes.isRateLimited) {
-        setAuthStatus({
-          type: "error",
-          message: "EMAIL SEND RATE LIMIT REACHED. PLEASE WAIT BEFORE RETRYING.",
-        });
-      } else {
+      if (mode === "signup") {
+        const nextSearch = "?registered=1&next=" + encodeURIComponent(destination);
+        window.history.replaceState(null, "", "/sign-in" + nextSearch);
+        setSearch(nextSearch);
+        setPassword("");
+        setConfirmPassword("");
         setAuthStatus({ type: "idle" });
+      } else {
+        window.location.assign(destination);
       }
-
-      setStage("otp");
-      setResendCooldown(60);
-      setOtpDigits(["", "", "", "", "", ""]);
-      setTimeout(() => {
-        otpInputRefs.current[0]?.focus();
-      }, 150);
-    } catch {
-      setAuthStatus({
-        type: "error",
-        message: "COULD NOT SEND VERIFICATION CODE. PLEASE TRY AGAIN.",
-      });
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -614,5 +425,5 @@ export function useAuthPage() {
     const result = await logout();
     if (!result.success) setAuthStatus({ type: "error", message: result.error || "Unable to sign out. Please try again." });
   };
-  return { user, loading, destination, rootRef, blueprintFrameRef, svgRef, coordXRef, coordYRef, cursorPxRef, mode, stage, setStage, email, setEmail, password, setPassword, fullName, setFullName, studioDomain, setStudioDomain, showPassword, setShowPassword, rememberMe, setRememberMe, isSubmitting, isVerifyingOtp, activeNode, setActiveNode, layers, setLayers, notice, latency, otpDigits, resendCooldown, otpInputRefs, handleDigitChange, handleDigitKeyDown, handlePaste, handleResendOtp, handleOtpSubmit, submitOtpDirectly, handleModeSwitch, handleMouseMove, handleBlueprintTouchStart, handleBlueprintTouchMove, handleBlueprintTouchEnd, handleBlueprintLeave, handleFormSubmit, handleSignOut };
+  return { user, loading, destination, rootRef, blueprintFrameRef, svgRef, coordXRef, coordYRef, cursorPxRef, mode, email, setEmail, username, setUsername, password, setPassword, confirmPassword, setConfirmPassword, fullName, setFullName, studioDomain, setStudioDomain, showPassword, setShowPassword, rememberMe, setRememberMe, isSubmitting, activeNode, setActiveNode, layers, setLayers, notice, latency, handleModeSwitch, handleMouseMove, handleBlueprintTouchStart, handleBlueprintTouchMove, handleBlueprintTouchEnd, handleBlueprintLeave, handleFormSubmit, handleSignOut };
 }

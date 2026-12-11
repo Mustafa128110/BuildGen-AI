@@ -4,7 +4,6 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { markupFingerprints } from "./support/ui-markup.mjs";
 const read = (file) => readFileSync(file, "utf8");
-const files = (path) => readdirSync(path, { withFileTypes: true }).flatMap((entry) => entry.isDirectory() ? files(`${path}/${entry.name}`) : [`${path}/${entry.name}`]);
 
 test("all existing styles, HTML and public assets are byte-identical to the pre-refactor baseline", () => {
   const baseline = JSON.parse(read("tests/platform/fixtures/ui-baseline.json"));
@@ -21,26 +20,13 @@ test("migrated feature views retain their JSX", () => {
   }
 });
 
-test("auth transport uses the public server facade and never invokes the vendor SDK directly", () => {
-  for (const path of files("backend/src/routes")) {
-    const source = read(path);
-    assert.doesNotMatch(source, /@supabase\/|\.auth\.(signIn|signUp|verifyOtp|signOut|setSession)/, path);
-    assert.match(source, /\.\.\/auth\/server\.ts/, path);
-  }
-});
-
-test("frontend and backend have independent package and runtime dependencies", () => {
+test("React and FastAPI have independent runtime dependencies", () => {
   const frontend = JSON.parse(read("frontend/package.json"));
-  const backend = JSON.parse(read("backend/package.json"));
   assert.ok(frontend.dependencies.react && frontend.devDependencies.vite);
-  assert.ok(backend.dependencies["@supabase/supabase-js"]);
-  for (const pkg of [frontend, backend]) {
-    const dependencies = { ...pkg.dependencies, ...pkg.devDependencies };
-    assert.equal(dependencies.next, undefined);
-  }
-  assert.equal(frontend.dependencies["@supabase/supabase-js"], undefined);
-  assert.equal(backend.dependencies.react, undefined);
-  for (const path of files("backend/src").filter(file => file.endsWith(".ts"))) {
-    assert.doesNotMatch(read(path), /(?:from|import)\s*['"].*(?:frontend\/|tests\/|next(?:\/|['"]))/);
-  }
+  assert.equal(frontend.dependencies.next, undefined);
+  assert.equal(frontend.devDependencies.next, undefined);
+  assert.match(read("backend/requirements.txt"), /^fastapi==/m);
+  assert.match(read("backend/requirements.txt"), /^uvicorn==/m);
+  assert.equal(existsSync("backend/package.json"), false);
+  assert.equal(readdirSync("backend/buildgen_api").some(file => file.endsWith(".ts")), false);
 });

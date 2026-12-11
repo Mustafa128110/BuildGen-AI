@@ -30,8 +30,8 @@ test("boundary checks reject dependency cycles and shared-to-feature coupling", 
 });
 
 test("boundary checks reject route, vendor, test and UI dependencies in domain modules", () => {
-  const errors = analyzeDependencies({ "src/features/example/model/rules.ts": 'import "react"; import "@supabase/supabase-js"; import "@/app/page"; import "../../../tests/fake";' });
-  for (const rule of ["UI or controller", "vendor SDK", "application routes", "runtime must not import tests"]) assert.ok(errors.some(error => error.includes(rule)), rule);
+  const errors = analyzeDependencies({ "src/features/example/model/rules.ts": 'import "react"; import "@/app/page"; import "../../../tests/fake";' });
+  for (const rule of ["UI or controller", "application routes", "runtime must not import tests"]) assert.ok(errors.some(error => error.includes(rule)), rule);
 });
 
 test("explicit auth client and typed contracts are permitted across features", () => {

@@ -1,19 +1,37 @@
-# Application architecture
+# BuildGen architecture
 
-`frontend` and `backend` are separate npm packages, each with its own lockfile, TypeScript configuration and build output. The repository-root package runs cross-application checks.
+## Current checkout
 
-## Frontend
+This baseline describes the local FastAPI working tree, which includes changes beyond Git commit `061a215`. Use a verified commit or tag when citing the architecture in an evaluation deliverable.
 
-`src/main.tsx` mounts React and the authentication context. `src/app.tsx` selects views from the feature registry. The projects, studio and sign-in aliases share their corresponding feature entry. Direct URL navigation, refreshes and query strings work through the frontend web server. See the [Vite static build guide](https://vite.dev/guide/static-deploy.html).
+| Layer | Entry point and role |
+| --- | --- |
+| Browser | [React entry](../frontend/src/main.tsx), [route selection](../frontend/src/app.tsx), and [feature registry](../frontend/src/lib/feature-registry.ts). Feature controllers and views live under `frontend/src/features/`. |
+| Web server | [serve.mjs](../frontend/serve.mjs) serves the SPA, forwards API/confirmation traffic, and checks the auth session before serving member pages. |
+| API | [FastAPI app](../backend/buildgen_api/api.py) exposes password registration, login, session validation and logout. The [auth handoff](features/authentication.md) maps transport, business logic and persistence. |
+| Data | The Compose database holds accounts and sessions. A [migration runner](../backend/migrations/apply.sql) applies schema changes before the API starts. The API uses a limited role. Project and geometry storage are pending. |
+| Verification | [Test guide](../tests/README.md) covers the PostgreSQL-backed auth flow and the fail-closed API without a database. Frontend feature-browser tests can still use an isolated session fixture. |
 
-`src/features` contains the marketing, authentication, projects, studio, requirements and drafting features. Each feature owns its view, local state and domain logic. It exposes public entry points such as `page.ts`, `contracts.ts` and the authentication client. Global styles, animation setup and shared project contracts live under `src/styles` and `src/shared`.
+Projects and requirements currently use local React state. The active Studio route uses its own controller and SVG-based presentation, with simulated copilot behavior. The separate drafting components are candidate reuse points. The [feature records](features/index.md) distinguish the reachable UI from supporting code and planned behavior.
 
-`serve.mjs` runs Vite middleware in development and serves built assets in production. It forwards API and email confirmation traffic to the backend over HTTP. Before serving a member document, it asks the backend to validate the session. The React member layout also checks the session before showing a member view.
+## Target boundaries
 
-## Backend
+- Keep one standalone React frontend and one modular FastAPI application. Use `/api/v1` for new feature contracts. The existing `/api/auth/*` paths remain the browser's account interface.
+- Organize frontend modules around feature entry points and backend modules around use cases. Routes handle transport and authorization, domain logic owns decisions, and persistence handles queries and transactions. Reuse the existing authentication and feature boundaries within their approved scope.
+- PostgreSQL stores authentication records and is the target for application records. Private file artifacts use local file storage with an authorized application path. The [authentication record](features/authentication.md) identifies where the owner-led OTP work will attach.
+- Keep one canonical plan schema and revision identity. Renderers and derived outputs consume the active draft or saved revision through a contract. See the [plan/revision decision](progress/decisions/0001-plan-revision-contract.md) for what still needs agreement.
 
-`src/index.ts` exposes the authentication HTTP routes and dispatches them to `src/routes`. The handlers use the `src/auth/server.ts` facade for authentication, cookies and profile lookups. The Supabase client and configuration are backend-only. The SQL schema is at `backend/src/supabase_schema.sql`.
+## Ownership and testing
 
-The backend validates write origins against the configured public app origin. Same-origin routing keeps browser session cookies scoped to the app while allowing the two processes to run on different hosts.
+| Concern | Owner |
+| --- | --- |
+| Confirmed brief and design preferences | F02. Generation and validation consume the brief contract. |
+| Plan identities, revision history, authorization, and conflict handling | Projects and revisions. The editor and adoption workflows use its save contract. |
+| Metric geometry and element identity | Shared plan contract. Establish coordinates, units, and tolerances before adding another representation. |
+| Geometry and brief checks | F03. Generation, repair and comparison consume these checks. |
+| Editable canvas and temporary interaction state | F05. Other views consume its active plan identity and data, independent of its internal view state. |
+| 3D, measurements, regulatory results and outputs | F06–F09 and costing own their derivations and consume plan data through public contracts. |
 
-Project samples, simulated copilot proposals and drafting fixtures continue to demonstrate the academic workflows. Member data introduced later belongs behind authenticated backend routes.
+Keep repeated business rules in the owning module. A shared module needs a clearly shared responsibility. Use a narrow provider boundary for retrieval and prompted generation. Keep conversion at the boundaries between schema, database, and renderers, with shared fixtures where two runtimes implement the same contract. Reuse a table or public query for a derived view when its scope requires no stored record.
+
+For each vertical slice, verify a feature-specific rule, relevant HTTP/storage behavior, and a user-visible result. Write migrations for persisted changes and use test data to verify constraints, ownership, and behavior against existing records. See the [test guide](../tests/README.md) for the current commands. The end-to-end FYP-I milestone proves confirm → generate/retrieve → validate → adopt → edit → save → reopen, with 2D, 3D, and measurements identifying the same plan revision.

@@ -3,6 +3,7 @@ import { BLUEPRINT_NODES } from "./data/blueprint-nodes";
 import { Suspense } from "react";
 import { useAuthPage } from "./use-auth";
 import { SessionLoadingScreen } from "./loading-screen";
+import type { AuthField } from "./model/types";
 
 export default function SignInPage() {
   return (
@@ -28,12 +29,14 @@ function SignInPageInner() {
     blueprintFrameRef,
     svgRef,
     mode,
-    stage,
-    setStage,
     email,
     setEmail,
+    username,
+    setUsername,
     password,
     setPassword,
+    confirmPassword,
+    setConfirmPassword,
     fullName,
     setFullName,
     studioDomain,
@@ -43,20 +46,11 @@ function SignInPageInner() {
     rememberMe,
     setRememberMe,
     isSubmitting,
-    isVerifyingOtp,
     activeNode,
     setActiveNode,
     layers,
     setLayers,
     notice,
-    otpDigits,
-    resendCooldown,
-    otpInputRefs,
-    handleDigitChange,
-    handleDigitKeyDown,
-    handlePaste,
-    handleResendOtp,
-    handleOtpSubmit,
     handleModeSwitch,
     handleMouseMove,
     handleBlueprintTouchStart,
@@ -66,6 +60,10 @@ function SignInPageInner() {
     handleFormSubmit,
     handleSignOut,
   } = useAuthPage();
+
+  const fieldError = (field: AuthField) => notice.type === "error" && notice.field === field
+    ? { "aria-invalid": true, "aria-describedby": "auth-notice", style: { borderColor: "#b42318", transitionProperty: "none" } }
+    : {};
 
   return (
     <div
@@ -543,25 +541,24 @@ function SignInPageInner() {
               {/* Status Banner if Active */}
               {notice.type !== "idle" && (
                 <div
+                  id="auth-notice"
                   role={notice.type === "error" ? "alert" : "status"}
                   aria-live="polite"
+                  style={notice.type === "error" ? { backgroundColor: "#fff1f0", borderColor: "#b42318", color: "#8d2018" } : undefined}
                   className={`mb-5 p-3 border font-mono text-[11px] flex items-center space-x-2.5 ${
                     notice.type === "error"
-                      ? "bg-cadmium-vermilion/10 border-cadmium-vermilion text-cadmium-vermilion"
+                      ? ""
                       : notice.type === "success"
                       ? "bg-cobalt-electric/10 border-cobalt-electric text-cobalt-electric"
                       : "bg-surface-bone border-ink-black text-ink-black"
                   }`}
                 >
-                  <span className="w-2 h-2 bg-current animate-ping shrink-0" />
+                  <span className="w-2 h-2 bg-current shrink-0" aria-hidden="true" />
                   <span>{notice.message}</span>
                 </div>
               )}
 
-              {/* Authentication Form / OTP Module */}
-              {stage === "credentials" ? (
-                <>
-                  <form onSubmit={handleFormSubmit} aria-busy={isSubmitting} className="space-y-5">
+                  <form noValidate onSubmit={handleFormSubmit} aria-busy={isSubmitting} className="space-y-5">
                     <fieldset disabled={isSubmitting || loading} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }} className="space-y-5">
                     {mode === "signup" && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -577,6 +574,7 @@ function SignInPageInner() {
                           <div className="relative">
                             <input
                               id="fullName"
+                              {...fieldError("fullName")}
                               type="text"
                               autoComplete="name"
                               value={fullName}
@@ -600,6 +598,7 @@ function SignInPageInner() {
                           <div className="relative">
                             <input
                               id="studioDomain"
+                              {...fieldError("organization")}
                               type="text"
                               autoComplete="organization"
                               value={studioDomain}
@@ -613,26 +612,50 @@ function SignInPageInner() {
                       </div>
                     )}
 
-                    {/* Input 01: Work Email */}
+                    {mode === "signup" && (
+                      <div className="space-y-2 js-auth-item">
+                        <label htmlFor="username" className="font-mono text-[11px] uppercase tracking-wider text-ink-black font-semibold">
+                          Username
+                        </label>
+                        <input
+                          id="username"
+                          name="username"
+                          {...fieldError("username")}
+                          autoComplete="username"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          value={username}
+                          onChange={(event) => setUsername(event.target.value)}
+                          required
+                          className="w-full h-12 px-4 bg-paper-white border border-hairline-border-strong text-ink-black font-sans text-sm focus:outline-none focus:border-cobalt-electric transition-colors"
+                        />
+                        <p className="font-sans text-xs text-graphite-muted">
+                          3–30 letters, numbers, or underscores. Start with a letter.
+                        </p>
+                      </div>
+                    )}
                     <div className="space-y-2 js-auth-item">
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="email"
                           className="font-mono text-[11px] uppercase tracking-wider text-ink-black font-semibold"
                         >
-                          Work Email
+                          {mode === "signup" ? "Email address" : "Username or email address"}
                         </label>
                       </div>
                       <div className="relative group">
                         <input
                           id="email"
-                          name="email"
-                          type="email"
-                          autoComplete="email"
+                          name={mode === "signup" ? "email" : "identifier"}
+                          {...fieldError(mode === "signup" ? "email" : "identifier")}
+                          type={mode === "signup" ? "email" : "text"}
+                          autoComplete={mode === "signup" ? "email" : "username"}
+                          autoCapitalize="none"
+                          spellCheck={false}
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           required
-                          placeholder="email"
+                          placeholder={mode === "signup" ? "name@example.com" : "Username or email"}
                           className="w-full h-12 px-4 bg-paper-white border border-hairline-border-strong text-ink-black font-sans text-sm placeholder:text-pencil-gray focus:outline-none focus:border-cobalt-electric focus:ring-0 transition-colors"
                         />
                         <div className="w-1.5 h-1.5 bg-hairline-border-strong group-focus-within:bg-cobalt-electric absolute top-1.5 right-1.5 pointer-events-none transition-colors" />
@@ -652,9 +675,12 @@ function SignInPageInner() {
                       <div className="relative group">
                         <input
                           id="password"
+                          {...fieldError("password")}
                           name="password"
                           type={showPassword ? "text" : "password"}
                           autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                          minLength={mode === "signup" ? 15 : undefined}
+                          maxLength={128}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           required
@@ -714,6 +740,29 @@ function SignInPageInner() {
                       </div>
                     </div>
 
+                    {mode === "signup" && (
+                      <div className="space-y-2 js-auth-item">
+                        <label htmlFor="confirmPassword" className="font-mono text-[11px] uppercase tracking-wider text-ink-black font-semibold">
+                          Confirm password
+                        </label>
+                        <input
+                          id="confirmPassword"
+                          {...fieldError("confirmPassword")}
+                          name="confirmPassword"
+                          type={showPassword ? "text" : "password"}
+                          autoComplete="new-password"
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                          required
+                          maxLength={128}
+                          className="w-full h-12 px-4 bg-paper-white border border-hairline-border-strong text-ink-black font-sans text-sm focus:outline-none focus:border-cobalt-electric transition-colors"
+                        />
+                        <p className="font-sans text-xs text-graphite-muted">
+                          Use at least 15 characters, including 8 letters, 1 number, and 1 special symbol.
+                        </p>
+                      </div>
+                    )}
+
                     {/* Workstation Persistence Option */}
                     {mode === "signin" && (
                       <div className="flex items-center justify-between pt-1 js-auth-item">
@@ -742,8 +791,8 @@ function SignInPageInner() {
                           {isSubmitting
                             ? "Please wait..."
                             : mode === "signin"
-                            ? "Continue"
-                            : "Request Seat"}
+                            ? "Sign in"
+                            : "Create account"}
                         </span>
                         <div className="w-7 h-7 bg-cadmium-vermilion border border-ink-black flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
                           <span className="material-symbols-outlined text-paper-white text-[16px]">
@@ -754,148 +803,13 @@ function SignInPageInner() {
                     </div>
                     </fieldset>
                   </form>
-                </>
-              ) : (
-                /* STAGE 2: SUPABASE OTP VERIFICATION */
-                <div className="space-y-5 animate-in fade-in duration-200">
-                  <form onSubmit={handleOtpSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <label className="font-mono text-[10px] uppercase tracking-wider text-ink-black font-semibold">
-                          6-Digit Authorization Code
-                        </label>
-                      </div>
-
-                      {/* Explicit 6-Column Grid Layout */}
-                      <div
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: "repeat(6, 1fr)",
-                          gap: "8px",
-                          maxWidth: "280px",
-                          margin: "0 auto",
-                        }}
-                      >
-                        {[0, 1, 2, 3, 4, 5].map((index) => (
-                          <input
-                            key={index}
-                            ref={(el) => {
-                              otpInputRefs.current[index] = el;
-                            }}
-                            type="text"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            maxLength={1}
-                            value={otpDigits[index]}
-                            onChange={(e) => handleDigitChange(index, e.target.value)}
-                            onKeyDown={(e) => handleDigitKeyDown(index, e)}
-                            onPaste={index === 0 ? handlePaste : undefined}
-                            style={{
-                              width: "100%",
-                              height: "44px",
-                              boxSizing: "border-box",
-                              padding: "0",
-                            }}
-                            className="bg-paper-white border border-hairline-border-strong text-ink-black font-mono text-center text-lg font-bold focus:outline-none focus:border-cobalt-electric focus:ring-0 transition-colors"
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2">
-                      <button
-                        type="submit"
-                        disabled={isVerifyingOtp}
-                        className="tactile-btn w-full h-11 bg-cobalt-electric hover:bg-[#2F50B0] text-paper-white border border-ink-black flex items-center justify-between px-5 group cursor-pointer disabled:opacity-60"
-                      >
-                        <span className="font-mono text-xs font-semibold uppercase tracking-widest">
-                          {isVerifyingOtp ? "VERIFYING TOKEN..." : "Verify & Launch Studio"}
-                        </span>
-                        <div className="w-6 h-6 bg-cadmium-vermilion border border-ink-black flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                          <span className="material-symbols-outlined text-paper-white text-[15px]">
-                            lock_open
-                          </span>
-                        </div>
-                      </button>
-                    </div>
-
-                    {/* Dedicated Resend OTP Action Button */}
-                    <div className="pt-1">
-                      <button
-                        type="button"
-                        disabled={resendCooldown > 0 || isVerifyingOtp}
-                        onClick={handleResendOtp}
-                        className={`w-full h-10 border flex items-center justify-center space-x-2 px-4 font-mono text-[11px] font-semibold uppercase tracking-wider transition-all ${
-                          resendCooldown > 0
-                            ? "bg-surface-bone/40 text-pencil-gray border-hairline-border cursor-not-allowed"
-                            : "bg-surface-bone/80 hover:bg-surface-bone text-ink-black border-hairline-border-strong hover:border-ink-black cursor-pointer shadow-2xs active:translate-y-px"
-                        }`}
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={`w-3.5 h-3.5 ${
-                            resendCooldown > 0 ? "text-pencil-gray" : "text-ink-black"
-                          }`}
-                        >
-                          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                          <path d="M3 3v5h5" />
-                          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                          <path d="M16 21h5v-5" />
-                        </svg>
-                        <span>
-                          {resendCooldown > 0
-                            ? `Resend OTP in ${resendCooldown}s`
-                            : "Resend OTP"}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Secondary Navigation: Return to Credentials */}
-                    <div className="flex items-center justify-center pt-1 text-xs font-mono">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setStage("credentials");
-                        }}
-                        className="text-graphite-muted hover:text-ink-black uppercase tracking-wider underline decoration-dotted transition-colors cursor-pointer text-[10px]"
-                      >
-                        Return to Credentials
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              )}
             </div>
 
             {/* Bottom Registration Callout */}
             <div className="border-t border-hairline-border pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs js-auth-item">
               <span className="font-sans text-graphite-muted">
-                {stage === "otp"
-                  ? "Enter the 6-digit verification code sent to your email."
-                  : mode === "signin"
-                  ? "New to BuildGen?"
-                  : "Already registered?"}
+                {mode === "signin" ? "New to BuildGen?" : "Already registered?"}
               </span>
-              {stage === "otp" ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStage("credentials");
-                  }}
-                  className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-black hover:text-cobalt-electric border-b border-dotted border-cadmium-vermilion pb-0.5 inline-flex items-center space-x-1 transition-colors cursor-pointer"
-                >
-                  <span>Cancel OTP & Return</span>
-                  <span className="material-symbols-outlined text-[14px] text-cadmium-vermilion">
-                    chevron_right
-                  </span>
-                </button>
-              ) : (
                 <button
                   type="button"
                   onClick={() => handleModeSwitch(mode === "signin" ? "signup" : "signin")}
@@ -908,7 +822,6 @@ function SignInPageInner() {
                     chevron_right
                   </span>
                 </button>
-              )}
             </div>
           </section>
         </div>

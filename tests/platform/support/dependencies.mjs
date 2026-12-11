@@ -34,16 +34,14 @@ export function analyzeDependencies(sources) {
     for (const specifier of dependencies) {
       const target = resolve(file, specifier), feature = owner(file), targetFeature = target && owner(target);
       const fail = reason => errors.push(`${file} -> ${specifier}: ${reason}`);
-      const publicEntry = target && (/^src\/features\/[^/]+\/(page|client|server|contracts|fixtures|api|member-layout|sign-in-modal)\.tsx?$/.test(target) || /^src\/lib\/auth\/(server|http|validation|types)\.ts$/.test(target));
-      const draftingAdapter = target && file.startsWith("src/components/cad/") && target === file.replace("src/components/cad/", "src/features/drafting/components/");
+      const publicEntry = target && /^src\/features\/[^/]+\/(page|client|server|contracts|fixtures|api|member-layout)\.tsx?$/.test(target);
       if (specifier.includes("tests/") || specifier.startsWith("node:test")) fail("runtime must not import tests");
-      if (specifier.startsWith("@supabase/")) fail("vendor SDK belongs to the backend auth provider adapter");
       if (/^(next|server-only)(\/|$)/.test(specifier)) fail("runtime must be independent of Next.js");
       if (specifier.split("/").includes("backend")) fail("frontend runtime must use the HTTP API");
       if (/^gsap(?:\/|$)/.test(specifier) && file !== "src/shared/animation.ts") fail("animation configuration belongs to the shared adapter");
       if (feature && (specifier.startsWith("@/app") || target === "src/app.tsx" || target?.startsWith("src/app/"))) fail("features must not depend on application routes");
       if (feature && targetFeature && feature !== targetFeature && target !== "src/features/auth/client.ts" && !/\/contracts\.ts$/.test(target)) fail("cross-feature implementation dependency");
-      if (!feature && targetFeature && !publicEntry && !draftingAdapter) fail("application consumers must use a public feature entry point");
+      if (!feature && targetFeature && !publicEntry) fail("application consumers must use a public feature entry point");
       if (feature && target && /src\/(context|components|data|types)\//.test(target)) fail("feature must not use a legacy compatibility adapter");
       if (file.startsWith("src/shared/") && target && (targetFeature || target.startsWith("src/app/"))) fail("shared infrastructure cannot depend on features");
       if ((/^src\/features\/[^/]+\/(model|data|services)\//.test(file) || file.startsWith("src/shared/contracts/")) && (/^(react|next|gsap|lenis)(\/|$)/.test(specifier) || (target && (/\/use-[^/]+\./.test(target) || target.endsWith(".tsx") || target === "src/features/auth/client.ts" || target === "src/shared/animation.ts")))) fail("domain logic must not depend on UI or controller code");
