@@ -1,11 +1,11 @@
 # F05 · Interactive 2D floor plan editor
 
 **Milestone:** FYP-I core  
-**Status:** Existing Studio canvas with local interactions. Revision-backed room editing is planned.
+**Status:** Existing Studio canvas with local interactions. The Saved plans workspace verifies wall/opening edits and revision save/reopen. Full canvas integration is planned.
 
 ## Current code map
 
-Start at `/studio` or `/cad`. [Studio view](../../frontend/src/features/studio/studio-page.tsx) and [Studio controller](../../frontend/src/features/studio/use-studio.ts) provide the active SVG workspace and controls. [Konva canvas](../../frontend/src/features/drafting/components/KonvaCanvas.tsx) and [canvas hook](../../frontend/src/features/drafting/hooks/use-KonvaCanvas.ts) offer separate drag/resize functionality to evaluate for reuse. Confirm the route integration before treating those components as the active editor.
+Start at `/studio` or `/cad` for the sample canvas. Its **Saved plans** link opens the [revision workspace](projects-revisions.md). The [Studio controller](../../frontend/src/features/studio/use-studio.ts), [Konva canvas](../../frontend/src/features/drafting/components/KonvaCanvas.tsx), and [canvas hook](../../frontend/src/features/drafting/hooks/use-KonvaCanvas.ts) are reuse candidates for full canonical canvas editing.
 
 ## Target user workflow
 

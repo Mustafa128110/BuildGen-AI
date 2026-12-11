@@ -3,6 +3,7 @@ export const FEATURE_REGISTRY = {
   marketing: { memberRoutes: [], publicRoutes: ["/"] },
   auth: { memberRoutes: [], publicRoutes: ["/sign-in", "/login"] },
   projects: { memberRoutes: ["/dashboard", "/projects"] },
+  "plan-revisions": { memberRoutes: ["/plans"] },
   studio: { memberRoutes: ["/studio", "/cad"] },
   requirements: { memberRoutes: ["/requirements"] },
   drafting: { memberRoutes: [] },

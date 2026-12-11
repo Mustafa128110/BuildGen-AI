@@ -599,6 +599,7 @@ function StudioCanvasInner() {
           <span className="font-serif italic text-sm sm:text-base text-ink-black max-w-[110px] sm:max-w-[180px] truncate">
             {projectMeta.name}
           </span>
+          <a href="/plans" className="whitespace-nowrap text-xs text-cobalt-electric hover:underline">Saved plans</a>
         </div>
 
         {/* Viewport Switcher: 2D PLAN / 3D AXO / SECTION / SUN/SHADOW / SPLIT */}

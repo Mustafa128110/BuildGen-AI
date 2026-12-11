@@ -1,6 +1,7 @@
 # Activity diagram · Brief to adopted plan
 
-**Status:** planned FYP-I demo workflow.  
+**Status:** planned FYP-I demo workflow. The separate Saved plans workspace already supports basic brief confirmation and [revision save/reopen](../sequences/save-revision.md).
+
 **Print:** A4 portrait. Use Designer and BuildGen lanes where space allows.
 
 ## Activities and decisions
