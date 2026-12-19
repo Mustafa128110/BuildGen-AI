@@ -9,7 +9,8 @@
 | [Frontend server](../../frontend/serve.mjs) | Serves built React and proxies API requests to FastAPI. Member page requests check the session API before HTML is served. |
 | [Python launcher](../../backend/buildgen_api/__main__.py) | Loads runtime configuration and starts the [FastAPI app](../../backend/buildgen_api/api.py). |
 | [Auth UI and API](../features/authentication.md) | Maps the sign-in form, browser client, member guard, API endpoints, service and database store. Other features use the verified account at the API boundary. |
-| [Saved plans and revisions](../features/projects-revisions.md) | Studio links to the member-only `/plans` workspace. It confirms briefs, edits canonical drafts, and saves or reads immutable revisions through `/api/v1` and PostgreSQL. The handoff maps each layer and the branch's verification. |
+| [Custom design requirements](../features/F02-requirements.md) | Studio and Saved plans link to the member route `/requirements`. It reviews local drafts and uses the project client for explicit confirmation and exact reopen. |
+| [Saved plans and revisions](../features/projects-revisions.md) | Studio links to the member-only `/plans` workspace. It opens the shared requirements workflow and selects a confirmed brief for each plan save. It edits canonical geometry drafts and saves or reads immutable revisions through `/api/v1` and PostgreSQL. The handoff maps each layer and the branch's verification. |
 
 Frontend package changes belong in [package.json](../../frontend/package.json) and its lockfile. Python packages belong in [requirements.txt](../../backend/requirements.txt). Deployment and feature documentation can link these sources rather than duplicating dependency lists.
 

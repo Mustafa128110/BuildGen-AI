@@ -12,7 +12,7 @@ This baseline describes the local FastAPI working tree, which includes changes b
 | Data | PostgreSQL holds accounts, projects, confirmed briefs, plans and revision snapshots. A [migration runner](../backend/migrations/apply.sql) applies schema changes before the API starts. The API uses a limited role. |
 | Verification | [Test guide](../tests/README.md) covers the PostgreSQL-backed auth flow and the fail-closed API without a database. Frontend feature-browser tests can still use an isolated session fixture. |
 
-Studio links to a Saved plans workspace for persisted plans and supported wall and opening edits. The sample project catalogue, requirements screen, and Studio copilot still use local prototype data. The [feature records](features/index.md) track which consumers use the canonical contract.
+Studio links to [Requirements](features/F02-requirements.md) and [Saved plans](features/projects-revisions.md). Both use the owner-scoped project API for immutable confirmed briefs. Requirements supports local review, same-tab draft recovery, confirmation and exact-version reopening. Saved plans edits and retains independent geometry snapshots. The sample project catalogue and Studio copilot use local prototype data. The [feature records](features/index.md) track which consumers use the canonical contract.
 
 ## Target boundaries
 

@@ -1,0 +1,93 @@
+[
+  {
+    "path": "name",
+    "value": " "
+  },
+  {
+    "path": "name",
+    "value": "\tA\tB"
+  },
+  {
+    "path": "plotWidthMm",
+    "value": "10001"
+  },
+  {
+    "path": "plotDepthMm",
+    "value": 1000001
+  },
+  {
+    "path": "plotWidthMm",
+    "value": 10001.5
+  },
+  {
+    "path": "rooms",
+    "value": []
+  },
+  {
+    "path": "rooms.0.type",
+    "value": "utility"
+  },
+  {
+    "path": "rooms.0.minWidthMm",
+    "value": 3001
+  },
+  {
+    "path": "rooms.0.minDepthMm",
+    "value": 0
+  },
+  {
+    "path": "rooms.0.minAreaMm2",
+    "value": "12345678"
+  },
+  {
+    "path": "rooms.0.minAreaMm2",
+    "value": true
+  },
+  {
+    "path": "rooms.0.minAreaMm2",
+    "value": 1.25
+  },
+  {
+    "path": "rooms.0.minAreaMm2",
+    "value": 9007199254740992
+  },
+  {
+    "path": "rooms.1.id",
+    "value": "bedroom-east"
+  },
+  {
+    "path": "relationships.0.roomB",
+    "value": "bath-main"
+  },
+  {
+    "path": "relationships.0.roomA",
+    "value": "missing-room",
+    "issue": "relationships.0"
+  },
+  {
+    "path": "relationships.1",
+    "value": {
+      "roomA": "bedroom-west",
+      "roomB": "bath-main",
+      "kind": "direct_door",
+      "strength": "mandatory"
+    }
+  },
+  {
+    "path": "relationships.1",
+    "value": {
+      "roomA": "bedroom-west",
+      "roomB": "bath-main",
+      "kind": "shared_wall",
+      "strength": "preferred"
+    }
+  },
+  {
+    "path": "schemaVersion",
+    "value": 2
+  },
+  {
+    "path": "schemaVersion",
+    "value": true
+  }
+]
