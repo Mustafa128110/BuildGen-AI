@@ -1,8 +1,9 @@
+import { requirementsLink } from "@/shared/contracts/brief";
 import { useEffect, useState } from "react";
 import { planClient } from "./client";
 import type { Project, ProjectSummary, SavedPlan } from "./contracts";
 import { PlanEditor } from "./plan-editor";
-import { BriefForm, NamedForm } from "./workspace-forms";
+import { NamedForm } from "./workspace-forms";
 
 const link = "text-blue-800 underline underline-offset-2";
 
@@ -40,11 +41,7 @@ function ProjectWorkspace({ initial, plan }: { initial: Project; plan: SavedPlan
           setProject(previous => ({ ...previous, plans: [...previous.plans, created] }));
           setNotice("Plan created.");
         }} />
-        <BriefForm onConfirm={async brief => {
-          const version = await planClient.confirmBrief(project.id, brief);
-          setProject(previous => ({ ...previous, briefVersions: [version, ...previous.briefVersions] }));
-          setNotice("Brief version confirmed.");
-        }} />
+        <a className="text-blue-800 w-fit border-b border-[#3B60C5]" href={requirementsLink(project.id)}>Brief &amp; Requirements</a>
         {notice && <p role="status">{notice}</p>}
       </aside>
       {plan ? <PlanEditor plan={plan} briefs={project.briefVersions} /> : <p>Select a plan to open its draft and revision history.</p>}

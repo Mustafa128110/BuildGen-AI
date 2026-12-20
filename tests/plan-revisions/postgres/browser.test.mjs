@@ -38,13 +38,24 @@ test("Studio saves and reopens stable geometry and preserves a losing browser dr
   await page.locator('input[name="name"]').fill("Browser revision project");
   await button(page, "Create project").click();
   await page.waitForFunction(() => new URLSearchParams(location.search).has("plan"));
-  await page.locator('input[name="briefName"]').fill(briefInput.name);
-  await page.locator('input[name="width"]').fill(String(briefInput.plotWidthMm));
-  await page.locator('input[name="depth"]').fill(String(briefInput.plotDepthMm));
-  await page.locator('input[name="rooms"]').fill(briefInput.requiredRoomTypes.join(", "));
-  await button(page, "Confirm brief version").click();
-  await expectText(page, '[role="status"]', "Brief version confirmed");
-  const briefId = await page.$eval("header select", element => element.options[1].value);
+  const planUrl = page.url();
+  await page.locator('a[href^="/requirements?project="]').click();
+  await page.locator("#brief-name").fill(briefInput.name);
+  await page.locator("#brief-plotWidthMm").fill(String(briefInput.plotWidthMm));
+  await page.locator("#brief-plotDepthMm").fill(String(briefInput.plotDepthMm));
+  for (const [index, type] of briefInput.requiredRoomTypes.entries()) {
+    await button(page, "Add room").click();
+    const field = `[id="brief-rooms.${index}.type"]`;
+    await page.waitForSelector(field);
+    await page.select(field, type);
+  }
+  await button(page, "Review brief").click();
+  await button(page, "Confirm version").click();
+  await expectText(page, '[role="status"]', "Confirmed version");
+  const briefId = new URL(page.url()).searchParams.get("version");
+  assert.ok(briefId);
+  await page.goto(planUrl, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("header select");
   await page.select("header select", briefId);
   await button(page, "Load two-room example").click();
   await button(page, "Save draft").click();

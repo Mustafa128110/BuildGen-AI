@@ -9,6 +9,7 @@ export function sourceFiles(directory = "src") {
 
 export function analyzeDependencies(sources) {
   const errors = [], graph = new Map();
+  const publicClients = new Set(["src/features/auth/client.ts", "src/features/plan-revisions/client.ts"]);
   const owner = file => /^src\/features\/([^/]+)\//.exec(file)?.[1] ?? (file.startsWith("src/lib/auth/") ? "auth" : null);
   const resolve = (from, specifier) => {
     const base = specifier.startsWith("@/") ? path.posix.normalize(`src/${specifier.slice(2)}`) : specifier.startsWith(".") ? path.posix.normalize(path.posix.join(path.posix.dirname(from), specifier)) : null;
@@ -40,7 +41,7 @@ export function analyzeDependencies(sources) {
       if (specifier.split("/").includes("backend")) fail("frontend runtime must use the HTTP API");
       if (/^gsap(?:\/|$)/.test(specifier) && file !== "src/shared/animation.ts") fail("animation configuration belongs to the shared adapter");
       if (feature && (specifier.startsWith("@/app") || target === "src/app.tsx" || target?.startsWith("src/app/"))) fail("features must not depend on application routes");
-      if (feature && targetFeature && feature !== targetFeature && target !== "src/features/auth/client.ts" && !/\/contracts\.ts$/.test(target)) fail("cross-feature implementation dependency");
+      if (feature && targetFeature && feature !== targetFeature && !publicClients.has(target) && !/\/contracts\.ts$/.test(target)) fail("cross-feature implementation dependency");
       if (!feature && targetFeature && !publicEntry) fail("application consumers must use a public feature entry point");
       if (feature && target && /src\/(context|components|data|types)\//.test(target)) fail("feature must not use a legacy compatibility adapter");
       if (file.startsWith("src/shared/") && target && (targetFeature || target.startsWith("src/app/"))) fail("shared infrastructure cannot depend on features");

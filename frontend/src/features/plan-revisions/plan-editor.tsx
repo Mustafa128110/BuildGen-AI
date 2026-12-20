@@ -1,7 +1,8 @@
+import { requirementsLink, type BriefVersion } from "@/shared/contracts/brief";
 import { useEffect, useRef, useState } from "react";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
 import { PlanRequestError, planClient } from "./client";
-import type { BriefVersion, Revision, SavedPlan } from "./contracts";
+import type { Revision, SavedPlan } from "./contracts";
 import sample from "./data/two-room-plan.json";
 import { GeometryControls } from "./geometry-controls";
 import { emptyPlan } from "./model/geometry-edits";
@@ -85,10 +86,12 @@ export function PlanEditor({ plan, briefs }: { plan: SavedPlan; briefs: BriefVer
             onChange={event => setBriefId(event.target.value)} disabled={pending}>
             <option value="">Select a brief</option>
             {briefs.map(item => <option key={item.id} value={item.id}>
-              {item.brief.name} ({new Date(item.confirmedAt).toLocaleString()})
+              {item.brief.name}{item.brief.schemaVersion === undefined && " · Legacy brief"} ({new Date(item.confirmedAt).toLocaleString()})
             </option>)}
           </select>
         </label>
+        {brief && <a className="text-blue-800 w-fit border-b border-[#3B60C5]"
+          href={requirementsLink(plan.projectId, brief.id)}>Open confirmed brief</a>}
         <div className="flex flex-wrap gap-2">
           <button className={action} disabled={pending || !brief} type="button" onClick={() => {
             if (brief) start(emptyPlan(brief.brief.plotWidthMm, brief.brief.plotDepthMm));

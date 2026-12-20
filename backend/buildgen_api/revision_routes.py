@@ -10,7 +10,8 @@ from . import revision_store as store
 from .auth import SESSION_COOKIE, AuthService
 from .json_request import JsonRequestError, json_body
 from .plan_geometry import PlanGeometry, draft_warnings
-from .revision_contracts import ConfirmBrief, NamedResource, SaveRevision
+from .brief_contracts import ConfirmStructuredBrief, required_room_types
+from .revision_contracts import LegacyBrief, NamedResource, SaveRevision
 
 
 def private_response(data, status: int = 200):
@@ -22,7 +23,7 @@ def private_response(data, status: int = 200):
 def revision_response(revision, geometry=None):
     geometry = geometry or PlanGeometry.model_validate(revision["geometry"])
     brief = revision.pop("brief")
-    return {**revision, "warnings": draft_warnings(geometry, brief["requiredRoomTypes"])}
+    return {**revision, "warnings": draft_warnings(geometry, required_room_types(brief))}
 
 
 class RevisionHTTPError(Exception):
@@ -39,13 +40,19 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
             raise RevisionHTTPError(503, "storage_unavailable", "Project storage is unavailable. Try again.")
         user = await accounts.session(request.cookies.get(SESSION_COOKIE))
         if user is None:
-            raise RevisionHTTPError(401, "sign_in_required", "Sign in to open your saved plans.")
+            raise RevisionHTTPError(401, "sign_in_required", "Sign in again to access your projects.")
         return UUID(user["id"])
 
-    async def parse(request: Request, model, max_bytes: int = 16_384):
+    def confirmation_model(value):
+        model = ConfirmStructuredBrief if isinstance(value, dict) and (
+            {"schemaVersion", "confirmationId", "rooms", "relationships"} & value.keys()
+        ) else LegacyBrief
+        return model.model_validate(value)
+
+    async def parse(request: Request, validate, max_bytes: int = 16_384):
         try:
             value = await json_body(request, origin, max_bytes)
-            return model.model_validate(value)
+            return validate(value)
         except JsonRequestError as error:
             raise RevisionHTTPError(error.status, "invalid_request", str(error)) from error
         except ValidationError as error:
@@ -61,7 +68,7 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
 
     @router.post("/projects")
     async def create_project(request: Request, account_id: Annotated[UUID, Depends(owner)]):
-        data = await parse(request, NamedResource)
+        data = await parse(request, NamedResource.model_validate)
         return private_response(await store.create_project(account_id, data.name), 201)
 
     @router.get("/projects/{project_id}")
@@ -70,13 +77,27 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
 
     @router.post("/projects/{project_id}/plans")
     async def create_plan(project_id: UUID, request: Request, account_id: Annotated[UUID, Depends(owner)]):
-        data = await parse(request, NamedResource)
+        data = await parse(request, NamedResource.model_validate)
         return private_response(await store.create_plan(account_id, project_id, data.name), 201)
 
     @router.post("/projects/{project_id}/brief-versions")
     async def confirm_brief(project_id: UUID, request: Request, account_id: Annotated[UUID, Depends(owner)]):
-        data = await parse(request, ConfirmBrief)
-        return private_response(await store.confirm_brief(account_id, project_id, data), 201)
+        data = await parse(request, confirmation_model, max_bytes=2_097_152)
+        payload = data.model_dump(mode="json", exclude_none=True, exclude={"confirmationId"})
+        try:
+            version, created = await store.confirm_brief(
+                account_id, project_id, payload, getattr(data, "confirmationId", None),
+            )
+        except store.ConfirmationConflict as error:
+            raise RevisionHTTPError(
+                409, "confirmation_conflict", "This confirmation was already used for different requirements. Review your draft again.",
+            ) from error
+        return private_response(version, 201 if created else 200)
+
+    @router.get("/projects/{project_id}/brief-versions/{version_id}")
+    async def get_brief(project_id: UUID, version_id: UUID, account_id: Annotated[UUID, Depends(owner)]):
+        return private_response(await store.get_brief(account_id, project_id, version_id))
+
 
     @router.get("/plans/{plan_id}")
     async def get_plan(plan_id: UUID, account_id: Annotated[UUID, Depends(owner)]):
@@ -91,7 +112,7 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
 
     @router.post("/plans/{plan_id}/revisions")
     async def save_revision(plan_id: UUID, request: Request, account_id: Annotated[UUID, Depends(owner)]):
-        data = await parse(request, SaveRevision, max_bytes=524_288)
+        data = await parse(request, SaveRevision.model_validate, max_bytes=524_288)
         revision = await store.save_revision(account_id, plan_id, data)
         return private_response(revision_response(revision, data.geometry), 201)
 
@@ -103,7 +124,7 @@ async def revision_http_error(_request: Request, error: RevisionHTTPError):
 
 
 async def missing_resource(_request: Request, _error: store.MissingResource):
-    return private_response({"code": "not_found", "error": "That project, plan, or revision could not be found."}, 404)
+    return private_response({"code": "not_found", "error": "That project, brief version, plan, or revision could not be found."}, 404)
 
 
 async def unknown_brief(_request: Request, _error: store.UnknownBrief):

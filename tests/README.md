@@ -10,7 +10,8 @@ From the repository root, install root and frontend dependencies with `npm ci` a
 | `auth/postgres` | Field feedback, duplicate and concurrent registration, username/email sign-in, attempt limits, cookie rotation and revocation, and a browser register → Studio → logout workflow against PostgreSQL. |
 | `projects/unit` | Filtering, sorting and creation without input mutation. |
 | `studio/unit` | Proposal rules, priority and independent results. |
-| `requirements/unit` | Room/connectivity defaults and per-instance isolation. |
+| `requirements/unit` | Structured draft rules, exact decimal conversion, stable room identities and recovery isolation. |
+| `requirements/postgres` | Confirmation and replay, exact reopening, version and revision links, legacy upgrade, storage recovery and Chrome acceptance. |
 | `drafting/unit` | Snapping, distance and area semantics. |
 | `plan-revisions/unit` | Geometry validation and cross-runtime fixture use, plus stable wall and opening IDs during edits. |
 | `plan-revisions/postgres` | Ownership, brief version isolation, immutable history, concurrent saves, and browser conflict recovery. |
@@ -79,3 +80,25 @@ docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test
 The suite writes disposable accounts, projects, brief versions, and revisions. The shared two-room fixture is also available through the browser's example action.
 
 `platform/fixtures/ui-baseline.json` keeps original static-file hashes. `ui-markup-baseline.json` keeps original JSX fingerprints and their destination files, normalizing line endings and trailing formatting whitespace. Imports, controllers and locations can change without hiding markup regressions. Static hashes are from before the split. JSX fingerprints account for native links and React loading wrappers.
+
+### F02 brief acceptance
+
+Use the geometry override above and start with a fresh disposable volume. These commands apply the migration runner through version 3 from the F02 branch point, seed the authored legacy brief and linked geometry revision, and then start the current Compose stack so migration 0004 upgrades that data. Run from the repository root.
+
+```powershell
+npm test
+npm run lint
+npm run test:f02
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml up -d --wait db
+git show b4a1a2b:backend/migrations/apply.sql | docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml run --rm --no-deps -T -w /migrations migrate psql -X -w -f -
+node tests/requirements/postgres/seed-legacy.mjs
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml up --build -d --wait
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+npm run test:geometry-postgres
+npm run test:f02-postgres
+npm run test:f02-browser
+node tests/requirements/postgres/storage.mjs
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml down -v
+```
+
+The storage check verifies runtime-role update/delete denial and briefly stops only the disposable database to verify the 503 response and successful retry. Run it after the browser and HTTP suites. The pre-migration seed captures PostgreSQL-generated IDs and a short-lived fixture session in ignored `.cache/f02-legacy-upgrade.json`. The browser suite uses disposable accounts and generates 1440×1000 and 390×844 screenshots under `tests/artifacts/requirements`. Tests share the [authored brief fixtures](requirements/fixtures) and the [two-room geometry fixture](../frontend/src/features/plan-revisions/data/two-room-plan.json). See the [F02 handoff](../docs/features/F02-requirements.md) for observed results.

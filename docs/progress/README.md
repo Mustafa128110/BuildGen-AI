@@ -18,4 +18,5 @@ The [FYP-I schedule](../project-context.md#fyp-i-implementation-schedule) sets p
 | Implemented | [Password authentication](../features/authentication.md) uses PostgreSQL accounts, unique usernames and emails, readable form validation, and revocable sessions. |
 | Owner follow-up | OTP delivery, verified email enrollment and recovery. |
 | Implemented and verified | [Canonical geometry and revisions](../features/projects-revisions.md), including PostgreSQL concurrency and two-tab conflict recovery. |
+| Implemented and verified | [F02 custom design requirements](../features/F02-requirements.md), including exact brief versions and legacy upgrade on disposable PostgreSQL. |
 | Planned | The full FYP-I brief-to-3D workflow linked from the feature index. |

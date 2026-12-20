@@ -78,12 +78,22 @@ test("studio modes, isolated copilot proposals and route aliases keep their beha
 
 test("requirements edits stay local and mobile member views still render", { timeout: 45000 }, async () => {
   await authenticate(); await visit("/requirements");
-  assert.equal(await page.$$("tbody tr").then(rows => rows.length), 5);
-  await clickText("ADD ROOM"); await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 6);
-  await page.$eval("tbody tr:last-child button", button => button.click());
-  await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 5);
-  const dialog = new Promise(resolve => page.once("dialog", async dialog => { const message = dialog.message(); await dialog.accept(); resolve(message); }));
-  await clickText("CONFIRM VERSION"); assert.match(await dialog, /REQUIREMENTS CONFIRMED/);
+  await page.locator('a[href^="/requirements?project="]').click();
+  await page.waitForSelector("#brief-name");
+  assert.equal(await page.$eval("#brief-name", el => el.value), "");
+  assert.equal(await page.$$("tbody tr select").then(rows => rows.length), 0);
+  await clickText("Add room");
+  await page.waitForSelector("tbody tr select");
+  await page.$eval("tbody tr button", button => button.click());
+  await page.waitForFunction(() => document.querySelectorAll("tbody tr select").length === 0);
+  await clickText("Review brief");
+  await page.waitForSelector("#brief-name-error");
+  await page.locator("#brief-name").fill("Local prototype isolation check");
+  const newTab = await context.newPage();
+  await newTab.goto(page.url(), { waitUntil: "domcontentloaded" });
+  await newTab.waitForSelector("#brief-name");
+  assert.equal(await newTab.$eval("#brief-name", el => el.value), "");
+  await newTab.close();
   await page.screenshot({ path: "tests/artifacts/features/requirements.png", fullPage: false });
   await visit("/dashboard"); assert.equal(await page.$$(".js-project-card:not(.border-dashed)").then(cards => cards.length), 5);
   await page.setViewport({ width: 390, height: 844 });

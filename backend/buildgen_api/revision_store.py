@@ -3,7 +3,7 @@ from uuid import UUID
 from psycopg.types.json import Jsonb
 
 from .database import connect
-from .revision_contracts import ConfirmBrief, SaveRevision
+from .revision_contracts import SaveRevision
 
 
 class MissingResource(Exception):
@@ -11,6 +11,10 @@ class MissingResource(Exception):
 
 
 class UnknownBrief(Exception):
+    pass
+
+
+class ConfirmationConflict(Exception):
     pass
 
 
@@ -85,14 +89,39 @@ async def create_plan(owner_id: UUID, project_id: UUID, name: str):
         return await insert_plan(db, project_id, name)
 
 
-async def confirm_brief(owner_id: UUID, project_id: UUID, brief: ConfirmBrief):
+async def get_brief(owner_id: UUID, project_id: UUID, version_id: UUID):
     async with await connect() as db:
         await owned_project(db, owner_id, project_id)
         cursor = await db.execute(f"""
-            INSERT INTO buildgen_design.brief_versions (project_id, brief) VALUES (%s, %s)
+            SELECT {BRIEF_FIELDS} FROM buildgen_design.brief_versions
+            WHERE project_id = %s AND id = %s
+        """, (project_id, version_id))
+        version = await cursor.fetchone()
+        if version is None:
+            raise MissingResource
+        return version
+
+
+async def confirm_brief(owner_id: UUID, project_id: UUID, brief: dict, confirmation_id: UUID | None):
+    async with await connect() as db:
+        await owned_project(db, owner_id, project_id)
+        cursor = await db.execute(f"""
+            INSERT INTO buildgen_design.brief_versions (project_id, brief, confirmation_id)
+            VALUES (%s, %s, %s)
+            ON CONFLICT (project_id, confirmation_id) DO NOTHING
             RETURNING {BRIEF_FIELDS}
-        """, (project_id, Jsonb(brief.model_dump(mode="json"))))
-        return await cursor.fetchone()
+        """, (project_id, Jsonb(brief), confirmation_id))
+        version = await cursor.fetchone()
+        if version is not None:
+            return version, True
+        cursor = await db.execute(f"""
+            SELECT {BRIEF_FIELDS} FROM buildgen_design.brief_versions
+            WHERE project_id = %s AND confirmation_id = %s
+        """, (project_id, confirmation_id))
+        version = await cursor.fetchone()
+        if version["brief"] != brief:
+            raise ConfirmationConflict
+        return version, False
 
 
 async def owned_plan(db, owner_id: UUID, plan_id: UUID, *, lock: bool = False):

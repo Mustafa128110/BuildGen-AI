@@ -1,22 +1,9 @@
+import type { BriefVersion } from "@/shared/contracts/brief";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
 
 export interface ProjectSummary {
   id: string;
   name: string;
-}
-
-export interface BriefInput {
-  name: string;
-  text: string;
-  plotWidthMm: number;
-  plotDepthMm: number;
-  requiredRoomTypes: string[];
-}
-
-export interface BriefVersion {
-  id: string;
-  brief: BriefInput;
-  confirmedAt: string;
 }
 
 export interface PlanSummary extends ProjectSummary {
