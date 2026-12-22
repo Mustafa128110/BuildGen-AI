@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { account, http, sample } from "../../plan-revisions/postgres/fixture.mjs";
+import { waitForF01Api } from "./ready.mjs";
+
+const exact = JSON.parse(readFileSync(new URL("../../requirements/fixtures/canonical.json", import.meta.url), "utf8"));
+const confirmation = data => ({ ...data, confirmationId: randomUUID() });
+const lookup = async (path, jar) => (await http.get(path, jar)).json();
+
+await waitForF01Api();
+
+test("candidate keeps exact V1, replays one identity and links through transactional save", async () => {
+  const owner = await account();
+  const outsider = await account();
+  const project = await (await http.post("/api/v1/projects", { name: "Generation owner scope" }, owner)).json();
+  const sibling = await (await http.post("/api/v1/projects", { name: "Generation sibling scope" }, owner)).json();
+  const v1 = await (await http.post(`/api/v1/projects/${project.id}/brief-versions`, confirmation(exact), owner)).json();
+  const v2 = await (await http.post(`/api/v1/projects/${project.id}/brief-versions`,
+    confirmation({ ...exact, name: "Different version", plotWidthMm: 10119, text: "Different notes" }), owner)).json();
+  const alternative = await http.post(`/api/v1/projects/${project.id}/plans`, { name: "Alternative plan" }, owner);
+  assert.equal(alternative.status, 201);
+  const alternativeUrl = `/api/v1/plans/${(await alternative.json()).id}`;
+  const url = `/api/v1/plans/${project.plans[0].id}`;
+  const siblingUrl = `/api/v1/plans/${sibling.plans[0].id}`;
+  const request = { requestId: randomUUID(), baseRevisionId: null, briefVersionId: v1.id };
+  const path = `${url}/candidates`;
+  assert.equal((await http.post(path, request)).status, 401);
+  assert.equal((await http.post(path, request, owner, { Origin: "https://example.test" })).status, 403);
+  assert.equal((await http.post(path, request, outsider)).status, 404);
+  assert.equal((await http.post(`${siblingUrl}/candidates`, request, owner)).status, 404);
+  assert.equal((await http.post(path, { ...request, briefVersionId: randomUUID() }, owner)).status, 404);
+
+  const created = await http.post(path, request, owner);
+  assert.equal(created.status, 201, await created.clone().text());
+  const candidate = await created.json();
+  assert.equal(candidate.briefVersionId, v1.id);
+  assert.equal(candidate.geometry.plot[2][0], exact.plotWidthMm);
+  assert.equal(candidate.method, process.env.BUILDGEN_F01_EXPECT_METHOD ?? "fixture");
+  assert.deepEqual((await lookup(url, owner)).history, []);
+  const sourceUrl = `${path}/${candidate.candidateId}`;
+  assert.equal((await http.get(sourceUrl, outsider)).status, 404);
+  assert.equal((await http.get(`${alternativeUrl}/candidates/${candidate.candidateId}`, owner)).status, 404);
+  assert.equal((await http.get(sourceUrl)).status, 401);
+  assert.equal((await http.get(`${siblingUrl}/candidates/${candidate.candidateId}`, owner)).status, 404);
+  assert.deepEqual(await lookup(sourceUrl, owner), candidate);
+  const save = { baseRevisionId: null, briefVersionId: v1.id, candidateId: candidate.candidateId, geometry: candidate.geometry };
+  assert.equal((await http.post(`${url}/revisions`, { ...save, briefVersionId: v2.id }, owner)).status, 404);
+  assert.equal((await http.post(`${siblingUrl}/revisions`, save, owner)).status, 404);
+  assert.equal((await http.post(`${alternativeUrl}/revisions`, save, owner)).status, 404);
+  assert.equal((await http.post(`${url}/revisions`, save, outsider)).status, 404);
+  assert.equal((await http.post(`${url}/revisions`, save)).status, 401);
+  assert.equal((await http.post(`${url}/revisions`, save, owner, { Origin: "https://example.test" })).status, 403);
+  assert.deepEqual((await lookup(siblingUrl, owner)).history, []);
+  assert.deepEqual((await lookup(alternativeUrl, owner)).history, []);
+  const written = await http.post(`${url}/revisions`, save, owner);
+  assert.equal(written.status, 201, await written.clone().text());
+  const revision = await written.json();
+  assert.equal(revision.candidateId, candidate.candidateId);
+  const stale = await http.post(`${url}/revisions`, { ...save, geometry: sample() }, owner);
+  assert.equal(stale.status, 409);
+  assert.equal((await stale.json()).code, "stale_revision");
+  const replay = await http.post(path, request, owner);
+  assert.equal(replay.status, 200, await replay.clone().text());
+  const reopened = await replay.json();
+  assert.equal(reopened.candidateId, candidate.candidateId);
+  assert.equal(reopened.baseRevisionId, null);
+  assert.equal(reopened.currentRevisionId, revision.id);
+  assert.equal((await http.post(path, { ...request, requestId: randomUUID() }, owner)).status, 409);
+  assert.equal((await lookup(url, owner)).history.length, 1);
+});

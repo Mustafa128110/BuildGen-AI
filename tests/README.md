@@ -102,3 +102,35 @@ docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test
 ```
 
 The storage check verifies runtime-role update/delete denial and briefly stops only the disposable database to verify the 503 response and successful retry. Run it after the browser and HTTP suites. The pre-migration seed captures PostgreSQL-generated IDs and a short-lived fixture session in ignored `.cache/f02-legacy-upgrade.json`. The browser suite uses disposable accounts and generates 1440×1000 and 390×844 screenshots under `tests/artifacts/requirements`. Tests share the [authored brief fixtures](requirements/fixtures) and the [two-room geometry fixture](../frontend/src/features/plan-revisions/data/two-room-plan.json). See the [F02 handoff](../docs/features/F02-requirements.md) for observed results.
+
+### F01 generation acceptance
+
+Use Node 24+, the backend virtual environment, Chrome and a working Linux Docker Compose engine. Install both Node dependency sets. `npm run test:f01` includes a local HTTP stub for the real provider transport. No model, credentials or external layout sources are needed. After `npm run build`, `npm run test:f01-ui` runs the focused Chrome review and recovery checks with the member/API fixture.
+
+The F01 database and browser suites wait for the session endpoint through the proxy after Compose starts. For PostgreSQL and Chrome acceptance, copy the [revision override](#postgresql-revision-acceptance) to `.cache/f01-test.yaml`. Keep port 3101 and set the volume name to `buildgen-f01-test-pgdata`. Set `BUILDGEN_GENERATION_MODE: fixture` under the override's `api.environment`. Use test-only Compose passwords in the environment.
+
+```powershell
+docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml up --build -d --wait
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+npm run test:f01-postgres
+npm run test:f01-browser
+```
+
+Repeat both suites with `BUILDGEN_GENERATION_MODE: off` in the override, adding `$env:BUILDGEN_F01_EXPECT_METHOD = 'retrieved'` before running the tests. Recreate the API with the same Compose up command after changing the override. The authored catalogue can satisfy the odd-mm courtyard brief and supplies actual wall and door evidence. The browser fixture uses the same room mix and plot. Run the F02 pre-migration seed using the separate [F02 stack procedure](#f02-brief-acceptance) after freeing port 3101, or give one stack a distinct port. Clean up the F01 stack with `docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml down -v`.
+
+Run `npm run test:f01-storage` after the PostgreSQL and Chrome suites to confirm migration 0005, runtime grants and persisted source links. The check targets the documented F01 test project on port 3101 and PostgreSQL 18.7. Run it with other database suites idle. It uses its own brief fixtures and briefly revokes the disposable runtime role's brief-read privilege, which it restores in a finally block. With the loopback overlay active, it also checks the provider call ledger and candidate row count.
+
+For the live transport mapping without sending any data outside the test machine, add the loopback-provider Compose overlay. It shares the API's network namespace, exposes stub controls only on host loopback, and starts from an empty call ledger each time it is recreated. Port 3102 must be free.
+
+```powershell
+docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml -f tests/generation/postgres/compose.loopback.yaml up --build -d --wait
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+$env:BUILDGEN_F01_STUB_ORIGIN = 'http://127.0.0.1:3102'
+npm run test:f01-transport-postgres
+npm run test:f01-storage
+docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml -f tests/generation/postgres/compose.loopback.yaml down -v
+```
+
+The stub suite captures V1 after V2 exists, holds one exact request while a competing revision is saved, checks preflight and idempotence, and exercises malformed, unavailable, and late provider responses. The fallback and browser fixture commands still run without the overlay.
+
+The live-provider mode is distinct. The loopback test uses the OpenAI-compatible chat endpoint with an authored reply. Live configuration requires `BUILDGEN_GENERATION_MODE=qwen`, `BUILDGEN_QWEN_LIVE_APPROVED=true`, an HTTPS `BUILDGEN_QWEN_ENDPOINT` ending in `/v1/chat/completions`, recorded `BUILDGEN_QWEN_SERVING_RELEASE` and `BUILDGEN_QWEN_QUANTIZATION`, and `BUILDGEN_QWEN_TOKEN` if required by the approved endpoint. The default provider budget is 4 seconds and the configured range is 0.1–8 seconds. [F01 verification record](../docs/features/F01-generation.md)

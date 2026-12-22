@@ -1,21 +1,26 @@
 # State chart · Candidate review
 
-**Status:** planned design for F01, F03, F04 and F10. State labels below describe workflow concepts. Confirm actual persisted state or events at implementation.  
-**Print:** A4 portrait.
+**Status:** F01 workflow verified through fixture and retrieval runs on the disposable Compose stack. Full F03 validation is planned.
 
-## Candidate lifecycle
+**Print:** A4 portrait.
 
 | From | Event and guard | To |
 | --- | --- | --- |
-| Awaiting candidate | Compatible generation or labelled retrieval returns schema-valid geometry | Awaiting validation |
-| Awaiting candidate | Provider fails and compatible fallback is unavailable, or output cannot be used | Unresolved |
-| Awaiting validation | Check result available | Ready for review, with outcome attached |
-| Ready for review | User rejects the proposal | Rejected |
-| Ready for review | User approves and the adoption rules permit the candidate on its current base | Adopted |
-| Ready for review | Adoption is attempted against a stale base | Conflict for recovery |
+| Ready | Designer requests selected exact brief and expected head | Pending |
+| Pending | Owner, brief or head preflight fails | Ready with actionable error |
+| Pending | Bounded provider attempt is unusable or unavailable | Catalogue eligibility |
+| Pending or Catalogue eligibility | Usable canonical geometry is persisted | Review |
+| Catalogue eligibility | No eligible entry | Ready with retry and manual options |
+| Review | Designer edits a zone, wall or opening | Review with affected findings invalidated and acknowledgement reset |
+| Review | Refresh reauthorizes source and recovers account, plan and tab copy | Review with current head known |
+| Pending or Review | Refresh restores only the identity of an uncertain request | Designer can retry with the same request identity |
+| Review | Retry succeeds after confirming replacement of edited review | Review of another source or replayed source |
+| Review | Reject | Ready, private immutable source retained |
+| Review | Base advanced | Comparison required |
+| Comparison required | Designer reviews latest for this candidate and explicitly applies the layout against that revision | Adopted unsaved draft |
+| Comparison required | Another revision arrives before application | Comparison for the new head |
+| Review | Checks acknowledged and dirty replacement confirmed, if needed | Adopted unsaved draft |
 
-Keep validation outcome separate from lifecycle state. The permissions for adopting a plan with failed checks, and the way recovery or retry works, still need to be agreed. A timeout or unsupported repair stays unresolved and leaves the existing geometry intact.
+The active plan and revision history stay intact during generation and review. Adoption is a working-copy action. A separate save writes the revision.
 
-## Evidence
-
-[Generation](../../../features/F01-generation.md) · [Validation](../../../features/F03-validation.md) · [Repair](../../../features/F04-repair.md) · [Plan and revision decision](../../../progress/decisions/0001-plan-revision-contract.md)
+[Feature evidence](../../../features/F01-generation.md) · [Draft state](plan-draft.md)

@@ -39,3 +39,11 @@ Show `Room`, `Wall`, `Opening`, `PlanGeometry`, `NamedResource` and `SaveRevisio
 ## Evidence
 
 [Auth service](../../../backend/buildgen_api/auth.py) · [Auth inputs](../../../backend/buildgen_api/validation.py) · [Geometry classes](../../../backend/buildgen_api/plan_geometry.py) · [Brief inputs](../../../backend/buildgen_api/brief_contracts.py) · [Revision inputs](../../../backend/buildgen_api/revision_contracts.py) · [Revision router](../../../backend/buildgen_api/revision_routes.py) · [Revision store](../../../backend/buildgen_api/revision_store.py)
+
+## F01 contracts
+
+`GenerateCandidate` carries the exact `briefVersionId`, original `baseRevisionId` and scoped `requestId`. `RectangleOutput` contains version 1 rectangular zones keyed by exact brief-local room references. The provider returns text and method metadata to the adapter.
+
+`Candidate` holds immutable geometry, source method and provenance, room mapping and scoped check evidence. The read representation includes the current head independently of the original base. `ReviewCopy` and `AdoptedCopy` carry editable geometry, with the adopted copy also carrying the expressly reviewed save base. `SaveRevision` has an optional `candidateId` under the same plan, project and brief.
+
+[Candidate contracts](../../../frontend/src/features/plan-revisions/generation/contracts.ts) · [Rectangle adapter](../../../backend/buildgen_api/generation_geometry.py) · [F01 evidence](../../features/F01-generation.md)

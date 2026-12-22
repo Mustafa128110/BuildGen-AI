@@ -323,7 +323,7 @@ function StudioCanvasInner() {
                 </div>
                 <div className="font-mono text-[9px] uppercase tracking-widest text-[#3B60C5] flex items-center space-x-1 mt-0.5">
                   <span className="w-1.5 h-1.5 bg-[#3B60C5] inline-block" />
-                  <span>Online &amp; Synced</span>
+                  <span>Sample Studio demo</span>
                 </div>
               </div>
             </div>
@@ -340,6 +340,10 @@ function StudioCanvasInner() {
               </span>
             </button>
           </div>
+
+          <a href="/plans" className="mx-4 my-2 w-fit border border-[#3B60C5] bg-[#FDF8F0] px-3 py-1.5 text-sm text-[#3B60C5] hover:underline">
+            Generate floor plan
+          </a>
 
           {/* Active Selection Context Card */}
           <div className="p-3.5 border-b border-[#212121]/15 bg-[#EAE0CE]/70 js-studio-right">
@@ -1016,7 +1020,7 @@ function StudioCanvasInner() {
                           BLANK ARCHITECTURAL CANVAS // 10MM DATUM
                         </div>
                         <div className="font-sans text-xs text-[#5B5B5B] max-w-md mt-1.5">
-                          Select a geometry drafting tool on the left and click anywhere on this plot to place walls, doors, glazing, or columns, or prompt the AI Architect Copilot to synthesize a floor plan.
+                          Select a geometry drafting tool on the left and click anywhere on this plot to place walls, doors, glazing, or columns, or try a scripted change in the Copilot demo.
                         </div>
                       </div>
                     ) : (

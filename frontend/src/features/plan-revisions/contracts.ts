@@ -13,6 +13,14 @@ export interface PlanSummary extends ProjectSummary {
 export interface Project extends ProjectSummary {
   plans: PlanSummary[];
   briefVersions: BriefVersion[];
+  unreadableBriefVersions?: UnreadableBriefVersion[];
+}
+
+export interface UnreadableBriefVersion {
+  id: string;
+  name: string;
+  confirmedAt: string;
+  reason: "Unsupported version" | "Unreadable brief";
 }
 
 export interface RevisionMetadata {
@@ -22,6 +30,7 @@ export interface RevisionMetadata {
   parentRevisionId: string | null;
   briefVersionId: string;
   authorId: string;
+  candidateId?: string | null;
   createdAt: string;
 }
 
@@ -36,6 +45,7 @@ export interface SavedPlan extends PlanSummary {
 }
 
 export interface SaveRevision {
+  candidateId?: string;
   baseRevisionId: string | null;
   briefVersionId: string;
   geometry: PlanGeometry;

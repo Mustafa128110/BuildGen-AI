@@ -18,3 +18,11 @@ Designer, React `PlanEditor`, Express proxy, FastAPI revision router, revision s
 6. The router returns `201` with saved geometry, revision identity, and any draft warnings. React presents the saved revision. Reopening through `GET /api/v1/plans/{id}` loads the stored head and metadata for earlier revisions.
 
 [Editor](../../../../frontend/src/features/plan-revisions/plan-editor.tsx) · [Router](../../../../backend/buildgen_api/revision_routes.py) · [Store](../../../../backend/buildgen_api/revision_store.py) · [PostgreSQL tests](../../../../tests/plan-revisions/postgres/revisions.test.mjs)
+
+## F01 candidate-linked save
+
+Adoption writes only the tab draft. The explicit save adds optional `candidateId` and sends the candidate's exact brief and the reviewed save base. Inside the existing plan transaction, the store uses the composite scope to verify the source and inserts its ID on the revision. A successful response includes that source ID. React reopens source provenance with an authorized candidate read.
+
+On a conflict, keep dirty geometry, fetch the latest for comparison and wait for explicit application against the reviewed head. The next Save draft sends that reviewed ID once. A second head advance is another conflict.
+
+[F01 evidence](../../../features/F01-generation.md)

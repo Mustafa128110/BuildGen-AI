@@ -11,7 +11,8 @@ from .config import Settings
 from .json_request import JsonRequestError, json_body
 from . import revision_store
 from .revision_routes import (
-    RevisionHTTPError, missing_resource, revision_http_error, revision_router, stale_revision, unknown_brief,
+    GenerationBriefError, GenerationError, RevisionHTTPError, generation_brief_error, generation_error,
+    missing_resource, revision_http_error, revision_router, stale_revision, unknown_brief,
 )
 from .validation import AuthValidationError, valid_email, validate_credentials, validate_registration
 
@@ -151,6 +152,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "Referrer-Policy": "no-referrer",
         })
 
+    app.add_exception_handler(GenerationError, generation_error)
+    app.add_exception_handler(GenerationBriefError, generation_brief_error)
     app.add_exception_handler(RevisionHTTPError, revision_http_error)
     app.add_exception_handler(revision_store.MissingResource, missing_resource)
     app.add_exception_handler(revision_store.UnknownBrief, unknown_brief)

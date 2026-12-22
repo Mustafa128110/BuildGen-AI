@@ -1,0 +1,21 @@
+services:
+  api:
+    environment:
+      BUILDGEN_GENERATION_MODE: loopback-test
+      BUILDGEN_GENERATION_PROVIDER_SECONDS: "8"
+      BUILDGEN_QWEN_ENDPOINT: http://127.0.0.1:4001/v1/chat/completions
+    ports:
+      - "127.0.0.1:3102:4001"
+  provider-stub:
+    build: ./backend
+    network_mode: service:api
+    volumes:
+      - ./tests/generation/postgres/provider_stub.py:/app/f01-provider-stub.py:ro
+    command: ["python", "/app/f01-provider-stub.py"]
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:4001/test/ready', timeout=1)"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
