@@ -4,7 +4,8 @@ from typing import Annotated
 from pydantic import Field, ValidationError
 
 from .brief_contracts import StructuredBrief
-from .plan_geometry import ContractModel, Coordinate, ElementId, Length, PlanGeometry, draft_warnings
+from .floor_plan_validation import WARNING_CODES, compatibility_warnings, evaluate
+from .plan_geometry import ContractModel, Coordinate, ElementId, Length, PlanGeometry
 
 
 class Rectangle(ContractModel):
@@ -59,10 +60,8 @@ def adapt_rectangles(raw: str, brief: StructuredBrief):
 
 
 def source_checks(geometry: PlanGeometry, brief: StructuredBrief, mapping: dict):
-    warnings = draft_warnings(geometry, [room.type for room in brief.rooms])
-    missing = [room.id for room in brief.rooms if room.id not in mapping]
-    warnings.extend({"code": "missing_room_instance", "elementIds": [], "message": f"Add room instance {ref}."}
-                    for ref in missing)
+    _, _, findings = evaluate(geometry, brief.model_dump(exclude_none=True), mapping)
+    warnings = compatibility_warnings(geometry, findings, WARNING_CODES | {"missing_room_instance"})
     return {
         "schemaVersion": 1,
         "structural": "pass",

@@ -134,3 +134,37 @@ docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml -f t
 The stub suite captures V1 after V2 exists, holds one exact request while a competing revision is saved, checks preflight and idempotence, and exercises malformed, unavailable, and late provider responses. The fallback and browser fixture commands still run without the overlay.
 
 The live-provider mode is distinct. The loopback test uses the OpenAI-compatible chat endpoint with an authored reply. Live configuration requires `BUILDGEN_GENERATION_MODE=qwen`, `BUILDGEN_QWEN_LIVE_APPROVED=true`, an HTTPS `BUILDGEN_QWEN_ENDPOINT` ending in `/v1/chat/completions`, recorded `BUILDGEN_QWEN_SERVING_RELEASE` and `BUILDGEN_QWEN_QUANTIZATION`, and `BUILDGEN_QWEN_TOKEN` if required by the approved endpoint. The default provider budget is 4 seconds and the configured range is 0.1–8 seconds. [F01 verification record](../docs/features/F01-generation.md)
+
+### F03 validation acceptance
+
+Use Node 24+, the backend virtual environment, Chrome and the Linux Docker engine. Unit tests use the checked-in two-room geometry and the authored [F03 V1 brief](validation/fixtures/v1.json). API and browser cases use test-only accounts and server-issued IDs. The Compose override sets fixture generation and loopback port 3101. Free that port before running the stack. The PostgreSQL assertions use the exact Compose project and override below.
+
+```powershell
+$env:CHROME_NO_SANDBOX = '1'  # Only if required by the local Chrome runner
+npm run test:f03
+npm test
+npm run lint
+npm run test:f01
+npm run test:f01-ui          # Uses the build from npm test
+
+$env:POSTGRES_PASSWORD = 'f03-isolated-postgres'
+$env:BUILDGEN_DB_PASSWORD = 'f03-isolated-app'
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml up --build -d --wait
+npm run test:f03-postgres
+npm run test:f03-browser
+npm run test:geometry-postgres
+npm run test:f01-postgres
+npm run test:f01-browser
+npm run test:f02-browser
+
+$env:BUILDGEN_F03_GENERATION_MODE = 'off'
+$env:BUILDGEN_F01_EXPECT_METHOD = 'retrieved'
+docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml up -d --wait
+npm run test:f01-postgres
+npm run test:f01-browser
+Remove-Item Env:BUILDGEN_F03_GENERATION_MODE, Env:BUILDGEN_F01_EXPECT_METHOD
+docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml down -v
+```
+
+The disposal step removes the F03-only volume. Chrome captures desktop and mobile screenshots in `tests/artifacts/validation`. The browser tests use real report responses, deliberately delay delivery and inject a 503 for recovery, and inspect PostgreSQL after an edited candidate save. The [F03 handoff](../docs/features/F03-validation.md#acceptance-and-verification) records the exact results. Use the separate [F01 retrieval](#f01-generation-acceptance) and [F02 legacy-upgrade](#f02-brief-acceptance) procedures for their dedicated fixture modes.

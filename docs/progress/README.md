@@ -20,4 +20,5 @@ The [FYP-I schedule](../project-context.md#fyp-i-implementation-schedule) sets p
 | Implemented and verified | [Canonical geometry and revisions](../features/projects-revisions.md), including PostgreSQL concurrency and two-tab conflict recovery. |
 | Implemented and verified | [F02 custom design requirements](../features/F02-requirements.md), including exact brief versions and legacy upgrade on disposable PostgreSQL. |
 | Implemented and verified | [F01 floor plan generation](../features/F01-generation.md), including exact brief use, labelled fallback, editable review, transactional source links and two-tab recovery on disposable PostgreSQL. |
+| Implemented and verified | [F03 floor plan validation](../features/F03-validation.md), including exact historical brief linkage, transient draft reports and the edited adoption workflow on disposable PostgreSQL. |
 | Planned | The full FYP-I brief-to-3D workflow linked from the feature index. |

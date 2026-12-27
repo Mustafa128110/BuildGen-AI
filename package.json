@@ -30,7 +30,10 @@
     "test:f01-browser": "node --test tests/generation/postgres/browser.test.mjs",
     "test:f01-ui": "node --test tests/generation/browser/review.test.mjs",
     "test:f01-transport-postgres": "node --test tests/generation/postgres/provider.test.mjs",
-    "test:f01-storage": "node tests/generation/postgres/storage.mjs"
+    "test:f01-storage": "node tests/generation/postgres/storage.mjs",
+    "test:f03": "node tooling/backend-python.mjs -m unittest discover -s ../tests/validation/unit -p test_*.py && node --experimental-transform-types --import ./tests/support/register-types.mjs --test tests/validation/unit/*.test.mjs",
+    "test:f03-postgres": "node --test tests/validation/postgres/reports.test.mjs",
+    "test:f03-browser": "node --test tests/validation/postgres/browser.test.mjs"
   },
   "devDependencies": {
     "puppeteer-core": "25.16.0",

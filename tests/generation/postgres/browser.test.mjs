@@ -94,7 +94,7 @@ test("Studio, F02, editable review, reload, explicit adoption and conflicting sa
   await page.screenshot({ path: `tests/artifacts/generation/postgres-${mode}-mobile.png` });
   await page.locator(`${section} input[name="x"]`).fill("99");
   await button(page, "Move room zone").click();
-  await status(page, "Original geometry findings no longer apply");
+  await page.waitForFunction(() => document.querySelector('[aria-label="Validation for Edited candidate"]')?.innerText.includes("Validation ·"));
   await authenticate(await account());
   await page.reload();
   await status(page, "could not be found");
@@ -124,6 +124,7 @@ test("Studio, F02, editable review, reload, explicit adoption and conflicting sa
   await page.waitForSelector('[aria-label="Comparison revision geometry"]');
   assert.ok(await page.$(section), "The candidate stays in review until explicitly applied");
   assert.match(await page.$eval(section, element => element.textContent), /Original base No saved revision/);
+  await page.locator(`${section} input[type="checkbox"]`).click();
   await button(page, "Use this layout as the draft for revision 1").click();
   await status(page, "Candidate adopted as an unsaved draft");
   assert.equal((await (await http.get(api, jar)).json()).history.length, 1);

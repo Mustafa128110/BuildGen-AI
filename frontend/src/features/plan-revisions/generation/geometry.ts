@@ -1,4 +1,4 @@
-import { isId, isRecord, plotLimit } from "@/shared/contracts/brief";
+import { isId, isRecord, plotLimit } from "../../../shared/contracts/brief";
 import type { PlanGeometry, PlanRoom, PointMm, RingMm } from "@/shared/contracts/plan-geometry";
 import { wallLength } from "../model/geometry-edits";
 
@@ -39,8 +39,17 @@ function ring(value: unknown): value is RingMm {
   return doubleArea > 0;
 }
 
+function hasExactFields(value: Record<string, unknown>, fields: readonly string[]) {
+  return Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
+}
+
+const geometryFields = ["schemaVersion", "units", "plot", "rooms", "walls", "openings"];
+const roomFields = ["id", "type", "polygon"];
+const wallFields = ["id", "start", "end", "thicknessMm", "heightMm"];
+const openingFields = ["id", "kind", "wallId", "offsetMm", "widthMm", "heightMm", "sillMm"];
+
 export function isWorkingGeometry(value: unknown): value is PlanGeometry {
-  if (!isRecord(value) || value.schemaVersion !== 1 || value.units !== "mm" || !ring(value.plot)
+  if (!isRecord(value) || !hasExactFields(value, geometryFields) || value.schemaVersion !== 1 || value.units !== "mm" || !ring(value.plot)
       || !Array.isArray(value.rooms) || value.rooms.length > 100 || !Array.isArray(value.walls)
       || value.walls.length > 400 || !Array.isArray(value.openings) || value.openings.length > 400) return false;
   const length = (n: unknown) => integer(n, 1, 2 * plotLimit);
@@ -51,12 +60,12 @@ export function isWorkingGeometry(value: unknown): value is PlanGeometry {
     ids.add(item.id);
   }
   const walls = value.walls;
-  return value.rooms.every(room => isId(room.type) && ring(room.polygon))
-    && value.walls.every(wall => point(wall.start) && point(wall.end) && rectilinear(wall.start, wall.end)
+  return value.rooms.every(room => hasExactFields(room, roomFields) && isId(room.type) && ring(room.polygon))
+    && value.walls.every(wall => hasExactFields(wall, wallFields) && point(wall.start) && point(wall.end) && rectilinear(wall.start, wall.end)
       && length(wall.thicknessMm) && length(wall.heightMm))
     && value.openings.every(opening => {
       const wall = walls.find(item => item.id === opening.wallId);
-      return wall && ["door", "window"].includes(opening.kind) && offset(opening.offsetMm) && offset(opening.sillMm)
+      return hasExactFields(opening, openingFields) && wall && ["door", "window"].includes(opening.kind) && offset(opening.offsetMm) && offset(opening.sillMm)
         && length(opening.widthMm) && length(opening.heightMm)
         && opening.offsetMm + opening.widthMm <= wallLength(wall) && opening.sillMm + opening.heightMm <= wall.heightMm;
     });

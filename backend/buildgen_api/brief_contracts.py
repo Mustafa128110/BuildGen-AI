@@ -114,13 +114,3 @@ def require_generation_brief(payload) -> StructuredBrief:
         return StructuredBrief.model_validate(payload)
     except ValidationError as error:
         raise GenerationBriefError("malformed_brief", "This confirmed brief could not be read. Open Requirements and select or confirm another version.") from error
-
-
-def required_room_types(brief):
-    if brief.get("schemaVersion") == 1:
-        try:
-            return [room.type for room in StructuredBrief.model_validate(brief).rooms]
-        except ValidationError:
-            return []
-    legacy_types = brief.get("requiredRoomTypes")
-    return [kind for kind in legacy_types if isinstance(kind, str)] if isinstance(legacy_types, list) else []

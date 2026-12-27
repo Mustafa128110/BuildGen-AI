@@ -1,54 +1,21 @@
 import json
 from collections import Counter
-from itertools import combinations
 
 from pydantic import ValidationError
-from shapely.geometry import LineString, Polygon
 
 from .brief_contracts import RoomRequirement, StructuredBrief
 from .generation_geometry import rectangle
 from .generation_provider import DATA
-from .plan_geometry import PlanGeometry, draft_warnings
-
-
-def bounds(room):
-    xs, ys = zip(*room.polygon)
-    return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
+from .floor_plan_validation import draft_warnings
+from .plan_geometry import PlanGeometry
+from .validation_geometry import GeometryEvidence, bounds, room_limits, within_bounds
 
 
 def fits(requirement: RoomRequirement, room):
-    if requirement.type != room.type:
-        return False
-    _, _, width, depth = bounds(room)
-    for suffix, measure in (("WidthMm", width), ("DepthMm", depth), ("AreaMm2", width * depth)):
-        low, high = getattr(requirement, "min" + suffix), getattr(requirement, "max" + suffix)
-        if (low is not None and measure < low) or (high is not None and measure > high):
-            return False
-    return True
-
-
-def wall_point(wall, offset):
-    return tuple(start + offset * (end - start) // wall.length_mm for start, end in zip(wall.start, wall.end))
-
-
-def entry_relationships(geometry):
-    evidence = {}
-    for a, b in combinations(geometry.rooms, 2):
-        pair = tuple(sorted((a.id, b.id)))
-        boundary = Polygon(a.polygon).boundary.intersection(Polygon(b.polygon).boundary)
-        if boundary.length == 0:
-            continue
-        for wall in sorted(geometry.walls, key=lambda item: item.id):
-            if boundary.intersection(LineString([wall.start, wall.end])).length == 0:
-                continue
-            evidence.setdefault((*pair, "shared_wall"), [a.id, b.id, wall.id])
-            for opening in geometry.openings:
-                if opening.wallId != wall.id or opening.kind != "door" or opening.sillMm != 0:
-                    continue
-                span = LineString([wall_point(wall, opening.offsetMm), wall_point(wall, opening.offsetMm + opening.widthMm)])
-                if boundary.covers(span):
-                    evidence.setdefault((*pair, "direct_door"), [a.id, b.id, wall.id, opening.id])
-    return evidence
+    return requirement.type == room.type and all(
+        within_bounds(value, minimum, maximum)
+        for _, _, value, minimum, maximum in room_limits(requirement, room)
+    )
 
 
 def rank_mapping(brief, geometry, evidence):
@@ -104,10 +71,10 @@ def retrieve(brief: StructuredBrief, catalogue=None):
         # The authored release caps entries at eight zones to bound exact assignment.
         if (len(geometry.rooms) > 8 or len(geometry.plot) != 4 or set(geometry.plot) != plot
                 or Counter(room.type for room in geometry.rooms) != desired
-                or any(len(room.polygon) != 4 or set(room.polygon) != set(rectangle(*bounds(room))) for room in geometry.rooms)
+                or any(len(room.polygon) != 4 or set(room.polygon) != set(rectangle(*bounds(room.polygon))) for room in geometry.rooms)
                 or draft_warnings(geometry, [])):
             continue
-        ranked = rank_mapping(brief, geometry, entry_relationships(geometry))
+        ranked = rank_mapping(brief, geometry, GeometryEvidence(geometry).relationship_evidence())
         if ranked is None:
             continue
         score, mapping, rules = ranked

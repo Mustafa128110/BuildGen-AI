@@ -1,0 +1,14 @@
+
+{
+  "schemaVersion": 1,
+  "name": "F03 two-room brief V1",
+  "plotWidthMm": 10000,
+  "plotDepthMm": 8000,
+  "rooms": [
+    {"id": "living-main", "type": "living", "minWidthMm": 4500, "maxWidthMm": 4500, "minDepthMm": 6000, "maxDepthMm": 6000, "minAreaMm2": 27000000, "maxAreaMm2": 27000000},
+    {"id": "kitchen-main", "type": "kitchen", "minWidthMm": 3500}
+  ],
+  "relationships": [
+    {"roomA": "living-main", "roomB": "kitchen-main", "kind": "direct_door", "strength": "mandatory"}
+  ]
+}
