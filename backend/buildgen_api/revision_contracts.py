@@ -39,3 +39,4 @@ class SaveRevision(ContractModel):
     baseRevisionId: UUID | None
     briefVersionId: UUID
     geometry: PlanGeometry
+    candidateId: UUID | None = None

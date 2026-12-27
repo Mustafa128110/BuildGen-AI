@@ -15,8 +15,21 @@ function checkedBrief(version: unknown, id?: string) {
 
 function checkedProject(value: unknown, id: string): Project {
   if (!isRecord(value) || !projectSummary(value) || value.id !== id || !Array.isArray(value.plans)
-      || !Array.isArray(value.briefVersions) || !value.briefVersions.every(isBriefVersion)) throw malformed();
-  return { id: value.id, name: value.name, plans: value.plans, briefVersions: value.briefVersions };
+      || !Array.isArray(value.briefVersions)) throw malformed();
+  const versions: unknown[] = value.briefVersions;
+  const unreadableBriefVersions = versions.flatMap(version => {
+    if (isBriefVersion(version) || !isRecord(version) || !isId(version.id, uuid)) return [];
+    const brief = isRecord(version.brief) ? version.brief : {};
+    return [{
+      id: version.id,
+      name: typeof brief.name === "string" ? brief.name : "Confirmed brief",
+      confirmedAt: typeof version.confirmedAt === "string" ? version.confirmedAt : "",
+      reason: typeof brief.schemaVersion === "number" && brief.schemaVersion !== 1
+        ? "Unsupported version" as const : "Unreadable brief" as const,
+    }];
+  });
+  return { id: value.id, name: value.name, plans: value.plans,
+    briefVersions: versions.filter(isBriefVersion), unreadableBriefVersions };
 }
 
 function canonicalJson(value: unknown): string {
@@ -40,7 +53,7 @@ export class PlanRequestError extends Error {
   }
 }
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+export async function planRequest<T>(path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/v1/${path}`, {
@@ -72,26 +85,26 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 
 export const planClient = {
   listProjects: async () => {
-    const projects = await request<unknown>("projects");
+    const projects = await planRequest<unknown>("projects");
     if (!Array.isArray(projects) || !projects.every(projectSummary)) throw malformed();
     return projects;
   },
-  createProject: (name: string) => request<Project>("projects", { name }),
-  project: async (id: string) => checkedProject(await request<unknown>(`projects/${encodeURIComponent(id)}`), id),
-  createPlan: (id: string, name: string) => request<PlanSummary>(`projects/${encodeURIComponent(id)}/plans`, { name }),
+  createProject: (name: string) => planRequest<Project>("projects", { name }),
+  project: async (id: string) => checkedProject(await planRequest<unknown>(`projects/${encodeURIComponent(id)}`), id),
+  createPlan: (id: string, name: string) => planRequest<PlanSummary>(`projects/${encodeURIComponent(id)}/plans`, { name }),
   confirmBrief: async (id: string, input: ConfirmBrief) => {
-    const version = checkedBrief(await request<unknown>(`projects/${encodeURIComponent(id)}/brief-versions`, input));
+    const version = checkedBrief(await planRequest<unknown>(`projects/${encodeURIComponent(id)}/brief-versions`, input));
     const brief: Partial<ConfirmBrief> = { ...input };
     delete brief.confirmationId;
     if (canonicalJson(version.brief) !== canonicalJson(brief)) throw malformed();
     return version;
   },
   briefVersion: async (projectId: string, id: string) => checkedBrief(
-    await request<unknown>(`projects/${encodeURIComponent(projectId)}/brief-versions/${encodeURIComponent(id)}`), id,
+    await planRequest<unknown>(`projects/${encodeURIComponent(projectId)}/brief-versions/${encodeURIComponent(id)}`), id,
   ),
-  plan: (id: string) => request<SavedPlan>(`plans/${encodeURIComponent(id)}`),
-  revision: (id: string, revisionId: string) => request<Revision>(`plans/${encodeURIComponent(id)}/revisions/${encodeURIComponent(revisionId)}`),
-  save: (id: string, body: SaveRevision) => request<Revision>(`plans/${encodeURIComponent(id)}/revisions`, body),
+  plan: (id: string) => planRequest<SavedPlan>(`plans/${encodeURIComponent(id)}`),
+  revision: (id: string, revisionId: string) => planRequest<Revision>(`plans/${encodeURIComponent(id)}/revisions/${encodeURIComponent(revisionId)}`),
+  save: (id: string, body: SaveRevision) => planRequest<Revision>(`plans/${encodeURIComponent(id)}/revisions`, body),
 };
 
 export async function loadStructuredBrief(projectId: string, versionId: string) {

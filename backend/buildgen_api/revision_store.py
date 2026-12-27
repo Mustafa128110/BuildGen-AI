@@ -2,6 +2,7 @@ from uuid import UUID
 
 from psycopg.types.json import Jsonb
 
+from .brief_contracts import require_generation_brief
 from .database import connect
 from .revision_contracts import SaveRevision
 
@@ -26,7 +27,7 @@ class StaleRevision(Exception):
 REVISION_METADATA = """
     id, plan_id AS "planId", revision_number AS "revisionNumber",
     parent_revision_id AS "parentRevisionId", brief_version_id AS "briefVersionId",
-    author_id AS "authorId", created_at AS "createdAt"
+    author_id AS "authorId", created_at AS "createdAt", candidate_id AS "candidateId"
 """
 BRIEF_FIELDS = 'id, brief, confirmed_at AS "confirmedAt"'
 
@@ -89,17 +90,21 @@ async def create_plan(owner_id: UUID, project_id: UUID, name: str):
         return await insert_plan(db, project_id, name)
 
 
+async def brief_in_project(db, project_id: UUID, version_id: UUID):
+    cursor = await db.execute(f"""
+        SELECT {BRIEF_FIELDS} FROM buildgen_design.brief_versions
+        WHERE project_id = %s AND id = %s
+    """, (project_id, version_id))
+    version = await cursor.fetchone()
+    if version is None:
+        raise MissingResource
+    return version
+
+
 async def get_brief(owner_id: UUID, project_id: UUID, version_id: UUID):
     async with await connect() as db:
         await owned_project(db, owner_id, project_id)
-        cursor = await db.execute(f"""
-            SELECT {BRIEF_FIELDS} FROM buildgen_design.brief_versions
-            WHERE project_id = %s AND id = %s
-        """, (project_id, version_id))
-        version = await cursor.fetchone()
-        if version is None:
-            raise MissingResource
-        return version
+        return await brief_in_project(db, project_id, version_id)
 
 
 async def confirm_brief(owner_id: UUID, project_id: UUID, brief: dict, confirmation_id: UUID | None):
@@ -181,7 +186,15 @@ async def save_revision(owner_id: UUID, plan_id: UUID, request: SaveRevision):
             SELECT brief FROM buildgen_design.brief_versions WHERE project_id = %s AND id = %s
         """, (project_id, request.briefVersionId))
         brief = await brief_cursor.fetchone()
-        if brief is None:
+        if request.candidateId is not None:
+            source = await db.execute("""
+                SELECT id FROM buildgen_design.floor_plan_candidates
+                WHERE project_id = %s AND plan_id = %s AND brief_version_id = %s AND id = %s
+            """, (project_id, plan_id, request.briefVersionId, request.candidateId))
+            if brief is None or await source.fetchone() is None:
+                raise MissingResource
+            require_generation_brief(brief["brief"])
+        elif brief is None:
             raise UnknownBrief
         previous = await db.execute("""
             SELECT revision_number FROM buildgen_design.plan_revisions WHERE id = %s AND plan_id = %s
@@ -190,11 +203,11 @@ async def save_revision(owner_id: UUID, plan_id: UUID, request: SaveRevision):
         revision_number = row["revision_number"] + 1 if row else 1
         cursor = await db.execute(f"""
             INSERT INTO buildgen_design.plan_revisions
-                (project_id, plan_id, revision_number, parent_revision_id, brief_version_id, author_id, geometry)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+                (project_id, plan_id, revision_number, parent_revision_id, brief_version_id, author_id, geometry, candidate_id)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING {REVISION_METADATA}, geometry
         """, (project_id, plan_id, revision_number, head_id, request.briefVersionId, owner_id,
-              Jsonb(request.geometry.model_dump(mode="json"))))
+              Jsonb(request.geometry.model_dump(mode="json")), request.candidateId))
         revision = await cursor.fetchone()
         await db.execute("UPDATE buildgen_design.plans SET head_revision_id = %s WHERE id = %s",
                          (revision["id"], plan_id))

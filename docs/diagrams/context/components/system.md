@@ -1,6 +1,6 @@
 # Component diagram · Current BuildGen runtime
 
-**Status** · Current Compose stack with PostgreSQL-backed authentication, F02 and revisions.
+**Status** · Current runtime with PostgreSQL-backed authentication, F02 and revisions. The deterministic F01 path passed Compose acceptance.
 
 **Print:** A4 landscape.
 
@@ -14,3 +14,9 @@ The brief confirmation and exact read path is detailed in the [confirmation sequ
 ## Evidence
 
 [React entry](../../../../frontend/src/main.tsx) · [Frontend server](../../../../frontend/serve.mjs) · [FastAPI routes](../../../../backend/buildgen_api/api.py) · [Compose](../../../../compose.yaml)
+
+## F01 candidate creation
+
+Studio's Copilot links to the Saved plans entry. The React review view uses the F01 controller and typed client through Express to the authenticated FastAPI candidate routes. F01 resolves the exact F02 brief and authenticates the plan scope through the revisions store. The provider interface has an authored fixture and a gated Qwen transport implementation. The rectangle adapter validates provider output. The fallback catalogue evaluates frozen geometry against the confirmed brief. F01 writes an immutable source through its candidate store to PostgreSQL. The existing revision store owns the optional source reference and head transaction. Full F03 reporting remains planned.
+
+[F01 code and evidence](../../../features/F01-generation.md)

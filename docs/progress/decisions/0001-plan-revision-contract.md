@@ -18,3 +18,9 @@
 - A saved view is identified by its revision ID. A changed working copy is an unsaved draft. Future 3D, measurements and exports should carry the identity of the exact snapshot they consume. Candidates and repair proposals should also carry their provenance and require explicit adoption.
 
 See the [handoff](../../features/projects-revisions.md) for routes, migration, tests and diagram contexts.
+
+## Optional F01 source
+
+A save may include `candidateId` with the exact source brief and complete draft geometry. Migration 0005 requires that the source belong to the same project, plan and brief. The store verifies scope and records the source within the revision insert and head transaction. A source captures the original request base while the save uses the expressly reviewed current base. For an adopted F01 draft, comparison enables explicit application of its complete edited geometry against the viewed latest head. The designer chooses Save draft separately and a second race returns another conflict.
+
+[F01 handoff and verification](../../features/F01-generation.md)

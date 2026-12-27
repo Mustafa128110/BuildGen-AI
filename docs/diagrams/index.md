@@ -12,6 +12,7 @@ Give a diagram chat only the relevant Markdown context file under `context/`. Ea
 | Object | [Sample project reference](context/objects/project-reference.md) | What one concrete, test-backed instance contains. |
 | Object | [Two-room canonical fixture](context/objects/two-room-plan.md) | Which geometry elements and references a concrete plan contains. |
 | Sequence | [Confirm brief](context/sequences/confirm-brief.md) | How review, confirmation, retry and exact reopening work across browser, API and PostgreSQL. |
+| Sequence | [Request floor plan candidate](context/sequences/request-floor-plan-candidate.md) | How the exact brief, bounded provider, catalogue and immutable source interact. |
 | Sequence | [Save revision](context/sequences/save-revision.md) | How the verified save and stale conflict flow across components. |
 | Sequence | [Password sign-in](context/sequences/password-sign-in.md) | How credentials become a revocable session and how member routes check it. |
 | Activity | [Brief to adopted plan](context/activities/brief-to-adopted-plan.md) | What the user and system do at each decision. |

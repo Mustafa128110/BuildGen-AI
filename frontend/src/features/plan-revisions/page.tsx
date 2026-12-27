@@ -1,9 +1,11 @@
+import { useAuth } from "@/features/auth/client";
 import { requirementsLink } from "@/shared/contracts/brief";
 import { useEffect, useState } from "react";
 import { planClient } from "./client";
 import type { Project, ProjectSummary, SavedPlan } from "./contracts";
 import { PlanEditor } from "./plan-editor";
 import { NamedForm } from "./workspace-forms";
+import "./workspace.css";
 
 const link = "text-blue-800 underline underline-offset-2";
 
@@ -24,10 +26,11 @@ async function openWorkspace(planId: string | null, projectId: string | null): P
 }
 
 function ProjectWorkspace({ initial, plan }: { initial: Project; plan: SavedPlan | null }) {
+  const { user } = useAuth();
   const [project, setProject] = useState(initial);
   const [notice, setNotice] = useState("");
   return (
-    <div className="grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="plan-project grid gap-8">
       <aside className="grid content-start gap-5 border border-[#212121]/20 bg-white/60 p-4">
         <h1 className="font-serif text-2xl">{project.name}</h1>
         <nav aria-label="Project plans">
@@ -44,7 +47,8 @@ function ProjectWorkspace({ initial, plan }: { initial: Project; plan: SavedPlan
         <a className="text-blue-800 w-fit border-b border-[#3B60C5]" href={requirementsLink(project.id)}>Brief &amp; Requirements</a>
         {notice && <p role="status">{notice}</p>}
       </aside>
-      {plan ? <PlanEditor plan={plan} briefs={project.briefVersions} /> : <p>Select a plan to open its draft and revision history.</p>}
+      {plan ? <PlanEditor key={`${user?.id ?? ""}:${plan.id}`} plan={plan} briefs={project.briefVersions}
+        unreadableBriefs={project.unreadableBriefVersions ?? []} ownerId={user?.id} /> : <p>Select a plan to open its draft and revision history.</p>}
     </div>
   );
 }
@@ -67,13 +71,17 @@ export default function PlansPage() {
   }, [planId, projectId]);
 
   return (
-    <main className="min-h-screen bg-[#FDF8F0] p-5 text-[#212121] sm:p-8">
-      <div className="mx-auto grid max-w-7xl gap-6">
+    <main className="plan-workspace tactile-editorial-root min-h-screen">
+      <div className="plan-shell grid gap-6">
         <nav aria-label="BuildGen navigation" className="flex gap-4">
           <a className={link} href="/studio">Studio</a>
           <a className={link} href="/plans">Saved plans</a>
         </nav>
-        {error && <p role="alert" className="text-red-800">{error}</p>}
+        {error && <div className="grid gap-2">
+          <p role="alert" className="text-red-800">{error}</p>
+          <button type="button" className="w-fit border border-slate-500 bg-white px-3 py-1.5"
+            onClick={() => window.location.reload()}>Retry opening saved plans</button>
+        </div>}
         {!error && !workspace && <p role="status">Loading saved plans…</p>}
         {workspace?.kind === "catalogue" && (
           <section className="grid max-w-lg gap-4">

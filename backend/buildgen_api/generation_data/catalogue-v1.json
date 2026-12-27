@@ -1,0 +1,28 @@
+{
+  "release": "buildgen-fyp-i-1",
+  "entries": [
+    {
+      "id": "courtyard-three-zones",
+      "approved": true,
+      "storeys": 1,
+      "authorship": "BuildGen FYP-I project",
+      "rights": "BuildGen-authored for repository use",
+      "geometry": {
+        "schemaVersion": 1, "units": "mm",
+        "plot": [[0,0],[10001,0],[10001,8000],[0,8000]],
+        "rooms": [
+          {"id":"zone-east","type":"bedroom","polygon":[[0,0],[3000,0],[3000,4200],[0,4200]]},
+          {"id":"zone-west","type":"bedroom","polygon":[[3000,0],[6000,0],[6000,4000],[3000,4000]]},
+          {"id":"zone-bath","type":"bath","polygon":[[6000,0],[8000,0],[8000,2500],[6000,2500]]}
+        ],
+        "walls": [
+          {"id":"partition-bedrooms","start":[3000,0],"end":[3000,4000],"thicknessMm":150,"heightMm":2600},
+          {"id":"partition-bath","start":[6000,0],"end":[6000,2500],"thicknessMm":150,"heightMm":2600}
+        ],
+        "openings": [
+          {"id":"bath-door","kind":"door","wallId":"partition-bath","offsetMm":600,"widthMm":900,"heightMm":2100,"sillMm":0}
+        ]
+      }
+    }
+  ]
+}

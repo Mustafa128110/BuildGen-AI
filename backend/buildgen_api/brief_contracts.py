@@ -5,7 +5,7 @@ from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_core import PydanticCustomError
 
 from .plan_geometry import ContractModel, ElementId
-from .revision_contracts import BriefFields
+from .revision_contracts import BriefFields, LegacyBrief
 
 
 PositiveInteger = Annotated[int, Field(strict=True, gt=0, le=9_007_199_254_740_991)]
@@ -94,7 +94,33 @@ class ConfirmStructuredBrief(StructuredBrief):
     confirmationId: UUID
 
 
+class GenerationBriefError(Exception):
+    def __init__(self, code, message):
+        self.data = {"code": code, "error": message}
+
+
+def require_generation_brief(payload) -> StructuredBrief:
+    if not isinstance(payload, dict):
+        raise GenerationBriefError("malformed_brief", "This confirmed brief could not be read. Select another version.")
+    if "schemaVersion" not in payload:
+        try:
+            LegacyBrief.model_validate(payload)
+        except ValidationError as error:
+            raise GenerationBriefError("malformed_brief", "This confirmed brief could not be read. Select another version.") from error
+        raise GenerationBriefError("legacy_brief", "Legacy brief. Open it in Requirements and confirm a structured copy.")
+    if type(payload["schemaVersion"]) is int and payload["schemaVersion"] != 1:
+        raise GenerationBriefError("unsupported_brief", "This brief version is unsupported. Open Requirements to confirm a supported version.")
+    try:
+        return StructuredBrief.model_validate(payload)
+    except ValidationError as error:
+        raise GenerationBriefError("malformed_brief", "This confirmed brief could not be read. Open Requirements and select or confirm another version.") from error
+
+
 def required_room_types(brief):
     if brief.get("schemaVersion") == 1:
-        return [room["type"] for room in brief["rooms"]]
-    return brief["requiredRoomTypes"]
+        try:
+            return [room.type for room in StructuredBrief.model_validate(brief).rooms]
+        except ValidationError:
+            return []
+    legacy_types = brief.get("requiredRoomTypes")
+    return [kind for kind in legacy_types if isinstance(kind, str)] if isinstance(legacy_types, list) else []

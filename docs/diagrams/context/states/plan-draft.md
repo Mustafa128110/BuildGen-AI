@@ -15,3 +15,11 @@
 History preview is read-only and can be shown alongside the working or saved geometry. It does not change the base ID.
 
 [Editor state and controls](../../../../frontend/src/features/plan-revisions/plan-editor.tsx) · [Two-tab browser test](../../../../tests/plan-revisions/postgres/browser.test.mjs)
+
+## F01 transitions
+
+Candidate adoption adds an unsaved working copy with the exact source brief, original base as provenance, and an explicit current save base. A head mismatch before adoption requires a latest-head comparison and explicit application. Tab recovery loads the scoped candidate again and compares its reported head with the stored save base. This also detects a head change between the initial plan load and source authorization.
+
+A stale save keeps the adopted geometry and enters the existing comparison flow. The designer can compare, explicitly apply the whole layout against the compared head, then choose Save draft again. An intervening save returns another conflict. Confirmed discard clears adopted recovery.
+
+[F01 evidence](../../../features/F01-generation.md)

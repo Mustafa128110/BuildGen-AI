@@ -15,3 +15,7 @@
 Frontend package changes belong in [package.json](../../frontend/package.json) and its lockfile. Python packages belong in [requirements.txt](../../backend/requirements.txt). Deployment and feature documentation can link these sources rather than duplicating dependency lists.
 
 Use the [feature index](../features/index.md) for paths and symbols inside each feature, the [test guide](../../tests/README.md) for verification commands, and the [diagram index](../diagrams/index.md) for separately scoped diagram inputs.
+
+## F01 generation
+
+Studio's Copilot links to the [Saved plans entry](../../frontend/src/features/plan-revisions/page.tsx). [The F01 controller](../../frontend/src/features/plan-revisions/generation/use-generation.ts) and [client](../../frontend/src/features/plan-revisions/generation/client.ts) connect review and adoption to the versioned API via Express. [FastAPI candidate routes](../../backend/buildgen_api/revision_routes.py) dispatch to the [F01 use case](../../backend/buildgen_api/generation.py), provider and catalogue. [Migration 0005](../../backend/migrations/0005_floor_plan_candidates.sql) adds source storage and optional revision links. [F01 handoff](../features/F01-generation.md) records verification coverage.

@@ -10,7 +10,8 @@ from . import revision_store as store
 from .auth import SESSION_COOKIE, AuthService
 from .json_request import JsonRequestError, json_body
 from .plan_geometry import PlanGeometry, draft_warnings
-from .brief_contracts import ConfirmStructuredBrief, required_room_types
+from .brief_contracts import ConfirmStructuredBrief, GenerationBriefError, required_room_types
+from .generation import GenerateCandidate, GenerationError, generate_candidate, reopen_candidate
 from .revision_contracts import LegacyBrief, NamedResource, SaveRevision
 
 
@@ -106,6 +107,16 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
             plan["head"] = revision_response(plan["head"])
         return private_response(plan)
 
+    @router.post("/plans/{plan_id}/candidates")
+    async def request_candidate(plan_id: UUID, request: Request, account_id: Annotated[UUID, Depends(owner)]):
+        data = await parse(request, GenerateCandidate.model_validate)
+        candidate, created = await generate_candidate(account_id, plan_id, data)
+        return private_response(candidate, 201 if created else 200)
+
+    @router.get("/plans/{plan_id}/candidates/{candidate_id}")
+    async def get_candidate(plan_id: UUID, candidate_id: UUID, account_id: Annotated[UUID, Depends(owner)]):
+        return private_response(await reopen_candidate(account_id, plan_id, candidate_id))
+
     @router.get("/plans/{plan_id}/revisions/{revision_id}")
     async def get_revision(plan_id: UUID, revision_id: UUID, account_id: Annotated[UUID, Depends(owner)]):
         return private_response(revision_response(await store.get_revision(account_id, plan_id, revision_id)))
@@ -117,6 +128,14 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
         return private_response(revision_response(revision, data.geometry), 201)
 
     return router
+
+
+async def generation_error(_request: Request, error: GenerationError):
+    return private_response(error.data, error.status)
+
+
+async def generation_brief_error(_request: Request, error: GenerationBriefError):
+    return private_response(error.data, 422)
 
 
 async def revision_http_error(_request: Request, error: RevisionHTTPError):

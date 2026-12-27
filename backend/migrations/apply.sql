@@ -25,4 +25,9 @@ SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 4) A
 \ir 0004_brief_confirmation.sql
 INSERT INTO public.buildgen_migrations (version) VALUES (4);
 \endif
+SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 5) AS install_candidates \gset
+\if :install_candidates
+\ir 0005_floor_plan_candidates.sql
+INSERT INTO public.buildgen_migrations (version) VALUES (5);
+\endif
 COMMIT;
