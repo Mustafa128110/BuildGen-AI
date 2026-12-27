@@ -19,3 +19,7 @@ Use the [feature index](../features/index.md) for paths and symbols inside each 
 ## F01 generation
 
 Studio's Copilot links to the [Saved plans entry](../../frontend/src/features/plan-revisions/page.tsx). [The F01 controller](../../frontend/src/features/plan-revisions/generation/use-generation.ts) and [client](../../frontend/src/features/plan-revisions/generation/client.ts) connect review and adoption to the versioned API via Express. [FastAPI candidate routes](../../backend/buildgen_api/revision_routes.py) dispatch to the [F01 use case](../../backend/buildgen_api/generation.py), provider and catalogue. [Migration 0005](../../backend/migrations/0005_floor_plan_candidates.sql) adds source storage and optional revision links. [F01 handoff](../features/F01-generation.md) records verification coverage.
+
+## F03 floor plan validation
+
+[Saved plans](../../frontend/src/features/plan-revisions/plan-editor.tsx) validates independent candidate, working/saved and comparison previews. The [browser controller](../../frontend/src/features/plan-revisions/validation-request.ts) keeps requests scoped to the captured subject. The [plan router](../../backend/buildgen_api/revision_routes.py) resolves stored subjects or validates drafts through [F03](../../backend/buildgen_api/floor_plan_validation.py). F01 eligibility and revision compatibility warnings reuse its predicates. [F03 handoff and API](../features/F03-validation.md)

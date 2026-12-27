@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      APP_ORIGIN: http://localhost:3101
+      BUILDGEN_GENERATION_MODE: ${BUILDGEN_F03_GENERATION_MODE:-fixture}
+  web:
+    ports: !override
+      - "127.0.0.1:3101:3000"
+volumes:
+  pgdata:
+    external: false
+    name: buildgen-f03-test-pgdata

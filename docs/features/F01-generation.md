@@ -16,6 +16,8 @@
 
 The approved changes extend the existing cream workspace, editorial headings, selectors, form styles and comparison controls. The new review panel stays separate until **Adopt as draft**, then **Save draft** persists a separate revision. Finish requirement edits in F02 with **Revise this brief**, **Review brief**, and **Confirm version** and select the version in Saved plans. Saved plans now opts into the shared editorial theme and uses a scoped stylesheet for the approved responsive layout. The baseline used editorial utility markup outside its required style scope. The existing static asset hash baseline is unchanged. JSX fingerprints cover the approved Studio changes and the Saved plans presentations.
 
+Current candidate review findings and the geometry predicates used by catalogue eligibility are owned by [F03](F03-validation.md). Source checks and provenance remain immutable. Their compatibility warnings for new candidates are projected from F03 findings.
+
 ## Contracts and storage
 
 - `POST /api/v1/plans/{id}/candidates` accepts UUID `requestId`, exact `briefVersionId` and nullable `baseRevisionId`. It returns `201` for a new immutable source and `200` for matching replay. `GET /api/v1/plans/{id}/candidates/{candidateId}` reauthorizes the same scope and reports the current head separately. A request-specific PostgreSQL advisory lock prevents concurrent execution of the same request, and a plan-scoped unique constraint prevents duplicate rows.

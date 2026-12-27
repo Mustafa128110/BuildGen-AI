@@ -4,7 +4,8 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from buildgen_api.plan_geometry import PlanGeometry, draft_warnings
+from buildgen_api.floor_plan_validation import draft_warnings
+from buildgen_api.plan_geometry import PlanGeometry
 
 
 FIXTURE = Path(__file__).resolve().parents[3] / "frontend/src/features/plan-revisions/data/two-room-plan.json"

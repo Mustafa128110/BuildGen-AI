@@ -1,5 +1,5 @@
 import { requirementsLink, type BriefVersion } from "@/shared/contracts/brief";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
 import { PlanRequestError, planClient } from "./client";
 import type { Revision, SavedPlan, UnreadableBriefVersion } from "./contracts";
@@ -11,6 +11,10 @@ import { CandidateReview, CandidateSource, ZoneControls } from "./generation/can
 import { readCandidate } from "./generation/client";
 import type { Candidate } from "./generation/contracts";
 import { useGeneration } from "./generation/use-generation";
+import { isWorkingGeometry } from "./generation/geometry";
+import { useValidation } from "./validation";
+import type { PreviewSnapshot } from "./validation-request";
+import { ValidationFindings } from "./validation-findings";
 
 const action = "border border-[#212121]/60 px-3 py-1.5 bg-white hover:bg-blue-50 disabled:opacity-50";
 
@@ -62,6 +66,30 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   const reviewed = latest?.head && comparison?.id === latest.head.id ? latest.head : null;
   const reviewedForCandidate = reviewed && candidateComparison?.candidateId === candidate?.source.candidateId
     && candidateComparison?.revisionId === reviewed.id ? reviewed : null;
+
+  const effectiveBrief = adopted?.source.briefVersionId ?? briefId;
+  const sourceId = adopted?.source.candidateId ?? null;
+  const reviewSnapshot = useMemo<PreviewSnapshot | null>(() => candidate ? {
+    geometry: candidate.geometry,
+    kind: candidate.geometry === candidate.source.geometry ? "candidate" : "draft",
+    briefVersionId: candidate.source.briefVersionId,
+    candidateId: candidate.source.candidateId,
+    baseRevisionId: candidate.source.baseRevisionId,
+  } : null, [candidate]);
+  const workingSnapshot = useMemo<PreviewSnapshot | null>(() => geometry ? {
+    geometry, kind: dirty ? "draft" : "revision", briefVersionId: effectiveBrief,
+    baseRevisionId: saveBase, revisionId: head?.id,
+    candidateId: dirty ? sourceId : head?.candidateId,
+  } : null, [geometry, effectiveBrief, dirty, saveBase, sourceId, head]);
+  const comparisonSnapshot = useMemo<PreviewSnapshot | null>(() => comparison ? {
+    kind: "revision", geometry: comparison.geometry, revisionId: comparison.id,
+    briefVersionId: comparison.briefVersionId, candidateId: comparison.candidateId,
+  } : null, [comparison]);
+  const candidateValidation = useValidation(ownerId, plan.projectId, plan.id, reviewSnapshot);
+  const workingValidation = useValidation(ownerId, plan.projectId, plan.id, workingSnapshot);
+  const comparisonValidation = useValidation(ownerId, plan.projectId, plan.id, comparisonSnapshot);
+  const candidateUnusable = useMemo(() => Boolean(candidate && !isWorkingGeometry(candidate.geometry)), [candidate])
+    || candidateValidation.structuralBlocked;
 
   useEffect(() => {
     if (candidateComparison) comparisonHeading.current?.focus();
@@ -119,6 +147,8 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
 
   async function review(revisionId?: string, candidateId?: string) {
     setPending(true);
+    setComparison(null);
+    if (!revisionId) flow.setAcknowledged(false);
     setError("");
     try {
       if (revisionId) setComparison(await planClient.revision(plan.id, revisionId));
@@ -136,13 +166,14 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   }
 
   async function adopt() {
-    if (!candidate || !flow.acknowledged || busy) return;
+    if (!candidate || !flow.acknowledged || busy || candidateUnusable) return;
     setPending(true);
     setError("");
     try {
       const current = await planClient.plan(plan.id);
       const id = current.head?.id ?? null;
       if (id !== base && id !== reviewedForCandidate?.id) {
+        flow.setAcknowledged(false);
         setLatest(current);
         setComparison(current.head);
         setCandidateComparison(current.head ? { candidateId: candidate.source.candidateId, revisionId: current.head.id } : null);
@@ -245,20 +276,20 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
           {!adopted && head?.candidateId && <SavedSource key={head.candidateId} candidateId={head.candidateId}
             planId={plan.id} projectId={plan.projectId} />}
           <PlanPreview geometry={geometry} label={dirty ? "Working draft geometry" : "Saved draft geometry"} />
-          {!dirty && head && head.warnings.length > 0 && (
-            <ul aria-label="Saved draft geometry warnings" className="mt-2 list-disc pl-5 text-amber-900">
-              {head.warnings.map(warning => <li key={warning.message}>{warning.message}</li>)}
-            </ul>
-          )}
+          <ValidationFindings validation={workingValidation} briefVersionId={effectiveBrief}
+            label={dirty ? "Working draft" : `Saved revision ${head?.revisionNumber}`} />
         </section>}
         {candidate && <CandidateReview review={candidate} edit={flow.editReview} pending={busy || flow.pending}
           acknowledged={flow.acknowledged} acknowledge={flow.setAcknowledged} stale={stale}
+          validation={candidateValidation} unusable={candidateUnusable}
           reviewedRevision={reviewedForCandidate?.revisionNumber} compare={() => void review(undefined, candidate.source.candidateId)}
           adopt={() => void adopt()}
           reject={flow.reject} retry={() => void flow.generate(candidate.source.briefVersionId, visibleHead, true)} />}
         {comparison && <section className="min-w-0">
           <h3 className="mb-2 font-semibold" tabIndex={-1} ref={comparisonHeading}>Reviewing saved revision {comparison.revisionNumber}</h3>
           <PlanPreview geometry={comparison.geometry} label="Comparison revision geometry" />
+          <ValidationFindings validation={comparisonValidation} briefVersionId={comparison.briefVersionId}
+            label={`Compared revision ${comparison.revisionNumber} (${comparison.id})`} />
         </section>}
       </div>
       {geometry && <fieldset disabled={busy} className="grid max-w-xl gap-3">

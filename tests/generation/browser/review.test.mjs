@@ -45,6 +45,24 @@ test("Chrome presents, edits and recovers a separate candidate at desktop and mo
       if (url.pathname === "/api/v1/projects/" + projectId) {
         return void respond({ id: projectId, name: "Courtyard project", plans: [plan], briefVersions: [version, legacy, unsupported] });
       }
+      if (url.pathname.startsWith(root) && url.pathname.endsWith("/validation")) {
+        const input = request.method() === "POST" ? JSON.parse(request.postData()) : null;
+        const geometry = input?.geometry ?? source.geometry;
+        const outside = geometry.rooms.some(room => room.polygon.some(([x]) => x < 0));
+        const findings = outside ? [{ checkId: "GEO.PLOT_CONTAINMENT", subjectKey: "zone-east",
+          reasonCode: "room_outside_plot", outcome: "fail", applicability: "applicable",
+          message: "zone-east extends beyond the plot.", elementIds: ["zone-east"],
+          briefRoomIds: [], evidenceIds: [], strength: null, unit: null, threshold: null,
+          measuredValue: null, roomType: null }] : [];
+        return void respond({
+          reportSchemaVersion: 1, validatorVersion: "1.0.0", geometryFingerprint: "sha256:" + "0".repeat(64),
+          projectId, planId, briefVersionId: input?.briefVersionId ?? briefVersionId,
+          briefStatus: "structured", briefSchemaVersion: 1,
+          subject: input ? { kind: "draft", draftToken: input.draftToken, baseRevisionId: input.baseRevisionId,
+            candidateId: input.candidateId } : { kind: "candidate", candidateId },
+          findings, totals: { pass: 0, fail: findings.length, unknown: 0 },
+        });
+      }
       if (url.pathname === root + "/revisions") {
         revisionWrites++;
         return void respond({}, 500);
@@ -126,7 +144,7 @@ test("Chrome presents, edits and recovers a separate candidate at desktop and mo
   await button(page, "Retry layout request").click();
   await page.waitForSelector(review);
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Review candidate");
-  assert.match(await page.$eval('[aria-label="Candidate draft warnings"]', node => node.textContent), /extends beyond the plot/);
+  await page.waitForFunction(selector => document.querySelector(selector).textContent.includes("extends beyond the plot"), {}, review);
   assert.equal(await page.$eval(active, node => node.outerHTML), draftBeforeRequest);
   const [candidateRect, draftRect] = await page.evaluate((reviewSelector, draftSelector) => [
     document.querySelector(reviewSelector).getBoundingClientRect().toJSON(),
@@ -139,7 +157,8 @@ test("Chrome presents, edits and recovers a separate candidate at desktop and mo
   await page.locator(`${review} input[type="checkbox"]`).click();
   await page.locator(`${review} input[name="x"]`).fill("99");
   await button(page, "Move room zone").click();
-  await page.waitForSelector('[aria-label="Candidate draft warnings"]', { hidden: true });
+  await page.waitForFunction(() => document.querySelector('[aria-label="Validation for Edited candidate"]')
+    ?.textContent.includes("0 fail"));
   assert.equal(await page.$eval(`${review} input[type="checkbox"]`, node => node.checked), false);
   await page.locator(`${review} input[type="checkbox"]`).click();
   page.once("dialog", dialog => dialog.dismiss());
@@ -159,7 +178,8 @@ test("Chrome presents, edits and recovers a separate candidate at desktop and mo
   assert.deepEqual(replayedOperation, lostOperation);
   await page.locator(`${review} input[name="x"]`).fill("99");
   await button(page, "Move room zone").click();
-  await page.waitForFunction(selector => document.querySelector(selector).textContent.includes("Original geometry findings"), {}, review);
+  await page.waitForFunction(() => document.querySelector('[aria-label="Validation for Edited candidate"]')
+    ?.textContent.includes("Validation ·"));
   failRecoveryOnce = true;
   await page.reload();
   await page.waitForFunction(() => document.querySelector('[role="alert"]')?.textContent.includes("Project storage is unavailable"));

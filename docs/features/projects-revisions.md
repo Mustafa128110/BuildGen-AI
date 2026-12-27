@@ -15,7 +15,8 @@ From `/studio`, select **Saved plans**. Create a project, open **Brief & Require
 | [Workspace](../../frontend/src/features/plan-revisions/page.tsx) and [editor](../../frontend/src/features/plan-revisions/plan-editor.tsx) | Member entry point, brief selection, draft state, revision history, save errors and conflict controls. |
 | [Geometry edits](../../frontend/src/features/plan-revisions/model/geometry-edits.ts) and [SVG preview](../../frontend/src/features/plan-revisions/plan-preview.tsx) | Update supported geometry and preserve element identity. The preview converts local Y-up coordinates to SVG Y-down. |
 | [Browser client](../../frontend/src/features/plan-revisions/client.ts) and [FastAPI router](../../backend/buildgen_api/revision_routes.py) | Same-origin JSON transport, account session, validation and readable error responses. |
-| [Geometry validator](../../backend/buildgen_api/plan_geometry.py) and [store](../../backend/buildgen_api/revision_store.py) | Validate geometry structure and warning rules. Scope all reads and writes to the project owner and write revisions atomically. |
+| [Canonical geometry parser](../../backend/buildgen_api/plan_geometry.py) and [store](../../backend/buildgen_api/revision_store.py) | Validate geometry structure, scope all reads and writes to the project owner, and write revisions atomically. |
+| [F03 validation](F03-validation.md) | Computes the current preview report and projects geometry and type-shortage findings into the revision warning response after the save transaction. |
 
 ## Contract and data
 
@@ -41,4 +42,4 @@ Updated the [ERD](../diagrams/context/erd.md), [class](../diagrams/context/class
 
 This slice predates the [per-file approval process](_handoff.md). Agree on exact diagram paths and actions before starting any follow-up work.
 
-The full F02 requirements form uses this API. A reopened plan selects the brief linked to its saved head. Selecting another confirmed version affects only a later explicit save. Connect F03 checks, F05 canvas, F06 3D and later outputs in their feature work. The shipped workspace supports explicit example or empty-plot starts, isolated wall edits and manual stale-save recovery. The full canvas and its undo/redo, generation and 3D synchronization have their own acceptance criteria.
+The full F02 requirements form uses this API. A reopened plan selects the brief linked to its saved head. Selecting another confirmed version affects only a later explicit save. Saved plans includes live F03 reports. F05 canvas, F06 3D and later outputs have their own feature work. The shipped workspace supports explicit example or empty-plot starts, isolated wall edits and manual stale-save recovery. The full canvas and its undo/redo, generation and 3D synchronization have their own acceptance criteria.

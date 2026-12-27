@@ -60,7 +60,10 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
         value.draft && restore(value.draft),
       ]);
       if (!active) return;
-      if (nextReview.status === "fulfilled" && nextReview.value) setReview(nextReview.value);
+      if (nextReview.status === "fulfilled" && nextReview.value) {
+        setReview(nextReview.value);
+        setAcknowledged(false);
+      }
       if (draft.status === "fulfilled" && draft.value && value.draft) {
         setAdopted({ ...draft.value, baseRevisionId: value.draft.baseRevisionId,
           restoredHeadId: draft.value.source.currentRevisionId });
@@ -108,6 +111,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
   async function generate(briefVersionId: string, baseRevisionId: string | null, retry = false) {
     if (running.current || restoring) return;
     if (review && review.geometry !== review.source.geometry && !window.confirm("Replace your edited candidate if another layout is found?")) return;
+    setAcknowledged(false);
     const previous = persisted.current.request;
     const recoveringAttempt = previous?.briefVersionId === briefVersionId
       && (retry || previous.baseRevisionId === baseRevisionId);
