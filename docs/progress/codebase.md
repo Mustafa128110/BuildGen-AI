@@ -12,6 +12,7 @@
 | [Custom design requirements](../features/F02-requirements.md) | Studio and Saved plans link to the member route `/requirements`. It reviews local drafts and uses the project client for explicit confirmation and exact reopen. |
 | [Saved plans and revisions](../features/projects-revisions.md) | Studio links to the member-only `/plans` workspace. It opens the shared requirements workflow and selects a confirmed brief for each plan save. It edits canonical geometry drafts and saves or reads immutable revisions through `/api/v1` and PostgreSQL. The handoff maps each layer and the branch's verification. |
 | [Studio saved-plan editor](../features/F05-editor.md) | `/studio?plan=<id>` and `/cad?plan=<id>` open the current canonical head. The sheet consumes the existing revision client, SVG projection, and F03 controller. Studio owns gesture, active snapshot and history. |
+| [Studio 3D AXO](../features/F06-visualization.md) | The saved editor sends its committed active snapshot to the lazy-loaded scene builder and WebGL 2 viewer. Camera and scene data live in the browser. Open and save use the saved-plan editor's revision client. |
 
 Frontend package changes belong in [package.json](../../frontend/package.json) and its lockfile. Python packages belong in [requirements.txt](../../backend/requirements.txt). Deployment and feature documentation can link these sources rather than duplicating dependency lists.
 

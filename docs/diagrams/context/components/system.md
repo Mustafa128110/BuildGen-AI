@@ -1,6 +1,6 @@
 # Component diagram · Current BuildGen runtime
 
-**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions and Studio saved-plan editing.
+**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions, F05 saved-plan editing and F06 visualization.
 
 **Print** A4 landscape.
 
@@ -12,6 +12,14 @@
 Connect browser → Express → FastAPI → PostgreSQL and migration service → PostgreSQL. Show denied member requests redirecting to sign-in. The brief confirmation and exact read path is detailed in the [confirmation sequence](../sequences/confirm-brief.md).
 
 [React entry](../../../../frontend/src/main.tsx) · [Frontend server](../../../../frontend/serve.mjs) · [FastAPI routes](../../../../backend/buildgen_api/api.py) · [Compose](../../../../compose.yaml) · [Studio evidence](../../../features/F05-editor.md)
+
+## F06 saved-plan visualization
+
+Inside the React browser boundary, show `useSavedStudio` supplying the active committed `StudioPlanSnapshot` to both the F05 canonical SVG sheet and the F06 scene builder. Connect the F06 scene builder to the lazy-loaded WebGL 2 viewer, with its local orthographic orbit camera, zoom and reset. The snapshot carries a saved revision ID or an unsaved draft token and base revision ID. Preview geometry stays in the SVG sheet until a gesture commits.
+
+Show open and save from the Studio controller through the revision client, Express, FastAPI and PostgreSQL. Label open `GET /api/v1/plans/{id}` and save `POST /api/v1/plans/{id}/revisions`. PostgreSQL stores the canonical revision snapshots and plan head. The scene and camera are browser-local.
+
+[Snapshot controller](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Scene builder](../../../../frontend/src/features/studio/scene-builder.ts) · [Viewer](../../../../frontend/src/features/studio/axo-renderer.ts) · [F06 evidence](../../../features/F06-visualization.md)
 
 ## F01 candidate creation
 
