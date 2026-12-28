@@ -4,6 +4,8 @@
 
 **Status:** implemented and verified in the Saved plans workspace on `feature/geometry-revisions`.
 
+Open a persisted head with **Open in Studio**. Studio edits and saves through the same owner-scoped endpoints and immutable revision transaction. [F05 workflow and verification](F05-editor.md)
+
 ## Start here and changes delivered
 
 From `/studio`, select **Saved plans**. Create a project, open **Brief & Requirements** to confirm a brief, return to the plan and select the version, and start with an empty plot or load the [two-room example](../../frontend/src/features/plan-revisions/data/two-room-plan.json). Use supported wall and opening edits, save a draft, refresh to reopen the head, or compare a previous revision. Stale drafts remain in their own tab for review.
