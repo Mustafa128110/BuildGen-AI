@@ -11,9 +11,7 @@ export function createAxoRenderer(host: HTMLDivElement, onZoom: (zoom: number) =
   canvas.className = "block w-full h-full touch-none";
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", "3D plan model");
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
-  if (!context) throw new Error("WebGL 2 is unavailable.");
-  const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   host.append(canvas);
 
