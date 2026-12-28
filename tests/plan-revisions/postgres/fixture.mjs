@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { httpClient } from "../../support/app-server.mjs";
@@ -42,3 +43,14 @@ export async function projectWithBrief(jar, name = "Geometry acceptance") {
 
 export const save = (url, jar, brief, geometry, baseRevisionId = null) =>
   http.post(`${url}/revisions`, { baseRevisionId, briefVersionId: brief.id, geometry }, jar);
+
+export function sql(input) {
+  const project = process.env.BUILDGEN_GEOMETRY_TEST_COMPOSE_PROJECT ?? "buildgen-geometry-test";
+  const override = process.env.BUILDGEN_GEOMETRY_TEST_COMPOSE_OVERRIDE ?? ".cache/geometry-test.yaml";
+  assert.ok(project.startsWith("buildgen-") && project.endsWith("-test"), "Use a disposable Compose test project");
+  const args = ["compose", "-p", project, "-f", "compose.yaml", "-f", override, "exec", "-T", "db",
+    "psql", "-XqAt", "-v", "ON_ERROR_STOP=1", "-U", "buildgen", "-d", "buildgen"];
+  const result = spawnSync("docker", args, { encoding: "utf8", input });
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  return result.stdout.trim();
+}

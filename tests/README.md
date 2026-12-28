@@ -9,12 +9,12 @@ From the repository root, install root and frontend dependencies with `npm ci` a
 | `auth/browser` | Sign-in error feedback and protected-route denial without a configured database. |
 | `auth/postgres` | Field feedback, duplicate and concurrent registration, username/email sign-in, attempt limits, cookie rotation and revocation, and a browser register → Studio → logout workflow against PostgreSQL. |
 | `projects/unit` | Filtering, sorting and creation without input mutation. |
-| `studio/unit` | Proposal rules, priority and independent results. |
+| `studio/unit` | Proposal rules, canonical room edits and F06 scene geometry. |
 | `requirements/unit` | Structured draft rules, exact decimal conversion, stable room identities and recovery isolation. |
 | `requirements/postgres` | Confirmation and replay, exact reopening, version and revision links, legacy upgrade, storage recovery and Chrome acceptance. |
 | `drafting/unit` | Snapping, distance and area semantics. |
 | `plan-revisions/unit` | Geometry validation and cross-runtime fixture use, plus stable wall and opening IDs during edits. |
-| `plan-revisions/postgres` | Ownership, brief version isolation, immutable history, concurrent saves, and browser conflict recovery. |
+| `plan-revisions/postgres` | Ownership, brief version isolation, immutable history, concurrent saves, and 2D and 3D Studio workflows on Chrome. |
 | `shared/unit` | Project identity handoff, immutable catalogue and unknown IDs. |
 | `features/browser` | Marketing and login, the expected 404 for the retired About route, projects/studio/requirements interactions, aliases and mobile routes. |
 | `platform` | Runtime separation, frontend boundaries, dependency cycles, route registry and active UI baselines. |
@@ -78,6 +78,27 @@ docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test
 ```
 
 The suite writes disposable accounts, projects, brief versions, and revisions. The shared two-room fixture is also available through the browser's example action.
+
+### F06 visualization acceptance
+
+Use the [revision acceptance stack](#postgresql-revision-acceptance) and test-only Compose passwords. Run from the repository root.
+
+```powershell
+npm test
+npm run lint
+npm run test:f06
+
+$env:POSTGRES_PASSWORD = 'f06-disposable-postgres'
+$env:BUILDGEN_DB_PASSWORD = 'f06-disposable-app'
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml up --build -d --wait
+npm run test:geometry-postgres
+docker compose -p buildgen-geometry-test -f compose.yaml -f .cache/geometry-test.yaml down -v
+```
+
+The Compose build verifies the production frontend image. The [authored scene fixture](studio/unit/scene-builder.test.mjs) runs without a browser. The [browser suite](plan-revisions/postgres/browser.test.mjs) reads WebGL 2 pixels, captures `tests/artifacts/studio/saved-plan-3d.png`, and checks exact revision data and counts through disposable PostgreSQL. Positive 3D tests use Chrome's SwiftShader with an explicit WebGL 2 assertion. On runners that need `CHROME_NO_SANDBOX=1`, the WebGL 2 launch omits `--disable-gpu`. Failure cases block WebGL 2 initialization or explicitly lose a working context.
+
+The direct PostgreSQL checks default to Compose project `buildgen-geometry-test` with `.cache/geometry-test.yaml`. When reusing another disposable stack, set `BUILDGEN_GEOMETRY_TEST_COMPOSE_PROJECT` and `BUILDGEN_GEOMETRY_TEST_COMPOSE_OVERRIDE` to its Compose project and override. [F06 handoff](../docs/features/F06-visualization.md)
 
 `platform/fixtures/ui-baseline.json` keeps original static-file hashes. `ui-markup-baseline.json` keeps original JSX fingerprints and their destination files, normalizing line endings and trailing formatting whitespace. Imports, controllers and locations can change without hiding markup regressions. Static hashes are from before the split. JSX fingerprints account for native links and React loading wrappers.
 
@@ -153,7 +174,10 @@ $env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
 docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml up --build -d --wait
 npm run test:f03-postgres
 npm run test:f03-browser
+$env:BUILDGEN_GEOMETRY_TEST_COMPOSE_PROJECT = 'buildgen-f03-test'
+$env:BUILDGEN_GEOMETRY_TEST_COMPOSE_OVERRIDE = 'tests/validation/postgres/compose.test.yaml'
 npm run test:geometry-postgres
+Remove-Item Env:BUILDGEN_GEOMETRY_TEST_COMPOSE_PROJECT, Env:BUILDGEN_GEOMETRY_TEST_COMPOSE_OVERRIDE
 npm run test:f01-postgres
 npm run test:f01-browser
 npm run test:f02-browser

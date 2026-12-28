@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import test from "node:test";
 import { launchBrowser } from "../../support/browser.mjs";
-import { account, base, briefInput, sample, save } from "./fixture.mjs";
-import { confirm, project, read, sql, uuid, v1 } from "../../validation/postgres/fixture.mjs";
+import { account, base, briefInput, sample, save, sql } from "./fixture.mjs";
+import { confirm, project, read, uuid, v1 } from "../../validation/postgres/fixture.mjs";
 import { button as studioButton, drag, edge, polygon, screenPoint, sheet, visible } from "../../studio/support/studio.mjs";
 
 const wall = '[data-element-id="wall-partition"]';
 const door = '[data-element-id="door-kitchen"]';
+const canvas = 'canvas[aria-label="3D plan model"]';
+const snapshotLabel = '[aria-label="3D snapshot"]';
+const inspector = '[aria-label="Plan inspector"]';
 const button = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`);
 
 async function expectText(page, selector, text) {
@@ -95,13 +98,14 @@ test("Studio saves and reopens stable geometry and preserves a losing browser dr
   await wallStartsAt(losingTab, '[aria-label="Saved draft geometry"]', 5300);
 });
 
-test("saved Studio edits through SVG, preserves exact snapshots, and reopens the PostgreSQL head",
+test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and saves from 3D",
   { timeout: 90000 }, async t => {
-    const browser = await launchBrowser();
+    const browser = await launchBrowser({ webgl2: true });
     t.after(() => browser.close());
     const jar = await account();
     const { planId, api, brief, original, geometry } = await seedStudio(jar);
     const page = await studioPage(browser, jar);
+    await enablePixelCapture(page);
     await page.evaluateOnNewDocument(() => {
       const rawFetch = window.fetch.bind(window);
       window.studioSave = { hold: false };
@@ -120,6 +124,7 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     assert.equal(new URL(page.url()).pathname, "/studio");
     assert.equal(await page.$eval(sheet, node => node.dataset.briefVersion), brief.id);
     assert.equal(await page.$('button[title="Toggle 2D Plan / 3D Axonometric"]'), null);
+    assert.equal(await page.$(canvas), null);
 
     await studioButton(page, "Zoom in").click();
     const originalPosition = await screenPoint(page, [2000, 7200]);
@@ -127,6 +132,29 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     await drag(page, [2000, 7200], [240, 110]);
     const pannedPosition = await screenPoint(page, [2000, 7200]);
     assert.ok(Math.abs(pannedPosition.x - originalPosition.x) > 5);
+    const fitted = await openAxo(page, "Saved revision 1", original.id);
+    assert.match(await page.$eval(canvas, element => element.getContext("webgl2").getParameter(
+      element.getContext("webgl2").VERSION)), /^WebGL 2\.0/);
+    await expectDisabled(page, "Select / Inspect");
+    await expectDisabled(page, "Pan Sheet");
+    const viewport = await page.$(canvas);
+    const bounds = await viewport.boundingBox();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * 0.43, bounds.y + bounds.height * 0.53, { steps: 5 });
+    await page.mouse.up();
+    assert.notEqual(await pixels(page), fitted);
+    await studioButton(page, "Zoom in").click();
+    await expectZoom(page, "115%");
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.wheel({ deltaY: -180 });
+    await page.waitForFunction(() => document.querySelector('button[aria-label="Zoom out"]').nextElementSibling.textContent !== "115%");
+    const orbit = await pixels(page);
+    await visible(page, inspector, original.id);
+    await studioButton(page, "2D PLAN").click();
+    await expectZoom(page, "115%");
+    assert.equal(await page.$eval('button[aria-label="Pan Sheet"]', node => node.getAttribute("aria-pressed")), "true");
+    assert.deepEqual(await screenPoint(page, [2000, 7200]), pannedPosition);
     await studioButton(page, "Select / Inspect").click();
     await drag(page, [2200, 4200], [200, 0]);
     await visible(page, '[role="status"]', "would change a modeled wall attachment");
@@ -139,6 +167,7 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     await page.mouse.move(preview.x, preview.y, { steps: 3 });
+    await expectDisabled(page, "3D AXO");
     await page.waitForFunction((selector, points) => document.querySelector(selector).getAttribute("points") !== points,
       {}, study, before);
     assert.equal(await page.$eval(sheet, node => node.dataset.revisionId), original.id);
@@ -147,6 +176,8 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     await page.waitForFunction((selector, points) => document.querySelector(selector).getAttribute("points") === points,
       {}, study, before);
     assert.ok(await page.$('button[aria-label="Undo"]:disabled'));
+    assert.equal(await openAxo(page, "Saved revision 1", original.id), orbit);
+    await studioButton(page, "2D PLAN").click();
 
     await drag(page, [2000, 7200], [300, -110]);
     await visible(page, '[role="status"]', "Unsaved changes");
@@ -182,6 +213,30 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     mkdirSync("tests/artifacts/studio", { recursive: true });
     await visible(page, '[aria-label="Validation for Working draft"]', "Validation ·");
     await page.screenshot({ path: "tests/artifacts/studio/saved-plan-desktop.png" });
+    const draftToken = await page.$eval(sheet, node => node.dataset.draftToken);
+    const draftImage = await openAxo(page, "Unsaved draft · based on revision 1", draftToken);
+    assert.notEqual(draftImage, orbit);
+    await visible(page, inspector, original.id);
+    await page.screenshot({ path: "tests/artifacts/studio/saved-plan-3d.png" });
+    await studioButton(page, "Undo").click();
+    await visible(page, snapshotLabel, "Saved revision 1");
+    assert.equal(await pixels(page), orbit);
+    await studioButton(page, "Redo").click();
+    await visible(page, snapshotLabel, "Unsaved draft · based on revision 1");
+    await visible(page, inspector, draftToken);
+    assert.equal(await pixels(page), draftImage);
+    await studioButton(page, "2D PLAN").click();
+    await page.waitForSelector(edge("east"));
+    const resizeStart = await screenPoint(page, [shared, 3500]);
+    const resizePreview = await screenPoint(page, [shared + 400, 3500]);
+    await page.mouse.move(resizeStart.x, resizeStart.y);
+    await page.mouse.down();
+    await page.mouse.move(resizePreview.x, resizePreview.y, { steps: 4 });
+    await expectDisabled(page, "3D AXO");
+    assert.notDeepEqual(await polygon(page, "room-living"), roomA);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    assert.equal(await openAxo(page, "Unsaved draft · based on revision 1", draftToken), draftImage);
     const savedResponse = page.waitForResponse(response => response.url() === base + api + "/revisions"
       && response.request().method() === "POST");
     await page.evaluate(() => { window.studioSave.hold = true; });
@@ -191,10 +246,19 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     const saved = await page.evaluate(() => window.studioSave.saved);
     assert.ok(await page.$('button[aria-label="Saving draft"]:disabled'));
     assert.ok(await page.$('button[aria-label="Undo"]:disabled'));
+    await studioButton(page, "2D PLAN").click();
     await drag(page, [2000, 7200], [200, 0]);
     assert.deepEqual(await polygon(page, "room-study"), geometry.rooms[2].polygon);
+    assert.equal(await openAxo(page, "Unsaved draft · based on revision 1", draftToken), draftImage);
     await page.evaluate(() => window.studioSave.release());
-    await visible(page, '[role="status"]', "Saved revision 2");
+    await visible(page, snapshotLabel, "Saved revision 2");
+    await visible(page, inspector, saved.id);
+    assert.equal(await pixels(page), draftImage);
+    await studioButton(page, "Reset Camera").click();
+    await expectZoom(page, "100%");
+    await visible(page, "body", "CAMERA RESET");
+    const savedFit = await pixels(page);
+    assert.notEqual(savedFit, draftImage);
     assert.ok(await page.$('button[aria-label="Undo"]:disabled'));
     assert.ok(await page.$('button[aria-label="Redo"]:disabled'));
     const expected = structuredClone(geometry);
@@ -214,6 +278,7 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     await page.reload({ waitUntil: "domcontentloaded" });
     await visible(page, '[role="status"]', "Revision 2");
     await wallStartsAt(page, sheet, shared);
+    assert.equal(await openAxo(page, "Saved revision 2", saved.id), savedFit);
     await page.locator('a[href="/plans?plan=' + planId + '"]').click();
     await visible(page, '[role="status"]', "Saved draft revision 2");
     await wallStartsAt(page, '[aria-label="Saved draft geometry"]', shared);
@@ -221,6 +286,12 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await page.goto(base + "/cad?plan=" + planId, { waitUntil: "domcontentloaded" });
     await visible(page, '[role="status"]', "Revision 2");
+    const mobileFit = await openAxo(page, "Saved revision 2", saved.id, { mobile: true });
+    await orbitAndPinch(page, mobileFit);
+    await studioButton(page, "Toggle Findings").click();
+    await visible(page, inspector, saved.id);
+    await studioButton(page, "Close copilot drawer").click();
+    await studioButton(page, "2D PLAN").click();
     await studioButton(page, "Toggle Drafting Tools").click();
     await studioButton(page, "Close tools drawer").click();
     await drag(page, [1900, 7210], [380, 120], true);
@@ -238,12 +309,13 @@ test("saved Studio edits through SVG, preserves exact snapshots, and reopens the
 
 test("two Studio sessions retain the stale draft through cancelled navigation and comparison, then reapply",
   { timeout: 90000 }, async t => {
-    const browser = await launchBrowser();
+    const browser = await launchBrowser({ webgl2: true });
     t.after(() => browser.close());
     const jar = await account();
-    const { planId, api, brief, geometry } = await seedStudio(jar);
+    const { planId, api, brief, original } = await seedStudio(jar);
     const winner = await studioPage(browser, jar);
     const losing = await studioPage(browser, jar);
+    await Promise.all([winner, losing].map(enablePixelCapture));
     const path = base + "/studio?plan=" + planId;
     await winner.goto(path, { waitUntil: "domcontentloaded" });
     await losing.goto(path, { waitUntil: "domcontentloaded" });
@@ -253,18 +325,25 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
     const winningRoom = await polygon(winner, "room-study");
     await drag(losing, [1900, 7200], [0, -220]);
     const losingRoom = await polygon(losing, "room-study");
+    const losingToken = await losing.$eval(sheet, node => node.dataset.draftToken);
     assert.notDeepEqual(winningRoom, losingRoom);
     await winner.bringToFront();
     await studioButton(winner, "Save draft").click();
     await visible(winner, '[role="status"]', "Saved revision 2");
+    const winnerId = await winner.$eval(sheet, node => node.dataset.revisionId);
+    const winnerImage = await openAxo(winner, "Saved revision 2", winnerId);
 
     await losing.bringToFront();
+    const losingImage = await openAxo(losing, "Unsaved draft · based on revision 1", losingToken);
+    assert.notEqual(losingImage, winnerImage);
     const stale = losing.waitForResponse(response => response.url() === base + api + "/revisions"
       && response.request().method() === "POST");
     await studioButton(losing, "Save draft").click();
     const staleResponse = await stale;
     assert.equal(staleResponse.status(), 409);
-    assert.equal((await staleResponse.json()).code, "stale_revision");
+    const conflict = await staleResponse.json();
+    assert.equal(conflict.code, "stale_revision");
+    assert.equal(conflict.currentRevisionId, winnerId);
     await visible(losing, '[role="alert"]', "Your edits are still here.");
     assert.equal(countRevisions(planId), 2);
     assert.ok(await losing.evaluate(() => [...document.querySelectorAll("button")]
@@ -274,29 +353,44 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
     await losing.locator('a[href="/plans?plan=' + planId + '"]').click();
     assert.equal(await navigationWarning, "beforeunload");
     assert.equal(losing.url(), path);
-    assert.deepEqual(await polygon(losing, "room-study"), losingRoom);
+    assert.equal(await pixels(losing), losingImage);
 
     await studioButton(losing, "Review latest revision").click();
     await visible(losing, '[aria-label="Validation for Compared revision 2"]', brief.id);
     await visible(losing, '[aria-label="Validation for Compared revision 2"]', "Validation ·");
-    assert.deepEqual(await polygon(losing, "room-study"), losingRoom);
+    assert.equal(await pixels(losing), losingImage);
     const compared = await losing.$eval('[aria-label="Comparison revision geometry"] [data-element-id="room-study"]',
       element => element.getAttribute("points"));
     assert.equal(compared, winningRoom.map(([x, y]) => x + "," + -y).join(" "));
     const discardWarning = waitForDialog(losing, false);
     await studioButton(losing, "Discard draft and reopen latest").click();
     assert.equal(await discardWarning, "confirm");
-    assert.deepEqual(await polygon(losing, "room-study"), losingRoom);
+    await visible(losing, snapshotLabel, "Unsaved draft · based on revision 1");
+    await visible(losing, inspector, losingToken);
+    assert.equal(await pixels(losing), losingImage);
     await studioButton(losing, "Undo").click();
-    assert.deepEqual(await polygon(losing, "room-study"), geometry.rooms[2].polygon);
+    await visible(losing, snapshotLabel, "Saved revision 1");
+    await visible(losing, inspector, original.id);
+    assert.notEqual(await pixels(losing), losingImage);
     await studioButton(losing, "Redo").click();
-    assert.deepEqual(await polygon(losing, "room-study"), losingRoom);
+    await visible(losing, inspector, losingToken);
+    assert.equal(await pixels(losing), losingImage);
+    await losing.setViewport({ width: 390, height: 844 });
+    await visible(losing, "main p", "A newer revision was saved. Open Findings to review it.");
+    await studioButton(losing, "Toggle Findings").click();
+    await visible(losing, inspector, losingToken);
+    await studioButton(losing, "Close copilot drawer").click();
+    await losing.setViewport({ width: 1600, height: 1000 });
+    assert.equal(await pixels(losing), losingImage);
     const confirmDiscard = waitForDialog(losing, true);
     await studioButton(losing, "Discard draft and reopen latest").click();
     assert.equal(await confirmDiscard, "confirm");
     await visible(losing, '[role="status"]', "Revision 2");
     assert.deepEqual(await polygon(losing, "room-study"), winningRoom);
     assert.ok(await losing.$('button[aria-label="Undo"]:disabled'));
+    assert.equal(await losing.$(canvas), null);
+    assert.equal(await openAxo(losing, "Saved revision 2", winnerId), winnerImage);
+    await studioButton(losing, "2D PLAN").click();
     await drag(losing, [2200, 7200], [0, -220]);
     await visible(losing, '[role="status"]', "Unsaved changes");
     await studioButton(losing, "Save draft").click();
@@ -304,12 +398,165 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
     assert.equal(countRevisions(planId), 3);
   });
 
-async function seedStudio(jar) {
+test("saved Studio handles unavailable WebGL 2 and live context loss while 2D still saves", { timeout: 90000 }, async t => {
+  const browser = await launchBrowser({ webgl2: true });
+  t.after(() => browser.close());
+  const jar = await account();
+  const { planId, original } = await seedStudio(jar, { wallFree: true });
+  const url = base + "/studio?plan=" + planId;
+  const blocked = await studioPage(browser, jar);
+  await blocked.setRequestInterception(true);
+  const moduleRequested = new Promise(resolve => blocked.on("request", request => {
+    if (/\/assets\/axo-renderer-[^/]+\.js$/.test(request.url())) {
+      resolve(() => request.continue());
+      return;
+    }
+    return request.continue();
+  }));
+  await blocked.evaluateOnNewDocument(() => {
+    const raw = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) {
+      return kind === "webgl2" ? null : raw.call(this, kind, options);
+    };
+  });
+  await blocked.goto(url, { waitUntil: "domcontentloaded" });
+  await visible(blocked, '[role="status"]', "Revision 1");
+  await studioButton(blocked, "3D AXO").click();
+  await visible(blocked, '[aria-label="3D renderer"]', "Loading 3D…");
+  await expectDisabled(blocked, "Reset Camera");
+  await (await moduleRequested)();
+  await unavailableAxo(blocked, original.id);
+  await drag(blocked, [1900, 7200], [300, 0]);
+  await visible(blocked, '[role="status"]', "Unsaved changes");
+  await studioButton(blocked, "Save draft").click();
+  await visible(blocked, '[role="status"]', "Saved revision 2");
+  const second = await blocked.$eval(sheet, node => node.dataset.revisionId);
+
+  const page = await studioPage(browser, jar);
+  await enablePixelCapture(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await visible(page, '[role="status"]', "Revision 2");
+  await openAxo(page, "Saved revision 2", second);
+  await visible(page, "main", "No walls are modeled in this plan.");
+  await page.$eval(canvas, element => element.getContext("webgl2").getExtension("WEBGL_lose_context").loseContext());
+  await unavailableAxo(page, second);
+  await drag(page, [2200, 7200], [0, -220]);
+  await visible(page, '[role="status"]', "Unsaved changes");
+  await studioButton(page, "Save draft").click();
+  await visible(page, '[role="status"]', "Saved revision 3");
+  assert.equal(countRevisions(planId), 3);
+});
+
+test("saved Studio keeps 3D disabled on an unreadable revision", { timeout: 45000 }, async t => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const jar = await account();
+  const { planId, api } = await seedStudio(jar);
+  const page = await studioPage(browser, jar);
+  await page.evaluateOnNewDocument(api => {
+    const raw = window.fetch.bind(window);
+    window.fetch = async (input, options) => {
+      const response = await raw(input, options);
+      if (typeof input !== "string" || !input.endsWith(api) || !response.ok) return response;
+      const plan = await response.json();
+      delete plan.head.geometry.walls[0].heightMm;
+      return Response.json(plan);
+    };
+  }, api);
+  await page.goto(base + "/studio?plan=" + planId, { waitUntil: "domcontentloaded" });
+  await visible(page, '[role="alert"]', "The revision geometry is unreadable.");
+  await expectDisabled(page, "3D AXO");
+  assert.equal(await page.$(canvas), null);
+});
+
+async function enablePixelCapture(page) {
+  await page.evaluateOnNewDocument(() => {
+    const raw = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) {
+      return raw.call(this, kind, kind === "webgl2" ? { ...options, preserveDrawingBuffer: true } : options);
+    };
+  });
+}
+
+async function pixels(page) {
+  return page.$eval(canvas, async element => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return element.toDataURL();
+  });
+}
+
+async function openAxo(page, label, identity, { mobile = false } = {}) {
+  await page.bringToFront();
+  await studioButton(page, "3D AXO").click();
+  await visible(page, snapshotLabel, label);
+  await visible(page, '[aria-label="3D renderer"]', "Drag to orbit");
+  if (!mobile) await visible(page, inspector, identity);
+  await page.waitForFunction(selector => {
+    const element = document.querySelector(selector);
+    if (!element?.checkVisibility()) return false;
+    const gl = element.getContext("webgl2");
+    if (!(gl instanceof WebGL2RenderingContext)) return false;
+    const data = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+    gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    let colored = 0;
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] > 0 && data[i - 1] !== data[i - 3] && ++colored > 100) return true;
+    }
+    return false;
+  }, {}, canvas);
+  return pixels(page);
+}
+
+async function expectZoom(page, value) {
+  await visible(page, 'button[aria-label="Zoom out"] + span', value);
+}
+
+async function orbitAndPinch(page, fit) {
+  const element = await page.$(canvas);
+  const bounds = await element.boundingBox();
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.touchscreen.touchStart(x, y);
+  await page.touchscreen.touchMove(x + 28, y + 20);
+  await page.touchscreen.touchEnd();
+  assert.notEqual(await pixels(page), fit);
+  const session = await page.createCDPSession();
+  try {
+    for (const [type, distance] of [["touchStart", 30], ["touchMove", 65], ["touchEnd", 0]]) {
+      await session.send("Input.dispatchTouchEvent", { type, touchPoints: distance
+        ? [{ x: x - distance, y, id: 1 }, { x: x + distance, y, id: 2 }] : [] });
+    }
+  } finally {
+    await session.detach();
+  }
+  await page.waitForFunction(() => Number.parseInt(document.querySelector(
+    'button[aria-label="Zoom out"] + span').textContent, 10) > 100);
+}
+
+async function expectDisabled(page, name) {
+  await page.waitForFunction(name => [...document.querySelectorAll("button:disabled")]
+    .some(node => node.getAttribute("aria-label") === name || node.textContent.trim() === name), {}, name);
+}
+
+async function unavailableAxo(page, identity) {
+  await visible(page, '[role="alert"]',
+    "3D is unavailable. Use 2D PLAN to continue editing. Try a WebGL 2–capable browser or device to open 3D.");
+  for (const name of ["Zoom in", "Zoom out", "Reset Camera"]) await expectDisabled(page, name);
+  await visible(page, inspector, identity);
+  await studioButton(page, "2D PLAN").click();
+  await page.waitForSelector(sheet);
+}
+
+async function seedStudio(jar, { wallFree = false } = {}) {
   const owned = await project(jar);
   const planId = owned.plans[0].id;
   const api = "/api/v1/plans/" + planId;
   const brief = await confirm(owned.id, v1, jar);
   const geometry = sample();
+  if (wallFree) {
+    geometry.walls = [];
+    geometry.openings = [];
+  }
   geometry.rooms.push({ id: "room-study", type: "study",
     polygon: [[1001, 6901], [3201, 6901], [3201, 7701], [1001, 7701]] });
   const original = await read(await save(api, jar, brief, geometry), 201);

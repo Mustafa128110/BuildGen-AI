@@ -1,9 +1,10 @@
 import { DraftingTool } from "./model/types";
 
 import { Focus, Hand, MousePointer2, Redo2, Sparkles, Undo2, Wrench, X } from "lucide-react";
-import { Suspense } from "react";
+import { Suspense, useRef, useState } from "react";
 import { CanonicalSheet } from "./canonical-sheet";
 import { SavedInspector } from "./saved-inspector";
+import { StudioAxo, type AxoCamera, type AxoStatus } from "./studio-axo";
 import { useSavedStudio } from "./use-saved-studio";
 import { useStudio } from "./use-studio";
 
@@ -27,6 +28,15 @@ function StudioCanvasInner() {
   const savedPlansLink = planId ? "/plans?plan=" + encodeURIComponent(planId) : "/plans";
   const { currentUser, projectMeta, isBlankCanvas, rootRef, viewportRef, sheet2dRef, svg3dRef, chatScrollRef, cursorReadoutRef, viewportMode, setViewportMode, activeTool, setActiveTool, activePipeline, setActivePipeline, selectedEntityKey, setSelectedEntityKey, extrusionHeight, setExtrusionHeight, slabThickness, setSlabThickness, sectionCut, setSectionCut, wireframeMode, setWireframeMode, sunShadows, setSunShadows, shadowAngle, setShadowAngle, louverDensity, diffStatus, setDiffStatus, isolateDiff, setIsolateDiff, zoom, setZoom, pan, isDragging, stageRef, mobileToolsOpen, setMobileToolsOpen, mobileCopilotOpen, setMobileCopilotOpen, placedStamps, setPlacedStamps, toastMessage, promptInput, setPromptInput, isSynthesizing, messages, triggerToast, handleViewportMouseMove, handleViewportMouseDown, handleViewportMouseUp, handleViewportTouchStart, handleViewportTouchMove, handleViewportTouchEnd, handleResetCamera, handleSheetClick, handleSendPrompt, inspected, savedPanHandlers } = useStudio(savedMode);
   const editor = useSavedStudio(planId, currentUser?.id);
+  const savedAxo = savedMode && viewportMode === "3d";
+  const [hasOpenedAxo, setHasOpenedAxo] = useState(false);
+  const [axoStatus, setAxoStatus] = useState<AxoStatus>("loading");
+  const [axoZoom, setAxoZoom] = useState(100);
+  const axoCamera = useRef<AxoCamera>(null);
+  const cameraDisabled = editor.gestureActive || (savedAxo && axoStatus !== "ready");
+  const axoRevisionLabel = editor.snapshot?.kind === "draft"
+    ? "Unsaved draft · based on revision " + editor.head?.revisionNumber
+    : "Saved revision " + editor.head?.revisionNumber;
   const loaded = editor.load?.status === "ready" ? editor.load : undefined;
   const revisionLabel = editor.head
     ? editor.dirty ? "Unsaved changes" : (editor.saved ? "Saved revision " : "Revision ") + editor.head.revisionNumber
@@ -133,8 +143,9 @@ function StudioCanvasInner() {
                       type="button"
                       aria-label={savedMode ? tool.label : undefined}
                       aria-pressed={savedMode ? active : undefined}
+                      disabled={savedAxo}
                       onClick={() => setActiveTool(tool.id)}
-                      className={`p-2 border text-left transition-all cursor-pointer ${
+                      className={`p-2 border text-left transition-all cursor-pointer studio-axo-control ${
                         active
                           ? "bg-[#FDF8F0] border-[#3B60C5] shadow-[2px_2px_0px_#3B60C5]"
                           : "bg-[#FDF8F0]/60 border-[#212121]/15 hover:bg-[#FDF8F0]"
@@ -638,15 +649,19 @@ function StudioCanvasInner() {
               { id: "sun", label: "SUN/SHADOW" },
               { id: "split", label: "SPLIT 2D/3D" },
             ] as const
-          ).slice(0, savedMode ? 1 : undefined).map((mode) => {
+          ).slice(0, savedMode ? 2 : undefined).map((mode) => {
             const active = viewportMode === mode.id;
             return (
               <button
                 key={mode.id}
                 type="button"
-                onClick={() => setViewportMode(mode.id)}
+                disabled={savedMode && mode.id === "3d" && (!editor.snapshot || editor.gestureActive || isDragging)}
+                onClick={() => {
+                  if (savedMode && mode.id === "3d") setHasOpenedAxo(true);
+                  setViewportMode(mode.id);
+                }}
                 aria-pressed={savedMode ? active : undefined}
-                className={`flex-1 lg:flex-initial px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`flex-1 lg:flex-initial px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer studio-axo-control ${
                   active
                     ? "bg-cobalt-electric text-paper-white font-semibold shadow-[1px_1px_0px_#212121]"
                     : "text-[#5B5B5B] hover:text-[#212121]"
@@ -740,9 +755,14 @@ function StudioCanvasInner() {
             </button>}
             <button
               type="button"
-              disabled={editor.gestureActive}
-              onClick={handleResetCamera}
-              className="w-8 h-8 flex items-center justify-center text-[#5B5B5B] hover:text-[#212121] hover:bg-surface-bone cursor-pointer"
+              disabled={cameraDisabled}
+              onClick={() => {
+                if (savedAxo) {
+                  axoCamera.current?.reset();
+                  triggerToast("CAMERA RESET");
+                } else handleResetCamera();
+              }}
+              className={`w-8 h-8 flex items-center justify-center text-[#5B5B5B] hover:text-[#212121] hover:bg-surface-bone cursor-pointer ${savedAxo ? "studio-axo-control" : ""}`}
               aria-label={savedMode ? "Reset Camera" : undefined}
               title={savedMode ? "Reset Camera" : "Reset Camera (R)"}
             >
@@ -799,14 +819,14 @@ function StudioCanvasInner() {
         {/* CENTER INTERACTIVE VIEWPORT: 2D FLOORPLAN / 3D AXONOMETRIC / SPLIT */}
         <section
           ref={viewportRef}
-          {...(savedMode ? savedPanHandlers : {
+          {...(savedMode ? savedAxo ? {} : savedPanHandlers : {
             onMouseMove: handleViewportMouseMove, onMouseDown: handleViewportMouseDown,
             onMouseUp: handleViewportMouseUp, onMouseLeave: handleViewportMouseUp,
             onTouchStart: handleViewportTouchStart, onTouchMove: handleViewportTouchMove,
             onTouchEnd: handleViewportTouchEnd,
           })}
           className={`flex-1 relative bg-[#FDF8F0] drafting-grid overflow-hidden flex items-center justify-center js-studio-canvas ${savedMode ? "touch-none" : "touch-manipulation"} ${
-            activeTool === "pan" || isDragging
+            savedAxo || activeTool === "pan" || isDragging
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-crosshair"
           }`}
@@ -987,8 +1007,24 @@ function StudioCanvasInner() {
           </div>
           </>}
 
+          {hasOpenedAxo && editor.snapshot && <StudioAxo snapshot={editor.snapshot}
+            visible={savedAxo && axoStatus !== "unavailable"} camera={axoCamera}
+            setStatus={setAxoStatus} setZoom={setAxoZoom} />}
+          {savedAxo && <div className="studio-axo-status pointer-events-none absolute z-10 border border-[#212121]/20 bg-[#FFFBF3]/95 p-2 font-mono text-[10px] text-[#5B5B5B]">
+            <div className="flex flex-wrap justify-between gap-2">
+              <span role="status" className="font-semibold" aria-label="3D snapshot">{axoRevisionLabel}</span>
+              {axoStatus !== "unavailable" && <span role="status" aria-label="3D renderer">
+                {axoStatus === "loading" ? "Loading 3D…" : "Drag to orbit · Scroll or pinch to zoom"}
+              </span>}
+            </div>
+            {axoStatus === "unavailable" && <p role="alert">3D is unavailable. Use 2D PLAN to continue editing. Try a WebGL 2–capable browser or device to open 3D.</p>}
+            {axoStatus === "ready" && editor.geometry?.walls.length === 0 && <p>No walls are modeled in this plan.</p>}
+            {editor.conflict && <p className="lg:hidden">A newer revision was saved. Open Findings to review it.</p>}
+            {!editor.conflict && editor.error && <p role="alert" className="text-red-800">Save failed. {editor.error}</p>}
+          </div>}
+
           {/* VIEWPORT STAGE CONTAINER (Supports 2D Plan, 3D Axo, or Split View) */}
-          <div
+          {!savedAxo && <div
             ref={stageRef}
             className={`js-viewport-stage w-full h-full flex items-center justify-center p-3 sm:p-10 pt-10 sm:pt-16 pb-14 sm:pb-16 ${
               viewportMode === "split" ? "grid grid-cols-1 xl:grid-cols-2 gap-6" : ""
@@ -1944,28 +1980,28 @@ function StudioCanvasInner() {
                 </svg>
               </div>
             )}
-          </div>
+          </div>}
 
           {/* Bottom-Center Zoom & Mode Bar */}
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-[#FDF8F0] border border-[#212121] shadow-[3px_3px_0px_rgba(33,33,33,0.12)] px-2 py-1 space-x-2">
             <button
               type="button"
               aria-label={savedMode ? "Zoom out" : undefined}
-              disabled={editor.gestureActive}
-              onClick={() => setZoom((z) => Math.max(60, z - 15))}
-              className="w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer"
+              disabled={cameraDisabled}
+              onClick={() => savedAxo ? axoCamera.current?.zoomBy(-15) : setZoom((z) => Math.max(60, z - 15))}
+              className={`w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer ${savedAxo ? "studio-axo-control" : ""}`}
             >
               -
             </button>
             <span className="font-mono text-[11px] font-semibold text-[#212121] min-w-[44px] text-center">
-              {zoom}%
+              {savedAxo ? axoZoom : zoom}%
             </span>
             <button
               type="button"
               aria-label={savedMode ? "Zoom in" : undefined}
-              disabled={editor.gestureActive}
-              onClick={() => setZoom((z) => Math.min(180, z + 15))}
-              className="w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer"
+              disabled={cameraDisabled}
+              onClick={() => savedAxo ? axoCamera.current?.zoomBy(15) : setZoom((z) => Math.min(180, z + 15))}
+              className={`w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer ${savedAxo ? "studio-axo-control" : ""}`}
             >
               +
             </button>

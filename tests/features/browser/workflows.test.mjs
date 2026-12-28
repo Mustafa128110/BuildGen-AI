@@ -62,6 +62,8 @@ test("projects filter, sort, create and hand off a new project to studio without
 test("studio modes, isolated copilot proposals and route aliases keep their behavior", { timeout: 45000 }, async () => {
   await authenticate(); await visit("/cad?project=nordic-horizon&mode=3d");
   await page.waitForFunction(() => document.body.textContent.includes("Nordic Horizon Mixed-Use"));
+  await page.waitForSelector(".js-3d-wire");
+  assert.equal(await page.$('canvas[aria-label="3D plan model"]'), null);
   await clickText("SECTION");
   await page.waitForFunction(() => [...document.querySelectorAll('input[type="checkbox"]')].some(el => el.checked));
   await clickText("SUN/SHADOW"); await clickText("2D PLAN");
@@ -73,6 +75,7 @@ test("studio modes, isolated copilot proposals and route aliases keep their beha
   await page.screenshot({ path: "tests/artifacts/features/studio.png", fullPage: false });
   await visit("/studio?project=kyoto-townhome");
   await page.waitForFunction(() => document.body.textContent.includes("Kyoto Urban Townhome"));
+  assert.equal(await page.$('canvas[aria-label="3D plan model"]'), null);
   assert.equal(await page.evaluate(() => document.body.textContent.includes("10 blades @ 120mm")), false);
 });
 
