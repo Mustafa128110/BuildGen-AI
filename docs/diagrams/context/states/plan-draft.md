@@ -1,20 +1,19 @@
-
 # State chart · Plan draft and revision save
 
-**Status** Implemented in the Saved plans workspace.
+**Status** Implemented in Saved plans and in the saved-plan Studio sheet.
 
 **Print** A4 landscape.
 
 | State | Events and guards |
 | --- | --- |
-| No saved revision | Select a confirmed brief and start with an empty plot or example. Create a working snapshot with null base and a draft token for validation. |
-| Saved revision | Opening the saved head loads a report using its exact revision ID and linked brief. A committed edit or effective brief change creates a dirty working snapshot with the head as its base. |
-| Working draft | Request validation for complete geometry, exact brief, base and optional source. Each new snapshot hides the previous report. Design findings are advisory. |
-| Saving | Save the full geometry with expected base, exact brief and optional F01 source. `201` sets the new base and changes the preview to the new saved-revision report. Structural or request errors keep local geometry. `409 stale_revision` preserves local edits and appends no revision. |
-| Stale draft | Keep the working report keyed to its existing base. Review latest shows a separate comparison report with its own revision and brief. Confirming discard reloads the new head. |
-| Adopted recovery | Reopen the scoped candidate and validate the recovered working snapshot with its stored base. If stale, compare the latest and explicitly apply the complete adopted geometry against that head. Validate the new base before displaying the replacement report. Saving remains separate. |
-| History comparison | Opens exact selected revision and its linked brief independently of the active selector and working base. Switching comparison hides the earlier report. |
+| No saved revision | Start with a confirmed brief in Saved plans. A new working snapshot has a null base and a draft token. Studio opens a plan once it has a saved head. |
+| Saved revision | Opening the plan loads its current head and requests F03 findings by revision ID. A valid committed edit creates a dirty working snapshot with the saved head as its base. |
+| Studio gesture preview | Capture the original geometry, pointer and inverse sheet transform. Preview the total snapped displacement. A valid nonzero pointer-up commits one snapshot. Cancellation, rejection and zero displacement return to the original geometry and history. Preview keeps findings keyed to the committed snapshot. |
+| Working draft | Undo and redo restore whole snapshots. A new commit after undo drops redo. When geometry equals the saved head, return to the saved revision and its report. Camera and selection stay outside history. Warn before leaving a dirty page. |
+| Validating | Request validation for committed geometry, exact brief, base, draft token and optional source. A changed subject hides the previous report. Ignore late responses and retry the same captured request. Design findings are advisory. |
+| Saving | Capture the full geometry, expected base, exact brief and optional candidate. Studio blocks edits while the request is pending. A `201` sets the new head, resets Studio history and requests findings for the saved revision. Request or structural errors preserve local work. |
+| Stale draft | A `409 stale_revision` appends no row. Preserve the local geometry, base and history, and block a repeat save. Review latest loads a read-only comparison with its own revision and brief. Cancelling navigation or discard leaves the draft and history intact. Confirming discard reloads the current head and allows the designer to reapply edits. |
+| Saved plans adopted recovery | Reopen the scoped candidate and validate the recovered snapshot against its stored base. When stale, compare latest and explicitly apply the adopted geometry against the reviewed head. Saving remains separate. |
+| History comparison | The comparison uses the selected revision and linked brief independently of the working snapshot. Switching comparison hides the earlier comparison report. |
 
-Candidate adoption supplies the exact source brief and the explicitly reviewed save base. Its original base stays in candidate provenance. A second intervening write returns a further stale conflict. An independent validation request failure offers retry without rolling back a save.
-
-[Editor](../../../../frontend/src/features/plan-revisions/plan-editor.tsx) · [Revision and F03 evidence](../../../features/F03-validation.md)
+[Studio controller](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Gesture preview](../../../../frontend/src/features/studio/canonical-sheet.tsx) · [Saved plans editor](../../../../frontend/src/features/plan-revisions/plan-editor.tsx) · [F05 evidence](../../../features/F05-editor.md)

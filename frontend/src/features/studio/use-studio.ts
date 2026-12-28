@@ -11,7 +11,7 @@ import React,{ useEffect,useLayoutEffect,useRef,useState } from "react";
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-export function useStudio() {
+export function useStudio(savedMode = false) {
   const schedule = useTimeouts();
   const searchParams = new URLSearchParams(window.location.search);
   const { user: currentUser } = useAuth();
@@ -34,7 +34,7 @@ export function useStudio() {
   const cursorMmRef = useRef<{ x: number; y: number }>({ x: 14280, y: 8640 });
 
   const [viewportMode, setViewportModeState] = useState<ViewportMode>(
-    initialModeParam === "3d" ? "3d" : "2d"
+    !savedMode && initialModeParam === "3d" ? "3d" : "2d"
   );
   const [activeTool, setActiveTool] = useState<DraftingTool>("select");
   const [activePipeline, setActivePipeline] = useState<string>("Drafting");
@@ -284,6 +284,34 @@ export function useStudio() {
     endDrag();
   };
 
+  const panPointer = useRef<number | null>(null);
+  const stopPointerPan = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerId !== panPointer.current) return;
+    panPointer.current = null;
+    endDrag();
+  };
+  const savedPanHandlers = {
+    onPointerDown(event: React.PointerEvent<HTMLElement>) {
+      if (!event.isPrimary || (event.target as Element).closest("button, a")) return;
+      if (event.button !== 1 && (event.button !== 0 || (activeTool !== "pan" && !event.shiftKey))) return;
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      panPointer.current = event.pointerId;
+      draggingRef.current = true;
+      livePanRef.current = { ...pan };
+      setIsDragging(true);
+      dragStartRef.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
+    },
+    onPointerMove(event: React.PointerEvent<HTMLElement>) {
+      if (event.pointerId !== panPointer.current) return;
+      const start = dragStartRef.current;
+      applyLivePan(start.panX + event.clientX - start.x, start.panY + event.clientY - start.y);
+    },
+    onPointerUp: stopPointerPan,
+    onPointerCancel: stopPointerPan,
+    onLostPointerCapture: stopPointerPan,
+  };
+
   // Touch pan & drag event handlers for mobile/tablet canvas navigation
   const handleViewportTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (e.touches.length === 1) {
@@ -337,7 +365,7 @@ export function useStudio() {
       duration: 0.6,
       ease: "expo.out",
     });
-    triggerToast("CAMERA & ORTHOGRAPHIC MATRIX RESET // SCALE 1:100");
+    triggerToast(savedMode ? "CAMERA RESET" : "CAMERA & ORTHOGRAPHIC MATRIX RESET // SCALE 1:100");
   };
 
   // Click on 2D sheet to place stamp when a drafting tool is active
@@ -422,5 +450,5 @@ export function useStudio() {
   };
 
   const inspected = ENTITIES[selectedEntityKey] || ENTITIES.terrace;
-  return { currentUser, projectMeta, isBlankCanvas, setIsBlankCanvas, rootRef, viewportRef, sheet2dRef, svg3dRef, chatScrollRef, cursorReadoutRef, viewportMode, setViewportMode, activeTool, setActiveTool, activePipeline, setActivePipeline, selectedEntityKey, setSelectedEntityKey, extrusionHeight, setExtrusionHeight, slabThickness, setSlabThickness, sectionCut, setSectionCut, wireframeMode, setWireframeMode, sunShadows, setSunShadows, shadowAngle, setShadowAngle, louverDensity, diffStatus, setDiffStatus, isolateDiff, setIsolateDiff, zoom, setZoom, pan, isDragging, stageRef, mobileToolsOpen, setMobileToolsOpen, mobileCopilotOpen, setMobileCopilotOpen, placedStamps, setPlacedStamps, toastMessage, promptInput, setPromptInput, isSynthesizing, messages, triggerToast, handleViewportMouseMove, handleViewportMouseDown, handleViewportMouseUp, handleViewportTouchStart, handleViewportTouchMove, handleViewportTouchEnd, handleResetCamera, handleSheetClick, handleSendPrompt, inspected };
+  return { currentUser, projectMeta, isBlankCanvas, setIsBlankCanvas, rootRef, viewportRef, sheet2dRef, svg3dRef, chatScrollRef, cursorReadoutRef, viewportMode, setViewportMode, activeTool, setActiveTool, activePipeline, setActivePipeline, selectedEntityKey, setSelectedEntityKey, extrusionHeight, setExtrusionHeight, slabThickness, setSlabThickness, sectionCut, setSectionCut, wireframeMode, setWireframeMode, sunShadows, setSunShadows, shadowAngle, setShadowAngle, louverDensity, diffStatus, setDiffStatus, isolateDiff, setIsolateDiff, zoom, setZoom, pan, isDragging, stageRef, mobileToolsOpen, setMobileToolsOpen, mobileCopilotOpen, setMobileCopilotOpen, placedStamps, setPlacedStamps, toastMessage, promptInput, setPromptInput, isSynthesizing, messages, triggerToast, handleViewportMouseMove, handleViewportMouseDown, handleViewportMouseUp, handleViewportTouchStart, handleViewportTouchMove, handleViewportTouchEnd, handleResetCamera, handleSheetClick, handleSendPrompt, inspected, savedPanHandlers };
 }

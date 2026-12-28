@@ -47,6 +47,7 @@ export interface PreviewSnapshot {
   briefVersionId: string;
   kind: Subject["kind"];
   revisionId?: string;
+  draftToken?: string;
   candidateId?: string | null;
   baseRevisionId?: string | null;
 }
@@ -115,7 +116,7 @@ export function captureValidation(ownerId: string | undefined, projectId: string
   if (kind === "candidate" && candidateId) subject = { kind, candidateId };
   else if (kind === "revision" && revisionId) subject = { kind, revisionId, candidateId: candidateId ?? null };
   else if (kind === "draft") subject = {
-    kind, draftToken: crypto.randomUUID(), candidateId: candidateId ?? null, baseRevisionId: baseRevisionId ?? null,
+    kind, draftToken: snapshot.draftToken ?? crypto.randomUUID(), candidateId: candidateId ?? null, baseRevisionId: baseRevisionId ?? null,
   };
   else return null;
   return { snapshot, subject, projectId, planId };

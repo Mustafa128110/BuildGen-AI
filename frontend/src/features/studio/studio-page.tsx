@@ -1,6 +1,10 @@
 import { DraftingTool } from "./model/types";
 
+import { Focus, Hand, MousePointer2, Redo2, Sparkles, Undo2, Wrench, X } from "lucide-react";
 import { Suspense } from "react";
+import { CanonicalSheet } from "./canonical-sheet";
+import { SavedInspector } from "./saved-inspector";
+import { useSavedStudio } from "./use-saved-studio";
 import { useStudio } from "./use-studio";
 
 export default function StudioPage() {
@@ -18,7 +22,16 @@ export default function StudioPage() {
 }
 
 function StudioCanvasInner() {
-  const { currentUser, projectMeta, isBlankCanvas, rootRef, viewportRef, sheet2dRef, svg3dRef, chatScrollRef, cursorReadoutRef, viewportMode, setViewportMode, activeTool, setActiveTool, activePipeline, setActivePipeline, selectedEntityKey, setSelectedEntityKey, extrusionHeight, setExtrusionHeight, slabThickness, setSlabThickness, sectionCut, setSectionCut, wireframeMode, setWireframeMode, sunShadows, setSunShadows, shadowAngle, setShadowAngle, louverDensity, diffStatus, setDiffStatus, isolateDiff, setIsolateDiff, zoom, setZoom, pan, isDragging, stageRef, mobileToolsOpen, setMobileToolsOpen, mobileCopilotOpen, setMobileCopilotOpen, placedStamps, setPlacedStamps, toastMessage, promptInput, setPromptInput, isSynthesizing, messages, triggerToast, handleViewportMouseMove, handleViewportMouseDown, handleViewportMouseUp, handleViewportTouchStart, handleViewportTouchMove, handleViewportTouchEnd, handleResetCamera, handleSheetClick, handleSendPrompt, inspected } = useStudio();
+  const planId = new URLSearchParams(window.location.search).get("plan");
+  const savedMode = planId !== null;
+  const savedPlansLink = planId ? "/plans?plan=" + encodeURIComponent(planId) : "/plans";
+  const { currentUser, projectMeta, isBlankCanvas, rootRef, viewportRef, sheet2dRef, svg3dRef, chatScrollRef, cursorReadoutRef, viewportMode, setViewportMode, activeTool, setActiveTool, activePipeline, setActivePipeline, selectedEntityKey, setSelectedEntityKey, extrusionHeight, setExtrusionHeight, slabThickness, setSlabThickness, sectionCut, setSectionCut, wireframeMode, setWireframeMode, sunShadows, setSunShadows, shadowAngle, setShadowAngle, louverDensity, diffStatus, setDiffStatus, isolateDiff, setIsolateDiff, zoom, setZoom, pan, isDragging, stageRef, mobileToolsOpen, setMobileToolsOpen, mobileCopilotOpen, setMobileCopilotOpen, placedStamps, setPlacedStamps, toastMessage, promptInput, setPromptInput, isSynthesizing, messages, triggerToast, handleViewportMouseMove, handleViewportMouseDown, handleViewportMouseUp, handleViewportTouchStart, handleViewportTouchMove, handleViewportTouchEnd, handleResetCamera, handleSheetClick, handleSendPrompt, inspected, savedPanHandlers } = useStudio(savedMode);
+  const editor = useSavedStudio(planId, currentUser?.id);
+  const loaded = editor.load?.status === "ready" ? editor.load : undefined;
+  const revisionLabel = editor.head
+    ? editor.dirty ? "Unsaved changes" : (editor.saved ? "Saved revision " : "Revision ") + editor.head.revisionNumber
+    : "";
+  const historyButton = "w-8 h-8 flex items-center justify-center text-[#5B5B5B] hover:text-[#212121] hover:bg-surface-bone border-r border-[#212121]/15 cursor-pointer disabled:opacity-40";
 
   const toolsPanelBody = (
     <div className="flex-1 flex flex-col justify-between overflow-y-auto">
@@ -30,7 +43,7 @@ function StudioCanvasInner() {
                   ACTIVE PROJECT
                 </div>
                 <div className="font-serif italic text-base text-[#212121]">
-                  {projectMeta.name} / Level 01
+                  {savedMode ? loaded?.projectName : projectMeta.name + " / Level 01"}
                 </div>
               </div>
               <span className="font-mono text-[10px] px-1.5 py-0.5 bg-[#EC633D]/15 text-[#EC633D] border border-[#EC633D]/30 font-semibold">
@@ -38,6 +51,7 @@ function StudioCanvasInner() {
               </span>
             </div>
 
+            {!savedMode && <>
             {/* Primary Synthesis Action */}
             <div className="p-3 border-b border-[#212121]/15 js-studio-left">
               <button
@@ -55,6 +69,7 @@ function StudioCanvasInner() {
                 <span>Synthesize BIM</span>
               </button>
             </div>
+            </>}
 
             {/* Active Geometry & Direct Drafting Tools */}
             <div className="p-3 border-b border-[#212121]/15 js-studio-left">
@@ -63,7 +78,7 @@ function StudioCanvasInner() {
                   ACTIVE GEOMETRY TOOLS
                 </span>
                 <span className="font-mono text-[9px] text-[#3B60C5]">
-                  CLICK CANVAS TO PLACE
+                  {!savedMode && "CLICK CANVAS TO PLACE"}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
@@ -72,14 +87,14 @@ function StudioCanvasInner() {
                     id: "select" as DraftingTool,
                     code: "00",
                     label: "Select / Inspect",
-                    sub: "Entity Cursor [V]",
+                    sub: savedMode ? "Select or drag a room" : "Entity Cursor [V]",
                     icon: "near_me",
                   },
                   {
                     id: "pan" as DraftingTool,
                     code: "00",
                     label: "Pan Sheet",
-                    sub: "Hand Drag [H]",
+                    sub: savedMode ? "Drag the sheet" : "Hand Drag [H]",
                     icon: "pan_tool",
                   },
                   {
@@ -110,12 +125,14 @@ function StudioCanvasInner() {
                     sub: "2,400mm Triple Pane",
                     icon: "window",
                   },
-                ].map((tool) => {
+                ].slice(0, savedMode ? 2 : undefined).map((tool) => {
                   const active = activeTool === tool.id;
                   return (
                     <button
                       key={tool.id}
                       type="button"
+                      aria-label={savedMode ? tool.label : undefined}
+                      aria-pressed={savedMode ? active : undefined}
                       onClick={() => setActiveTool(tool.id)}
                       className={`p-2 border text-left transition-all cursor-pointer ${
                         active
@@ -131,13 +148,15 @@ function StudioCanvasInner() {
                         >
                           [{tool.code}]
                         </span>
-                        <span
+                        {savedMode ? (
+                          tool.id === "select" ? <MousePointer2 size={15} aria-hidden="true" /> : <Hand size={15} aria-hidden="true" />
+                        ) : <span
                           className={`material-symbols-outlined text-[15px] ${
                             active ? "text-[#EC633D]" : "text-[#5B5B5B]"
                           }`}
                         >
                           {tool.icon}
-                        </span>
+                        </span>}
                       </div>
                       <div className="font-mono text-[11px] font-semibold text-[#212121] mt-1 truncate">
                         {tool.label}
@@ -151,6 +170,7 @@ function StudioCanvasInner() {
               </div>
             </div>
 
+            {!savedMode && <>
             {/* 3D Projection Matrix & Live Parametric Sliders */}
             <div className="p-3.5 border-b border-[#212121]/15 space-y-3 bg-[#FDF8F0]/40 js-studio-left">
               <div className="flex items-center justify-between">
@@ -287,7 +307,9 @@ function StudioCanvasInner() {
                 );
               })}
             </div>
-          </div>
+            </>}
+
+            </div>
 
           {/* Left Footer Links */}
           <div className="p-3 border-t border-[#212121]/15 bg-[#EAE0CE] font-mono text-[10px] text-[#5B5B5B] flex items-center justify-between">
@@ -300,14 +322,14 @@ function StudioCanvasInner() {
               </span>
               <span>ALL PLOTS</span>
             </a>
-            <a href="/requirements" className="hover:text-[#212121]">
+            <a href={editor.snapshot ? `/requirements?project=${editor.snapshot.projectId}&version=${editor.snapshot.briefVersionId}` : "/requirements"} className="hover:text-[#212121]">
               BRIEF &amp; SPECS
             </a>
           </div>
     </div>
   );
 
-  const copilotPanelBody = (
+  const copilotPanelBody = savedMode ? <SavedInspector editor={editor} /> : (
     <div className="flex-1 flex flex-col justify-between overflow-y-auto">
       {/* Copilot Header */}
           <div className="p-4 border-b border-[#212121]/15 bg-[#FDF8F0] flex items-center justify-between js-studio-right">
@@ -593,17 +615,17 @@ function StudioCanvasInner() {
             BUILDGEN
           </a>
           <span className="font-mono text-xs text-pencil-gray shrink-0">/</span>
-          <a
+          {!savedMode && <><a
             href="/dashboard"
             className="hidden sm:inline font-mono text-xs text-graphite-muted hover:text-ink-black transition-colors shrink-0"
           >
             {projectMeta.code}
           </a>
-          <span className="hidden sm:inline font-mono text-xs text-pencil-gray shrink-0">/</span>
+          <span className="hidden sm:inline font-mono text-xs text-pencil-gray shrink-0">/</span></>}
           <span className="font-serif italic text-sm sm:text-base text-ink-black max-w-[110px] sm:max-w-[180px] truncate">
-            {projectMeta.name}
+            {savedMode ? loaded && loaded.projectName + " / " + loaded.plan.name : projectMeta.name}
           </span>
-          <a href="/plans" className="whitespace-nowrap text-xs text-cobalt-electric hover:underline">Saved plans</a>
+          <a href={savedPlansLink} className="whitespace-nowrap text-xs text-cobalt-electric hover:underline">Saved plans</a>
         </div>
 
         {/* Viewport Switcher: 2D PLAN / 3D AXO / SECTION / SUN/SHADOW / SPLIT */}
@@ -616,13 +638,14 @@ function StudioCanvasInner() {
               { id: "sun", label: "SUN/SHADOW" },
               { id: "split", label: "SPLIT 2D/3D" },
             ] as const
-          ).map((mode) => {
+          ).slice(0, savedMode ? 1 : undefined).map((mode) => {
             const active = viewportMode === mode.id;
             return (
               <button
                 key={mode.id}
                 type="button"
                 onClick={() => setViewportMode(mode.id)}
+                aria-pressed={savedMode ? active : undefined}
                 className={`flex-1 lg:flex-initial px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
                   active
                     ? "bg-cobalt-electric text-paper-white font-semibold shadow-[1px_1px_0px_#212121]"
@@ -635,6 +658,7 @@ function StudioCanvasInner() {
           })}
         </nav>
 
+        {!savedMode && <>
         {/* Center: Live Scale, Snap & Coordinate Telemetry */}
         <div className="hidden 2xl:flex items-center space-x-5 font-mono text-[11px] text-graphite-muted js-studio-top">
           <div className="flex items-center space-x-1.5">
@@ -651,9 +675,11 @@ function StudioCanvasInner() {
             X: 14.28m • Y: 8.64m • Z: {(extrusionHeight / 1000).toFixed(2)}m
           </div>
         </div>
+        </>}
 
         {/* Right: Utility & Export Actions */}
-        <div className="flex items-center space-x-1.5 sm:space-x-2 js-studio-top shrink-0">
+        <div className={savedMode ? "flex flex-wrap items-center gap-1 sm:gap-2 js-studio-top max-w-full"
+          : "flex items-center space-x-1.5 sm:space-x-2 js-studio-top shrink-0"}>
           {/* Mobile Drawer Trigger: Tools */}
           <button
             type="button"
@@ -669,7 +695,7 @@ function StudioCanvasInner() {
             aria-label="Toggle Drafting Tools"
             aria-expanded={mobileToolsOpen}
           >
-            <span className="material-symbols-outlined text-[16px]">build</span>
+            {savedMode ? <Wrench size={16} aria-hidden="true" /> : <span className="material-symbols-outlined text-[16px]">build</span>}
             <span className="hidden sm:inline">Tools</span>
           </button>
 
@@ -685,14 +711,23 @@ function StudioCanvasInner() {
                 ? "bg-[#EC633D] text-[#FFFBF3] border-[#212121]"
                 : "bg-surface-bone text-[#212121] border-[#212121]/30 hover:bg-[#EAE0CE]"
             }`}
-            aria-label="Toggle AI Copilot"
+            aria-label={savedMode ? "Toggle Findings" : "Toggle AI Copilot"}
             aria-expanded={mobileCopilotOpen}
           >
-            <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
-            <span className="hidden sm:inline">Copilot</span>
+            {savedMode ? <Sparkles size={16} aria-hidden="true" /> : <span className="material-symbols-outlined text-[16px]">auto_awesome</span>}
+            <span className={savedMode ? "" : "hidden sm:inline"}>{savedMode ? "Findings" : "Copilot"}</span>
           </button>
           <div className="flex items-center border border-[#212121]/20 bg-surface-bone/50">
-            <button
+            {savedMode ? <>
+              <button type="button" className={historyButton} title="Undo" aria-label="Undo"
+                disabled={!editor.canUndo} onClick={editor.undo}>
+                <Undo2 size={16} aria-hidden="true" />
+              </button>
+              <button type="button" className={historyButton} title="Redo" aria-label="Redo"
+                disabled={!editor.canRedo} onClick={editor.redo}>
+                <Redo2 size={16} aria-hidden="true" />
+              </button>
+            </> : <button
               type="button"
               onClick={() => {
                 setPlacedStamps((prev) => prev.slice(0, -1));
@@ -702,20 +737,22 @@ function StudioCanvasInner() {
               title="Undo (⌘Z)"
             >
               <span className="material-symbols-outlined text-[16px]">undo</span>
-            </button>
+            </button>}
             <button
               type="button"
+              disabled={editor.gestureActive}
               onClick={handleResetCamera}
               className="w-8 h-8 flex items-center justify-center text-[#5B5B5B] hover:text-[#212121] hover:bg-surface-bone cursor-pointer"
-              title="Reset Camera (R)"
+              aria-label={savedMode ? "Reset Camera" : undefined}
+              title={savedMode ? "Reset Camera" : "Reset Camera (R)"}
             >
-              <span className="material-symbols-outlined text-[16px]">
+              {savedMode ? <Focus size={16} aria-hidden="true" /> : <span className="material-symbols-outlined text-[16px]">
                 center_focus_strong
-              </span>
+              </span>}
             </button>
           </div>
 
-          <button
+          {!savedMode && <button
             type="button"
             onClick={() =>
               triggerToast(
@@ -726,18 +763,20 @@ function StudioCanvasInner() {
           >
             <span className="material-symbols-outlined text-[14px]">ios_share</span>
             <span>Export IFC</span>
-          </button>
+          </button>}
 
           <button
             type="button"
-            onClick={() => {
+            aria-label={savedMode ? editor.saving ? "Saving draft" : "Save draft" : undefined}
+            disabled={savedMode && !editor.canSave}
+            onClick={savedMode ? () => void editor.save() : () => {
               setDiffStatus("committed");
               triggerToast("AI DIFF COMMITTED TO MASTER BIM REPOSITORY [REV.5]");
             }}
-            className="h-8 px-2.5 sm:px-3.5 bg-cobalt-electric text-paper-white border border-ink-black font-mono text-[10px] sm:text-[11px] uppercase tracking-wider font-medium flex items-center space-x-1.5 sm:space-x-2 shadow-[2px_2px_0px_#212121] hover:bg-cadmium-vermilion transition-colors cursor-pointer"
+            className="h-8 px-2.5 sm:px-3.5 bg-cobalt-electric text-paper-white border border-ink-black font-mono text-[10px] sm:text-[11px] uppercase tracking-wider font-medium flex items-center space-x-1.5 sm:space-x-2 shadow-[2px_2px_0px_#212121] hover:bg-cadmium-vermilion transition-colors cursor-pointer disabled:opacity-50"
           >
             <span className="w-2 h-2 bg-cadmium-vermilion border border-paper-white shrink-0" />
-            <span>Commit AI</span>
+            <span>{savedMode ? editor.saving ? "Saving…" : "Save draft" : "Commit AI"}</span>
           </button>
 
           <a
@@ -760,19 +799,19 @@ function StudioCanvasInner() {
         {/* CENTER INTERACTIVE VIEWPORT: 2D FLOORPLAN / 3D AXONOMETRIC / SPLIT */}
         <section
           ref={viewportRef}
-          onMouseMove={handleViewportMouseMove}
-          onMouseDown={handleViewportMouseDown}
-          onMouseUp={handleViewportMouseUp}
-          onMouseLeave={handleViewportMouseUp}
-          onTouchStart={handleViewportTouchStart}
-          onTouchMove={handleViewportTouchMove}
-          onTouchEnd={handleViewportTouchEnd}
-          className={`flex-1 relative bg-[#FDF8F0] drafting-grid overflow-hidden flex items-center justify-center js-studio-canvas touch-manipulation ${
+          {...(savedMode ? savedPanHandlers : {
+            onMouseMove: handleViewportMouseMove, onMouseDown: handleViewportMouseDown,
+            onMouseUp: handleViewportMouseUp, onMouseLeave: handleViewportMouseUp,
+            onTouchStart: handleViewportTouchStart, onTouchMove: handleViewportTouchMove,
+            onTouchEnd: handleViewportTouchEnd,
+          })}
+          className={`flex-1 relative bg-[#FDF8F0] drafting-grid overflow-hidden flex items-center justify-center js-studio-canvas ${savedMode ? "touch-none" : "touch-manipulation"} ${
             activeTool === "pan" || isDragging
               ? "cursor-grab active:cursor-grabbing"
               : "cursor-crosshair"
           }`}
         >
+          {!savedMode && <>
           {/* TOP METRIC RULER */}
           <div className="absolute top-0 left-6 right-0 h-6 bg-[#EAE0CE]/90 border-b border-[#212121]/15 z-20 flex items-end px-8 font-mono text-[9px] text-[#5B5B5B] select-none pointer-events-none">
             {[
@@ -864,7 +903,8 @@ function StudioCanvasInner() {
               type="button"
               onClick={handleResetCamera}
               className="p-2 text-[#5B5B5B] hover:text-[#212121] cursor-pointer"
-              title="Reset Camera (R)"
+              aria-label={savedMode ? "Reset Camera" : undefined}
+              title={savedMode ? "Reset Camera" : "Reset Camera (R)"}
             >
               <span className="material-symbols-outlined text-[18px] block">
                 restart_alt
@@ -945,6 +985,7 @@ function StudioCanvasInner() {
               </svg>
             </div>
           </div>
+          </>}
 
           {/* VIEWPORT STAGE CONTAINER (Supports 2D Plan, 3D Axo, or Split View) */}
           <div
@@ -962,8 +1003,8 @@ function StudioCanvasInner() {
             {(viewportMode === "2d" || viewportMode === "split") && (
               <div
                 ref={sheet2dRef}
-                onClick={handleSheetClick}
-                className="js-tilt-target relative w-full max-w-[820px] h-[420px] sm:h-[540px] bg-[#FFFBF3] border border-[#212121] shadow-[8px_8px_0px_rgba(33,33,33,0.08)] p-4 sm:p-8 flex flex-col justify-between mx-auto overflow-hidden"
+                onClick={savedMode ? undefined : handleSheetClick}
+                className={`js-tilt-target relative w-full max-w-[820px] h-[420px] sm:h-[540px] bg-[#FFFBF3] border border-[#212121] shadow-[8px_8px_0px_rgba(33,33,33,0.08)] p-4 sm:p-8 flex flex-col justify-between mx-auto overflow-hidden ${savedMode ? "max-h-full" : ""}`}
               >
                 {/* Sheet Corner Registration Marks */}
                 <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-[#212121]" />
@@ -971,6 +1012,36 @@ function StudioCanvasInner() {
                 <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-[#212121]" />
                 <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-[#212121]" />
 
+                {savedMode ? <>
+                  <div className="border-b border-[#212121]/15 pb-3">
+                    <div className="font-mono text-[10px] text-[#5B5B5B] uppercase tracking-widest">2D Plan</div>
+                    <h1 className="font-serif text-base sm:text-xl text-[#212121] tracking-tight break-words">
+                      {loaded ? loaded.projectName + " / " + loaded.plan.name : "Saved plan"}
+                    </h1>
+                    {editor.head && <p className="font-mono text-[10px] break-all">Brief version {editor.head.briefVersionId}</p>}
+                  </div>
+                  <div className="relative flex-1 min-h-0 my-2 sm:my-4 flex items-center justify-center overflow-hidden">
+                    {editor.geometry ? <CanonicalSheet editor={editor} panTool={activeTool === "pan"}
+                      readCursor={([x, y]) => {
+                        if (cursorReadoutRef.current) cursorReadoutRef.current.textContent = `X: ${Math.round(x)} mm • Y: ${Math.round(y)} mm`;
+                      }} /> : <div className="space-y-2 text-center font-mono text-xs">
+                      {!editor.load ? <p role="status">Loading saved plan…</p> : loaded
+                        ? <p role="status">No saved revision. Save a draft in Saved plans to open it here.</p>
+                        : <p role="alert">{editor.load.status !== "ready" && editor.load.message}</p>}
+                      {editor.load?.status === "error" && <button type="button"
+                        className="border border-[#212121]/30 bg-[#FDF8F0] px-2 py-1" onClick={editor.retryOpen}>Retry opening plan</button>}
+                    </div>}
+                  </div>
+                  <div className="border-t border-[#212121]/20 pt-2.5 font-mono text-[10px] text-[#5B5B5B]">
+                    <div className="flex flex-wrap justify-between gap-x-2">
+                      <span role="status" className="font-semibold">{revisionLabel}</span>
+                      {editor.geometry && <span ref={cursorReadoutRef} className="tabular-nums">X: — mm • Y: — mm</span>}
+                    </div>
+                    {editor.feedback && <p role="status">{editor.feedback}</p>}
+                    {editor.conflict && <p className="lg:hidden">A newer revision was saved. Open Findings to review it.</p>}
+                    {!editor.conflict && editor.error && <p role="alert" className="text-red-800">Save failed. {editor.error}</p>}
+                  </div>
+                </> : <>
                 {/* Sheet Top Header Info */}
                 <div className="flex items-start justify-between border-b border-[#212121]/15 pb-3">
                   <div>
@@ -1228,6 +1299,7 @@ function StudioCanvasInner() {
                     </span>
                   </div>
                 </div>
+                </>}
               </div>
             )}
 
@@ -1878,6 +1950,8 @@ function StudioCanvasInner() {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center bg-[#FDF8F0] border border-[#212121] shadow-[3px_3px_0px_rgba(33,33,33,0.12)] px-2 py-1 space-x-2">
             <button
               type="button"
+              aria-label={savedMode ? "Zoom out" : undefined}
+              disabled={editor.gestureActive}
               onClick={() => setZoom((z) => Math.max(60, z - 15))}
               className="w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer"
             >
@@ -1888,18 +1962,24 @@ function StudioCanvasInner() {
             </span>
             <button
               type="button"
+              aria-label={savedMode ? "Zoom in" : undefined}
+              disabled={editor.gestureActive}
               onClick={() => setZoom((z) => Math.min(180, z + 15))}
               className="w-6 h-6 flex items-center justify-center font-mono text-xs hover:bg-[#EAE0CE] cursor-pointer"
             >
               +
             </button>
+            {!savedMode && <>
             <div className="h-4 w-px bg-[#212121]/20" />
             <span className="hidden sm:inline font-mono text-[10px] text-[#5B5B5B] px-1">
               ACTIVE ENTITY:{" "}
               <strong className="text-[#3B60C5]">{inspected.id}</strong>
             </span>
-          </div>
+            </>}
 
+            </div>
+
+          {!savedMode && <>
           {/* Bottom-Right CAD Title Block Stamp */}
           <div className="hidden lg:block absolute bottom-4 right-4 z-20 bg-[#FDF8F0]/95 border border-[#212121] w-72 shadow-[3px_3px_0px_rgba(33,33,33,0.1)] pointer-events-none">
             <div className="grid grid-cols-3 border-b border-[#212121]/20 font-mono text-[9px]">
@@ -1934,7 +2014,9 @@ function StudioCanvasInner() {
               </div>
             </div>
           </div>
-        </section>
+          </>}
+
+          </section>
 
         {/* RIGHT PANEL: AI ARCHITECT COPILOT & BIM INSPECTOR (360px) */}
         <aside className="hidden lg:flex w-[360px] bg-[#EAE0CE] border-l border-[#212121]/15 flex-col justify-between z-30 shrink-0 overflow-hidden">
@@ -1952,7 +2034,7 @@ function StudioCanvasInner() {
             <aside className="relative w-[320px] max-w-[85vw] bg-[#EAE0CE] border-r border-[#212121] z-50 flex flex-col justify-between h-full overflow-hidden shadow-2xl">
               <div className="p-3 border-b border-[#212121]/20 flex items-center justify-between bg-[#FDF8F0] shrink-0">
                 <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#212121]">
-                  Tools &amp; 3D Matrix
+                  {savedMode ? "Tools" : "Tools & 3D Matrix"}
                 </div>
                 <button
                   type="button"
@@ -1960,7 +2042,7 @@ function StudioCanvasInner() {
                   className="p-1 text-[#212121] hover:bg-[#EAE0CE] border border-[#212121]/20 cursor-pointer"
                   aria-label="Close tools drawer"
                 >
-                  <span className="material-symbols-outlined text-[18px] block">close</span>
+                  {savedMode ? <X size={18} aria-hidden="true" /> : <span className="material-symbols-outlined text-[18px] block">close</span>}
                 </button>
               </div>
               {toolsPanelBody}
@@ -1979,9 +2061,10 @@ function StudioCanvasInner() {
             <aside className="relative w-[360px] max-w-[90vw] bg-[#EAE0CE] border-l border-[#212121] z-50 flex flex-col justify-between h-full overflow-hidden shadow-2xl">
               <div className="p-3.5 border-b border-[#212121]/20 flex items-center justify-between bg-[#FDF8F0] shrink-0">
                 <div className="flex items-center space-x-2">
-                  <span className="material-symbols-outlined text-[#EC633D] text-[18px]">auto_awesome</span>
+                  {savedMode ? <Sparkles size={18} className="text-[#EC633D]" aria-hidden="true" />
+                    : <span className="material-symbols-outlined text-[#EC633D] text-[18px]">auto_awesome</span>}
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#212121]">
-                    AI Architect Copilot
+                    {savedMode ? "Findings" : "AI Architect Copilot"}
                   </span>
                 </div>
                 <button
@@ -1990,7 +2073,7 @@ function StudioCanvasInner() {
                   className="p-1 text-[#212121] hover:bg-[#EAE0CE] border border-[#212121]/20 cursor-pointer"
                   aria-label="Close copilot drawer"
                 >
-                  <span className="material-symbols-outlined text-[18px] block">close</span>
+                  {savedMode ? <X size={18} aria-hidden="true" /> : <span className="material-symbols-outlined text-[18px] block">close</span>}
                 </button>
               </div>
               {copilotPanelBody}

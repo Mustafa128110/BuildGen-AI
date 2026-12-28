@@ -60,7 +60,12 @@ test("AT10: exact snapshot and generation gate both late success and late error"
 
 test("AT10: retry keeps the original token/body and rejects a wrong brief or subject", { timeout: 5000 }, async t => {
   const fetch = intercept(t);
-  const job = request(snapshot);
+  const suppliedToken = crypto.randomUUID();
+  const studioDraft = { ...snapshot, draftToken: suppliedToken, candidateId: "source", baseRevisionId: "base" };
+  const job = request(studioDraft);
+  assert.equal(request(studioDraft).subject.draftToken, suppliedToken);
+  assert.equal(job.subject.candidateId, "source");
+  assert.equal(job.subject.baseRevisionId, "base");
   const replies = [];
   const accept = value => replies.push(value);
   startValidation(job, 0, accept);

@@ -1,6 +1,7 @@
 import { requirementsLink, type BriefVersion } from "@/shared/contracts/brief";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
+import { useDirtyPageWarning } from "@/shared/hooks/use-dirty-page-warning";
 import { PlanRequestError, planClient } from "./client";
 import type { Revision, SavedPlan, UnreadableBriefVersion } from "./contracts";
 import sample from "./data/two-room-plan.json";
@@ -49,7 +50,6 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   const [latest, setLatest] = useState<SavedPlan | null>(null);
   const [candidateComparison, setCandidateComparison] = useState<{ candidateId: string; revisionId: string } | null>(null);
   const [error, setError] = useState("");
-  const allowPageExit = useRef(false);
   const comparisonHeading = useRef<HTMLHeadingElement>(null);
   const brief = briefs.find(item => item.id === briefId);
   const unreadable = unreadableBriefs.find(item => item.id === briefId);
@@ -95,14 +95,7 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
     if (candidateComparison) comparisonHeading.current?.focus();
   }, [candidateComparison]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    function preventLoss(event: BeforeUnloadEvent) {
-      if (!allowPageExit.current) event.preventDefault();
-    }
-    window.addEventListener("beforeunload", preventLoss);
-    return () => window.removeEventListener("beforeunload", preventLoss);
-  }, [dirty]);
+  const allowPageExit = useDirtyPageWarning(dirty);
 
   function edit(next: PlanGeometry) {
     if (adopted) flow.updateAdopted(next);
@@ -208,6 +201,8 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
     <div className="grid min-w-0 gap-5">
       <header className="grid gap-2">
         <h2 className="font-serif text-2xl">{plan.name}</h2>
+        {head && <a className="text-blue-800 w-fit border-b border-[#3B60C5]"
+          href={`/studio?plan=${encodeURIComponent(plan.id)}`}>Open in Studio</a>}
         <p role="status">{head ? `Saved draft revision ${head.revisionNumber}` : "No saved revision"}{dirty && " · Unsaved changes"}</p>
         <label>Confirmed brief version
           <select className="ml-2 max-w-full border border-slate-400 bg-white px-2 py-1" value={briefId}
