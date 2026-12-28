@@ -1,5 +1,5 @@
 import { isId, isRecord, plotLimit } from "./brief";
-import type { PlanGeometry, PointMm, RingMm } from "./plan-geometry";
+import type { PlanGeometry, PointMm } from "./plan-geometry";
 import { wallLength } from "./wall-geometry";
 
 function integer(value: unknown, min: number, max: number): value is number {
@@ -21,22 +21,22 @@ function touches(a: PointMm, b: PointMm, c: PointMm, d: PointMm) {
   );
 }
 
-function ring(value: unknown): value is RingMm {
+export function canonicalRingAreaMm2(value: unknown): number | null {
   if (!Array.isArray(value) || value.length < 4 || value.length > 128 || !value.every(point)
-      || new Set(value.map(p => p.join(","))).size !== value.length) return false;
+      || new Set(value.map(p => p.join(","))).size !== value.length) return null;
   const edges = value.map((p, i) => [p, value[(i + 1) % value.length]] as const);
   let doubleArea = 0;
   for (const [index, [a, b]] of edges.entries()) {
-    if (!rectilinear(a, b)) return false;
+    if (!rectilinear(a, b)) return null;
     doubleArea += a[0] * b[1] - b[0] * a[1];
     const [, next] = edges[(index + 1) % edges.length];
-    if (([0, 1] as const).some(axis => (b[axis] - a[axis]) * (next[axis] - b[axis]) < 0)) return false;
+    if (([0, 1] as const).some(axis => (b[axis] - a[axis]) * (next[axis] - b[axis]) < 0)) return null;
     for (let j = index + 2; j < edges.length; j++) {
       if (index === 0 && j === edges.length - 1) continue;
-      if (touches(a, b, ...edges[j])) return false;
+      if (touches(a, b, ...edges[j])) return null;
     }
   }
-  return doubleArea > 0;
+  return doubleArea > 0 ? doubleArea / 2 : null;
 }
 
 function hasExactFields(value: Record<string, unknown>, fields: readonly string[]) {
@@ -49,7 +49,8 @@ const wallFields = ["id", "start", "end", "thicknessMm", "heightMm"];
 const openingFields = ["id", "kind", "wallId", "offsetMm", "widthMm", "heightMm", "sillMm"];
 
 export function isWorkingGeometry(value: unknown): value is PlanGeometry {
-  if (!isRecord(value) || !hasExactFields(value, geometryFields) || value.schemaVersion !== 1 || value.units !== "mm" || !ring(value.plot)
+  if (!isRecord(value) || !hasExactFields(value, geometryFields) || value.schemaVersion !== 1 || value.units !== "mm"
+      || canonicalRingAreaMm2(value.plot) === null
       || !Array.isArray(value.rooms) || value.rooms.length > 100 || !Array.isArray(value.walls)
       || value.walls.length > 400 || !Array.isArray(value.openings) || value.openings.length > 400) return false;
   const length = (n: unknown) => integer(n, 1, 2 * plotLimit);
@@ -60,7 +61,7 @@ export function isWorkingGeometry(value: unknown): value is PlanGeometry {
     ids.add(item.id);
   }
   const walls = value.walls;
-  return value.rooms.every(room => hasExactFields(room, roomFields) && isId(room.type) && ring(room.polygon))
+  return value.rooms.every(room => hasExactFields(room, roomFields) && isId(room.type) && canonicalRingAreaMm2(room.polygon) !== null)
     && value.walls.every(wall => hasExactFields(wall, wallFields) && point(wall.start) && point(wall.end) && rectilinear(wall.start, wall.end)
       && length(wall.thicknessMm) && length(wall.heightMm))
     && value.openings.every(opening => {

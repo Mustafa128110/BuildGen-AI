@@ -12,6 +12,19 @@ const canvas = 'canvas[aria-label="3D plan model"]';
 const snapshotLabel = '[aria-label="3D snapshot"]';
 const inspector = '[aria-label="Plan inspector"]';
 const button = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`);
+const originalLivingReadings = ["4.50 m", "6.00 m", "27.00 m²"];
+const originalStudyReadings = ["2.20 m", "0.80 m", "1.76 m²"];
+
+async function expectMeasurements(page, readings = []) {
+  const expected = readings.map((reading, index) => `${["Width", "Depth", "Floor area"][index]}: ${reading}`);
+  await page.waitForFunction((selector, expected) => {
+    const panel = [...document.querySelectorAll(selector)].find(node => node.checkVisibility());
+    if (!panel) return false;
+    const rows = [...panel.querySelectorAll("p")].map(node => node.textContent)
+      .filter(text => /^(Width|Depth|Floor area): /.test(text));
+    return rows.length === expected.length && rows.every((row, index) => row === expected[index]);
+  }, {}, inspector, expected);
+}
 
 async function expectText(page, selector, text) {
   await page.waitForFunction((target, value) =>
@@ -125,6 +138,8 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     assert.equal(await page.$eval(sheet, node => node.dataset.briefVersion), brief.id);
     assert.equal(await page.$('button[title="Toggle 2D Plan / 3D Axonometric"]'), null);
     assert.equal(await page.$(canvas), null);
+    await visible(page, inspector, "Select a room to inspect it.");
+    await expectMeasurements(page);
 
     await studioButton(page, "Zoom in").click();
     const originalPosition = await screenPoint(page, [2000, 7200]);
@@ -199,13 +214,28 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     const living = await screenPoint(page, [2300, 4000]);
     await page.mouse.click(living.x, living.y);
     await page.waitForSelector(edge("east"));
-    await drag(page, [5000, 3500], [300, 0]);
+    await visible(page, inspector, "living · room-living");
+    await visible(page, inspector, original.id);
+    assert.equal(await page.$eval(sheet, node => node.dataset.revisionId), original.id);
+    await expectMeasurements(page, originalLivingReadings);
+    const initialResizeStart = await screenPoint(page, [5000, 3500]);
+    const initialResizeEnd = await screenPoint(page, [5300, 3500]);
+    await page.mouse.move(initialResizeStart.x, initialResizeStart.y);
+    await page.mouse.down();
+    await page.mouse.move(initialResizeEnd.x, initialResizeEnd.y, { steps: 4 });
+    await expectDisabled(page, "3D AXO");
+    assert.notDeepEqual(await polygon(page, "room-living"), geometry.rooms[0].polygon);
+    await expectMeasurements(page, originalLivingReadings);
+    await page.mouse.up();
     await visible(page, '[role="status"]', "Unsaved changes");
     assert.ok(await page.$('button[aria-label="Redo"]:disabled'));
     const roomA = await polygon(page, "room-living");
     const roomB = await polygon(page, "room-kitchen");
     const shared = roomA[1][0];
     assert.ok(shared > 5250 && shared < 5350);
+    const widthMm = shared - 500;
+    const draftReadings = [`${(widthMm / 1000).toFixed(2)} m`, "6.00 m", `${(widthMm * 6000 / 1_000_000).toFixed(2)} m²`];
+    await expectMeasurements(page, draftReadings);
     assert.equal(roomB[0][0], shared);
     await wallStartsAt(page, sheet, shared);
     assert.equal(await page.$eval(sheet + " " + door, element => element.getAttribute("points")),
@@ -217,13 +247,18 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     const draftImage = await openAxo(page, "Unsaved draft · based on revision 1", draftToken);
     assert.notEqual(draftImage, orbit);
     await visible(page, inspector, original.id);
+    await visible(page, inspector, draftToken);
+    await expectMeasurements(page, draftReadings);
     await page.screenshot({ path: "tests/artifacts/studio/saved-plan-3d.png" });
     await studioButton(page, "Undo").click();
     await visible(page, snapshotLabel, "Saved revision 1");
+    await visible(page, inspector, original.id);
+    await expectMeasurements(page, originalLivingReadings);
     assert.equal(await pixels(page), orbit);
     await studioButton(page, "Redo").click();
     await visible(page, snapshotLabel, "Unsaved draft · based on revision 1");
     await visible(page, inspector, draftToken);
+    await expectMeasurements(page, draftReadings);
     assert.equal(await pixels(page), draftImage);
     await studioButton(page, "2D PLAN").click();
     await page.waitForSelector(edge("east"));
@@ -234,6 +269,7 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await page.mouse.move(resizePreview.x, resizePreview.y, { steps: 4 });
     await expectDisabled(page, "3D AXO");
     assert.notDeepEqual(await polygon(page, "room-living"), roomA);
+    await expectMeasurements(page, draftReadings);
     await page.keyboard.press("Escape");
     await page.mouse.up();
     assert.equal(await openAxo(page, "Unsaved draft · based on revision 1", draftToken), draftImage);
@@ -245,6 +281,8 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await page.waitForFunction(() => window.studioSave.release);
     const saved = await page.evaluate(() => window.studioSave.saved);
     assert.ok(await page.$('button[aria-label="Saving draft"]:disabled'));
+    await visible(page, inspector, draftToken);
+    await expectMeasurements(page, draftReadings);
     assert.ok(await page.$('button[aria-label="Undo"]:disabled'));
     await studioButton(page, "2D PLAN").click();
     await drag(page, [2000, 7200], [200, 0]);
@@ -253,6 +291,8 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await page.evaluate(() => window.studioSave.release());
     await visible(page, snapshotLabel, "Saved revision 2");
     await visible(page, inspector, saved.id);
+    assert.ok(!(await page.$eval(inspector, node => node.textContent)).includes(draftToken));
+    await expectMeasurements(page, draftReadings);
     assert.equal(await pixels(page), draftImage);
     await studioButton(page, "Reset Camera").click();
     await expectZoom(page, "100%");
@@ -278,6 +318,13 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await page.reload({ waitUntil: "domcontentloaded" });
     await visible(page, '[role="status"]', "Revision 2");
     await wallStartsAt(page, sheet, shared);
+    await visible(page, inspector, "Select a room to inspect it.");
+    await expectMeasurements(page);
+    const reopenedLiving = await screenPoint(page, [2300, 4000]);
+    await page.mouse.click(reopenedLiving.x, reopenedLiving.y);
+    await visible(page, inspector, saved.id);
+    assert.equal(await page.$eval(sheet, node => node.dataset.revisionId), saved.id);
+    await expectMeasurements(page, draftReadings);
     assert.equal(await openAxo(page, "Saved revision 2", saved.id), savedFit);
     await page.locator('a[href="/plans?plan=' + planId + '"]').click();
     await visible(page, '[role="status"]', "Saved draft revision 2");
@@ -302,6 +349,7 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await studioButton(page, "Toggle Findings").click();
     await visible(page, '[aria-label="Validation for Working draft"]', brief.id);
     await visible(page, '[aria-label="Plan inspector"]', "study · room-study");
+    await expectMeasurements(page, originalStudyReadings);
     assert.ok(await page.$eval("main", node => node.getBoundingClientRect().right <= innerWidth + 1));
     await visible(page, '[aria-label="Validation for Working draft"]', "Validation ·");
     await page.screenshot({ path: "tests/artifacts/studio/saved-plan-mobile.png" });
@@ -323,8 +371,17 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
 
     await drag(winner, [1900, 7200], [300, 0]);
     const winningRoom = await polygon(winner, "room-study");
-    await drag(losing, [1900, 7200], [0, -220]);
+    await losing.bringToFront();
+    const study = await screenPoint(losing, [1900, 7200]);
+    await losing.mouse.click(study.x, study.y);
+    await losing.waitForSelector(edge("east"));
+    await drag(losing, [3201, 7301], [-220, 0]);
     const losingRoom = await polygon(losing, "room-study");
+    const losingWidthMm = losingRoom[1][0] - losingRoom[0][0];
+    assert.ok(losingWidthMm < 2200);
+    const losingReadings = [`${(losingWidthMm / 1000).toFixed(2)} m`, "0.80 m",
+      `${(losingWidthMm * 800 / 1_000_000).toFixed(2)} m²`];
+    await expectMeasurements(losing, losingReadings);
     const losingToken = await losing.$eval(sheet, node => node.dataset.draftToken);
     assert.notDeepEqual(winningRoom, losingRoom);
     await winner.bringToFront();
@@ -345,6 +402,7 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
     assert.equal(conflict.code, "stale_revision");
     assert.equal(conflict.currentRevisionId, winnerId);
     await visible(losing, '[role="alert"]', "Your edits are still here.");
+    await expectMeasurements(losing, losingReadings);
     assert.equal(countRevisions(planId), 2);
     assert.ok(await losing.evaluate(() => [...document.querySelectorAll("button")]
       .some(button => button.disabled && button.textContent.includes("Save draft"))));
@@ -358,6 +416,8 @@ test("two Studio sessions retain the stale draft through cancelled navigation an
     await studioButton(losing, "Review latest revision").click();
     await visible(losing, '[aria-label="Validation for Compared revision 2"]', brief.id);
     await visible(losing, '[aria-label="Validation for Compared revision 2"]', "Validation ·");
+    await visible(losing, inspector, losingToken);
+    await expectMeasurements(losing, losingReadings);
     assert.equal(await pixels(losing), losingImage);
     const compared = await losing.$eval('[aria-label="Comparison revision geometry"] [data-element-id="room-study"]',
       element => element.getAttribute("points"));

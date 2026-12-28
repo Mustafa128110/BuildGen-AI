@@ -62,7 +62,6 @@ export function useSavedStudio(planId: string | null, ownerId: string | undefine
     && JSON.stringify(geometry) !== JSON.stringify(head.geometry));
   const allowPageExit = useDirtyPageWarning(dirty);
   const projectId = load?.status === "ready" ? load.plan.projectId : "";
-  const selectedRoom = geometry?.rooms.find(room => room.id === selection);
 
   useEffect(() => {
     if (planId === null || !ownerId) return;
@@ -95,6 +94,7 @@ export function useSavedStudio(planId: string | null, ownerId: string | undefine
     return dirty ? { ...identity, kind: "draft", baseRevisionId: head.id, draftToken: token }
       : { ...identity, kind: "revision", revisionId: head.id };
   }, [head, geometry, planId, projectId, dirty, token]);
+  const selectedRoom = snapshot?.geometry.rooms.find(room => room.id === selection);
   const comparisonSnapshot = useMemo<PreviewSnapshot | null>(() => comparison ? {
     kind: "revision", geometry: comparison.geometry, revisionId: comparison.id,
     briefVersionId: comparison.briefVersionId, candidateId: comparison.candidateId,
