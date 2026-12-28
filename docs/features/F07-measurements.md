@@ -1,20 +1,62 @@
 # F07 · Architectural measurements and information
 
-**Milestone:** FYP-I core  
-**Status:** Existing sample measurements. Canonical plan derivation is planned.
+**Milestone** FYP-I core
 
-## Current code map
+**Status** Implemented locally on `feature/f07-measurements` from approved `dev` commit `e9afec9a4db2c7988ef1de53cb91f4c8fb5e34a9`.
 
-[Drafting geometry](../../frontend/src/features/drafting/model/geometry.ts) computes rectangular area and distance using a fixed pixel scale. [Studio sample entities](../../frontend/src/features/studio/data/sample-studio.ts) supply inspector fields. [Unit tests](../../tests/drafting/unit/geometry.test.mjs) check current behavior.
+## Start here and approved scope
 
-## Target user workflow
+Open a persisted plan from **Saved plans → Open in Studio** and select a room in **2D PLAN**. The existing inspector shows the room's type and ID, then **Width**, **Depth**, and **Floor area**. On mobile, open **Findings** for the same readings. A room selected in 2D remains measurable in **3D AXO**. The feature covers the selected room in saved-plan Studio, including the `/cad?plan=<id>` alias. Canvas overlays, building totals, IFC quantities, and preview features are outside the approved scope.
 
-Display room labels, metric lengths and polygon areas for the active geometry. Recalculate following edits and show the matching draft or revision identity.
+## Changes delivered and code map
+
+| Source | Responsibility |
+| --- | --- |
+| [Saved plans entry](../../frontend/src/features/plan-revisions/plan-editor.tsx) and [StudioCanvasInner](../../frontend/src/features/studio/studio-page.tsx) | Open the current head in Studio and render the shared inspector on desktop and mobile. |
+| [CanonicalSheet](../../frontend/src/features/studio/canonical-sheet.tsx) and [useSavedStudio](../../frontend/src/features/studio/use-saved-studio.ts) | Select the room by stable ID and resolve it against the active committed snapshot. The sheet owns previews and the controller owns history, open, save, and conflict recovery. |
+| [measureRoom](../../frontend/src/features/studio/model/room-measurements.ts) and [canonicalRingAreaMm2](../../frontend/src/shared/contracts/geometry-guard.ts) | F07 owns the measurement result and dimension rule. The shared geometry guard owns v1 ring checks and the shoelace sum used by both geometry validation and F07. |
+| [formatRoomMeasurements](../../frontend/src/features/studio/room-measurement-display.ts) and [SavedInspector](../../frontend/src/features/studio/saved-inspector.tsx) | Convert and format measurements, then render the approved rows below the room label alongside the existing snapshot identity. |
+| [Revision client](../../frontend/src/features/plan-revisions/client.ts), [Express](../../frontend/serve.mjs), [FastAPI revision routes](../../backend/buildgen_api/revision_routes.py), and [PostgreSQL revision store](../../backend/buildgen_api/revision_store.py) | Reuse the existing owner-scoped plan read and revision save. |
 
 ## Contracts and PostgreSQL
 
-Use the [plan/revision decision](../progress/decisions/0001-plan-revision-contract.md) for units and precision. Own reusable measurement semantics here or in their shared metric-geometry owner, with renderer formatting at the edges. Reuse plan records and avoid duplicating stored geometry.
+[StudioPlanSnapshot](../../frontend/src/features/studio/contracts.ts) belongs to F05 and carries canonical v1 geometry with either the revision ID or the draft token and base revision ID. F07 uses the room from that snapshot. Pointer previews leave readings on the committed geometry. A commit, undo, or redo recomputes them. Pending, failed, and stale saves keep the active draft readings, including while the latest revision is open for comparison. A successful save adopts the returned revision and resets history. Reopening loads the head. Select a room again to display its readings.
 
-## Acceptance and follow-up
+Width is the rectangular span along X and depth is the span along Y. A validated ring is rectangular when its polygon area equals its bounding rectangle area, including when it has redundant collinear vertices. Area is half the shoelace cross-product sum, including the closing edge. A valid non-rectangular ring gets its numeric area and `Rectangular rooms only` for both dimensions. An unsupported ring reaching the derivation yields `Unavailable` for all three rows. An unreadable revision follows the existing Studio load error. A missing selection shows `Select a room to inspect it.`
 
-Verify known areas and dimensions, a change after editing, agreement with the corresponding 2D plan, and a defined behavior for unsupported or invalid geometry.
+The domain result retains mm and mm². The display formatter divides lengths by 1,000 and area by 1,000,000 and shows two decimal places in metres and square metres. Halfway values round up. The floor area represents the canonical layout zone before wall-face deductions. For the [two-room fixture](../../frontend/src/features/plan-revisions/data/two-room-plan.json), the living room measures `4.50 m × 6.00 m` and `27.00 m²`. The kitchen measures `3.50 m × 6.00 m` and `21.00 m²`. [Canonical v1 decision](../progress/decisions/0001-plan-revision-contract.md)
+
+Open uses `GET /api/v1/plans/{id}`. Save uses `POST /api/v1/plans/{id}/revisions`. The existing `buildgen_design.plans` head pointer and immutable `buildgen_design.plan_revisions` snapshots remain the persistence contract. The revision store checks ownership and compares the exact expected head before inserting a revision and advancing the head. Prior geometry is read in its existing format. Measurements are browser-local derived values and need no new API, migration, stored fields, or artifact. [Revision handoff](projects-revisions.md)
+
+## Acceptance and evidence
+
+- [F07 unit tests](../../tests/studio/unit/room-measurements.test.mjs) verify rectangular axes and area, a translated rectangle with a redundant vertex, a concave polygon, invalid rings, unit conversion, and display rounding.
+- [PostgreSQL browser suite](../../tests/plan-revisions/postgres/browser.test.mjs) enters saved Studio from Saved plans and checks the empty inspector, selected room readings, committed resize, undo and redo, save identity, reopened readings, and mobile Findings. The existing SQL assertion ties the measurements to the saved head's geometry and checks the immutable parent. The stale-save case uses different draft and comparison room widths to check that the inspector continues measuring the active draft.
+
+| Command | Observed result |
+| --- | --- |
+| `node --import ./tests/support/register-types.mjs --test tests/studio/unit/room-measurements.test.mjs` | All 3 F07 unit tests passed. |
+| `npm run test:f06` | All 3 scene-builder tests passed. |
+| `npm test` | Passed 15 Python tests and 67 Node tests across the repository suites, including the production build, JSX fingerprint gate, and sample Studio and route alias browser cases. |
+| `npm run lint` | Passed. |
+| `docker compose -p buildgen-f07-test -f compose.yaml -f .cache/f07-geometry-test.yaml up --build -d --wait` | Built the production images and started the disposable PostgreSQL, FastAPI, and Express stack on port 3101. Vite emitted the existing 555.08 kB lazy 3D bundle size warning. |
+| `npm run test:geometry-postgres` | All 8 tests passed, including the extended F07 lifecycle and stale comparison, WebGL 2 and mobile regressions, and PostgreSQL revision tests. |
+| `docker compose -p buildgen-f07-test -f compose.yaml -f .cache/f07-geometry-test.yaml down -v` | Removed the disposable containers, network, and dedicated test volume. |
+| `git diff --check` | Passed. Relative links in the changed documentation resolve. |
+
+Use the [revision acceptance stack](../../tests/README.md#postgresql-revision-acceptance) with test-only Compose passwords. The local `.cache/f07-geometry-test.yaml` override sets both service origin and web port to 3101 and uses the dedicated `buildgen-f07-test-pgdata` volume. The run used Node 24.15.0 and these test settings.
+
+```powershell
+$env:CHROME_NO_SANDBOX = '1'
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+$env:BUILDGEN_GEOMETRY_TEST_COMPOSE_PROJECT = 'buildgen-f07-test'
+$env:BUILDGEN_GEOMETRY_TEST_COMPOSE_OVERRIDE = '.cache/f07-geometry-test.yaml'
+```
+
+## Approved diagram scope
+
+The owner approved updating only [`docs/diagrams/context/components/system.md`](../diagrams/context/components/system.md) in the F07 design chat. The update follows the verified browser-local snapshot and selection flow into the measurement model and inspector. The context links to its implementation and evidence.
+
+## Limitations and verification reference
+
+The browser acceptance uses synthetic plans, headless Chrome with software WebGL 2, and mobile touch emulation. Irregular and unsupported measurements are verified at the unit level. The implementation and evidence are local to `feature/f07-measurements`.

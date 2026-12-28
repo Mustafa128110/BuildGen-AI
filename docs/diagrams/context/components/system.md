@@ -1,6 +1,6 @@
 # Component diagram · Current BuildGen runtime
 
-**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions, F05 saved-plan editing and F06 visualization.
+**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions, F05 saved-plan editing, F06 visualization and F07 selected-room measurements verified on the F07 feature branch.
 
 **Print** A4 landscape.
 
@@ -20,6 +20,14 @@ Inside the React browser boundary, show `useSavedStudio` supplying the active co
 Show open and save from the Studio controller through the revision client, Express, FastAPI and PostgreSQL. Label open `GET /api/v1/plans/{id}` and save `POST /api/v1/plans/{id}/revisions`. PostgreSQL stores the canonical revision snapshots and plan head. The scene and camera are browser-local.
 
 [Snapshot controller](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Scene builder](../../../../frontend/src/features/studio/scene-builder.ts) · [Viewer](../../../../frontend/src/features/studio/axo-renderer.ts) · [F06 evidence](../../../features/F06-visualization.md)
+
+## F07 selected-room measurements
+
+Inside the React browser boundary, show the canonical SVG sheet supplying the selected room ID to `useSavedStudio`. The controller resolves that ID against the committed `StudioPlanSnapshot` shared by 2D and 3D. Connect the selected canonical room polygon to `measureRoom`, then connect its derived mm and mm² values through `formatRoomMeasurements` to `SavedInspector`. The same inspector renders on desktop and in the mobile Findings drawer with the snapshot's saved revision ID or draft token and base revision ID.
+
+Label this path browser-local. Preview geometry stays in the SVG sheet. Committing an edit, restoring history, or adopting a returned saved revision refreshes the readings. Open and save use the existing revision path above. PostgreSQL stores the canonical geometry and revision identity from which the measurements are derived.
+
+[Selection and snapshot](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Measurement model](../../../../frontend/src/features/studio/model/room-measurements.ts) · [Display formatter](../../../../frontend/src/features/studio/room-measurement-display.ts) · [Inspector](../../../../frontend/src/features/studio/saved-inspector.tsx) · [F07 evidence](../../../features/F07-measurements.md)
 
 ## F01 candidate creation
 
