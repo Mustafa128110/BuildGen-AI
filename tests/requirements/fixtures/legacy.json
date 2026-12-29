@@ -1,0 +1,11 @@
+{
+  "name": "Legacy courtyard",
+  "text": "Pre-F02 requirements",
+  "plotWidthMm": 10000,
+  "plotDepthMm": 8000,
+  "requiredRoomTypes": [
+    "bedroom",
+    "bedroom",
+    "utility"
+  ]
+}

@@ -1,21 +1,27 @@
+
 # State chart · Candidate review
 
-**Status:** planned design for F01, F03, F04 and F10. State labels below describe workflow concepts. Confirm actual persisted state or events at implementation.  
-**Print:** A4 portrait.
+**Status** F01 review and F03 automatic validation are implemented in Saved plans.
 
-## Candidate lifecycle
+**Print** A4 portrait.
 
 | From | Event and guard | To |
 | --- | --- | --- |
-| Awaiting candidate | Compatible generation or labelled retrieval returns schema-valid geometry | Awaiting validation |
-| Awaiting candidate | Provider fails and compatible fallback is unavailable, or output cannot be used | Unresolved |
-| Awaiting validation | Check result available | Ready for review, with outcome attached |
-| Ready for review | User rejects the proposal | Rejected |
-| Ready for review | User approves and the adoption rules permit the candidate on its current base | Adopted |
-| Ready for review | Adoption is attempted against a stale base | Conflict for recovery |
+| Ready | Designer requests selected exact brief and expected head | Pending |
+| Pending | Owner, brief or head preflight fails | Ready with actionable error |
+| Pending | Bounded provider attempt is unusable or unavailable | Catalogue eligibility |
+| Pending or Catalogue eligibility | Usable canonical source is persisted | Review source, checking exact candidate report |
+| Catalogue eligibility | No eligible entry | Ready with retry and manual options |
+| Review source or review copy | Commit a zone, wall or opening edit | Review copy with new draft token and exact source brief, earlier report hidden and acknowledgement reset |
+| Checking | Current report returns or request fails | Review with matching findings or an inline retry for the same snapshot |
+| Review | Refresh | Reauthorize source and recover account, plan and tab copy, request matching report and reset acknowledgement |
+| Pending or Review | Refresh restores only an uncertain request identity | Retry with the same request identity |
+| Review | Confirm replacement and retry | Reset acknowledgement. A new source or replay gets its own review and report |
+| Review | Reject | Ready. The immutable source is retained |
+| Review | Base advanced | Compare latest head with its linked brief in a separate preview. Acknowledgement resets |
+| Comparison required | Another revision arrives before application | Comparison for the new head |
+| Review or comparison | Acknowledge current findings, verify reviewed head where required, confirm replacement of dirty draft where required | Adopted working draft. Starts its own report using the source brief and reviewed save base |
 
-Keep validation outcome separate from lifecycle state. The permissions for adopting a plan with failed checks, and the way recovery or retry works, still need to be agreed. A timeout or unsupported repair stays unresolved and leaves the existing geometry intact.
+A late validation response cannot change the active findings. Structural defects block adoption. Advisory findings and temporary report errors leave the normal adoption guards in effect. Adoption is an unsaved working-copy action. Save appends a revision separately.
 
-## Evidence
-
-[Generation](../../../features/F01-generation.md) · [Validation](../../../features/F03-validation.md) · [Repair](../../../features/F04-repair.md) · [Plan and revision decision](../../../progress/decisions/0001-plan-revision-contract.md)
+[F01 workflow](../../../features/F01-generation.md) · [F03 evidence](../../../features/F03-validation.md) · [Draft state](plan-draft.md)

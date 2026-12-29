@@ -1,16 +1,36 @@
 # Component diagram · Current BuildGen runtime
 
-**Status** · Current Compose stack with PostgreSQL-backed authentication and revisions.
+**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions, F05 saved-plan editing, F06 visualization and F07 selected-room measurements verified on the F07 feature branch.
 
-**Print:** A4 landscape.
+**Print** A4 landscape.
 
-- **Browser SPA, React/Vite.** Renders public and member views and sends same-origin requests to `/api/auth/*`. Studio links to the member-only Saved plans workspace. Its TypeScript client uses `/api/v1` and its SVG preview reads the active draft or selected revision.
+- **Browser SPA, React/Vite.** Renders public and member views. Saved plans links to the project-scoped requirements editor, the exact selected brief, and Studio for a persisted plan head. Studio and the `/cad` alias open canonical revisions via the project client. The Studio SVG uses the Saved plans drawing projection and keeps committed geometry and edit history in the tab. Both views show F03 validation through the same browser request controller.
 - **Frontend web server, Express.** Serves assets and HTML, forwards `/api/*` and `/auth/confirm` to FastAPI, and gates member pages through `HEAD /api/auth/session`.
-- **FastAPI.** Auth routes issue and revoke sessions. The revision router resolves the account through the auth service, validates JSON with the geometry contract, and calls the revision store. The API connects to PostgreSQL as the limited `buildgen_app` role.
-- **PostgreSQL.** Stores authentication, projects, confirmed briefs and immutable revisions on the named volume. A one-shot migration container applies the schema as the administrator before API startup.
+- **FastAPI.** Auth routes issue and revoke sessions. The revision router resolves the account through the auth service, validates brief and geometry JSON, and calls the revision store. F03 validates exact confirmed briefs and canonical revision or working snapshots using the existing owner-scoped paths. The API connects to PostgreSQL as the limited `buildgen_app` role.
+- **PostgreSQL.** Stores authentication, projects, confirmed briefs, immutable candidates and immutable revisions on the named volume. A one-shot migration container applies the schema as the administrator before API startup.
 
-Connect browser → frontend web server → FastAPI → PostgreSQL, plus migration service → PostgreSQL. Show denied member requests redirecting to sign-in.
+Connect browser → Express → FastAPI → PostgreSQL and migration service → PostgreSQL. Show denied member requests redirecting to sign-in. The brief confirmation and exact read path is detailed in the [confirmation sequence](../sequences/confirm-brief.md).
 
-## Evidence
+[React entry](../../../../frontend/src/main.tsx) · [Frontend server](../../../../frontend/serve.mjs) · [FastAPI routes](../../../../backend/buildgen_api/api.py) · [Compose](../../../../compose.yaml) · [Studio evidence](../../../features/F05-editor.md)
 
-[React entry](../../../../frontend/src/main.tsx) · [Frontend server](../../../../frontend/serve.mjs) · [FastAPI routes](../../../../backend/buildgen_api/api.py) · [Compose](../../../../compose.yaml)
+## F06 saved-plan visualization
+
+Inside the React browser boundary, show `useSavedStudio` supplying the active committed `StudioPlanSnapshot` to both the F05 canonical SVG sheet and the F06 scene builder. Connect the F06 scene builder to the lazy-loaded WebGL 2 viewer, with its local orthographic orbit camera, zoom and reset. The snapshot carries a saved revision ID or an unsaved draft token and base revision ID. Preview geometry stays in the SVG sheet until a gesture commits.
+
+Show open and save from the Studio controller through the revision client, Express, FastAPI and PostgreSQL. Label open `GET /api/v1/plans/{id}` and save `POST /api/v1/plans/{id}/revisions`. PostgreSQL stores the canonical revision snapshots and plan head. The scene and camera are browser-local.
+
+[Snapshot controller](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Scene builder](../../../../frontend/src/features/studio/scene-builder.ts) · [Viewer](../../../../frontend/src/features/studio/axo-renderer.ts) · [F06 evidence](../../../features/F06-visualization.md)
+
+## F07 selected-room measurements
+
+Inside the React browser boundary, show the canonical SVG sheet supplying the selected room ID to `useSavedStudio`. The controller resolves that ID against the committed `StudioPlanSnapshot` shared by 2D and 3D. Connect the selected canonical room polygon to `measureRoom`, then connect its derived mm and mm² values through `formatRoomMeasurements` to `SavedInspector`. The same inspector renders on desktop and in the mobile Findings drawer with the snapshot's saved revision ID or draft token and base revision ID.
+
+Label this path browser-local. Preview geometry stays in the SVG sheet. Committing an edit, restoring history, or adopting a returned saved revision refreshes the readings. Open and save use the existing revision path above. PostgreSQL stores the canonical geometry and revision identity from which the measurements are derived.
+
+[Selection and snapshot](../../../../frontend/src/features/studio/use-saved-studio.ts) · [Measurement model](../../../../frontend/src/features/studio/model/room-measurements.ts) · [Display formatter](../../../../frontend/src/features/studio/room-measurement-display.ts) · [Inspector](../../../../frontend/src/features/studio/saved-inspector.tsx) · [F07 evidence](../../../features/F07-measurements.md)
+
+## F01 candidate creation
+
+Studio's sample Copilot links to Saved plans. The React review uses the F01 controller and typed client through Express to the authenticated FastAPI candidate routes. F01 resolves the exact F02 brief and authorizes the plan through the revision store. The provider interface has an authored fixture and a gated Qwen transport. The rectangle adapter validates provider output. The fallback catalogue evaluates frozen geometry against the confirmed brief. F01 writes an immutable source through its candidate store. The revision store owns the optional source reference and head transaction. The designer reviews and adopts in Saved plans, then explicitly saves the first candidate-linked revision before editing it in Studio.
+
+[F01 evidence](../../../features/F01-generation.md) · [F03 evidence](../../../features/F03-validation.md)

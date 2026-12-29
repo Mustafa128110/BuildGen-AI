@@ -1,262 +1,240 @@
+import { CheckCircle2, FileText, Ruler } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/features/auth/client";
+import type { Project } from "@/features/plan-revisions/contracts";
+import { requirementsLink, roomLimit, relationshipLimit } from "@/shared/contracts/brief";
+import { draftFromVersion, formatMetric, summarizeDraft, type Draft } from "./model/draft";
+import { RelationshipsCard, RoomsCard, Field, card, control, heading, secondary } from "./requirements-fields";
+import { useRequirements, useRequirementsProject } from "./use-requirements";
 
-import {
-  CheckCircle2,
-  FileText,
-  Plus,
-  Ruler,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
-import { useRequirements } from "./use-requirements";
+const primary = "flex items-center gap-1.5 px-3.5 py-1.5 bg-[#3B60C5] hover:bg-[#EC633D] text-[#FFFBF3] border border-[#212121] font-bold transition-colors shadow-[2px_2px_0px_#212121] cursor-pointer disabled:opacity-50";
+
+function Header({ children }: { children?: React.ReactNode }) {
+  return (
+    <header className="bg-[#FDF8F0] border-b border-[#212121]/15 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <a href="/" className="flex items-center gap-2.5">
+          <div className="w-7 h-7 bg-[#3B60C5] border border-[#212121] text-[#FFFBF3] flex items-center justify-center font-bold text-xs">BG</div>
+          <span className="font-mono font-bold text-sm sm:text-base text-[#212121] tracking-wider uppercase">BUILDGEN</span>
+        </a>
+        <span className="text-[#212121]/20">|</span>
+        <span className="font-serif italic text-base sm:text-lg text-[#212121]">Brief &amp; Requirements</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+        <a href="/dashboard" className={secondary}>Projects</a>
+        <a href="/studio" className={secondary}>← Back to Studio</a>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+const shell = "tactile-editorial-root min-h-screen bg-[#FDF8F0] text-[#212121] font-mono flex flex-col";
+const main = "flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6";
+const textLink = "text-[#3B60C5] border-b border-[#3B60C5]";
 
 export default function RequirementsPage() {
-  const {
-    briefText,
-    setBriefText,
-    plotWidth,
-    setPlotWidth,
-    plotDepth,
-    setPlotDepth,
-    rooms,
-    setRooms,
-    adjacencies,
-    handleInterpretBrief,
-    handleConfirm,
-  } = useRequirements();
+  const [query] = useState(() => new URLSearchParams(window.location.search));
+  const projectId = query.get("project");
+  const initialVersionId = query.get("version");
+  const { user } = useAuth();
+  const { data, error, retry } = useRequirementsProject(projectId);
+
+  if (data && "project" in data && user) {
+    return <ProjectRequirements key={`${user.id}:${data.project.id}`} accountId={user.id}
+      project={data.project} initialVersionId={initialVersionId} />;
+  }
 
   return (
-    <div className="tactile-editorial-root min-h-screen bg-[#FDF8F0] text-[#212121] font-mono flex flex-col">
-      {/* Header */}
-      <header className="bg-[#FDF8F0] border-b border-[#212121]/15 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <a href="/" className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-[#3B60C5] border border-[#212121] text-[#FFFBF3] flex items-center justify-center font-bold text-xs">
-              BG
+    <div className={shell}>
+      <Header />
+      <main className={main}>
+        <section className={card}>
+          <h1 className={heading}>Choose a project for your brief</h1>
+          {error && <div role="alert" className="space-y-2">
+            <p>{error}</p>
+            <button type="button" className={secondary} onClick={retry}>Try again</button>
+            {projectId && <a href="/requirements" className={textLink}> Choose another project</a>}
+          </div>}
+          {!data && !error && <p role="status">Loading projects…</p>}
+          {data && "projects" in data && (data.projects.length > 0
+            ? <ul className="space-y-2">{data.projects.map(item => (
+              <li key={item.id}><a href={requirementsLink(item.id)} className={textLink}>{item.name}</a></li>
+            ))}</ul>
+            : <p>Create a project in <a href="/plans" className={textLink}>Saved plans</a> to start a brief.</p>)}
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function Plot({ draft, summary, readonly, issue, update }: {
+  draft: Draft; summary: ReturnType<typeof summarizeDraft>; readonly: boolean;
+  issue: (path: string) => string | undefined; update: (next: Draft) => void;
+}) {
+  return (
+    <section className={card} aria-labelledby="brief-plot">
+      <div className="flex items-center gap-2">
+        <Ruler aria-hidden="true" className="w-4 h-4 text-[#3B60C5]" />
+        <h2 className={heading} id="brief-plot">2. Bounding Plot Dimensions (1 mm precision)</h2>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        {([["plotWidthMm", "Plot width (mm)", summary.width], ["plotDepthMm", "Plot depth (mm)", summary.depth]] as const)
+          .map(([field, label, value]) => (
+            <div key={field}>
+              {readonly ? <div><strong>{label}</strong><p>{draft[field]} mm</p></div>
+                : <Field path={field} label={label} value={draft[field]} onChange={raw => update({ ...draft, [field]: raw })}
+                  error={issue(field)} inputMode="numeric" required />}
+              {value !== undefined && <span className="text-[10px] text-[#5B5B5B]">{formatMetric(value, 3)} metres</span>}
             </div>
-            <span className="font-mono font-bold text-sm sm:text-base text-[#212121] tracking-wider uppercase">
-              BUILDGEN
-            </span>
-          </a>
-          <span className="text-[#212121]/20">|</span>
-          <span className="font-serif italic text-base sm:text-lg text-[#212121]">
-            Brief &amp; Requirements
-          </span>
+          ))}
+        <div>
+          <p className="font-bold mb-1">Computed plot footprint</p>
+          <p className="p-2 border border-[#212121]/20 bg-[#EAE0CE]/50 font-bold text-[#3B60C5] text-sm">
+            {summary.footprint === undefined ? "—" : `${formatMetric(summary.footprint)} m²`}
+          </p>
+          {summary.footprint !== undefined && <span className="text-[10px] text-[#5B5B5B]">
+            Approximately {(summary.footprint / 1_000_000 / 0.836127).toFixed(1)} sq. yards
+          </span>}
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-          <a
-            href="/dashboard"
-            className="px-3 py-1.5 border border-[#212121]/25 bg-[#FFFBF3] text-[#212121] hover:border-[#212121] transition-colors"
-          >
-            Projects
-          </a>
-          <a
-            href="/studio"
-            className="px-3 py-1.5 border border-[#212121]/25 bg-[#FFFBF3] text-[#212121] hover:border-[#212121] transition-colors"
-          >
-            ← Back to Studio
-          </a>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#3B60C5] hover:bg-[#EC633D] text-[#FFFBF3] border border-[#212121] font-bold transition-colors shadow-[2px_2px_0px_#212121] cursor-pointer"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            CONFIRM VERSION
-          </button>
-        </div>
-      </header>
+function ProjectRequirements({ accountId, project, initialVersionId }: {
+  accountId: string; project: Project; initialVersionId: string | null;
+}) {
+  const model = useRequirements(accountId, project, initialVersionId);
+  const snapshot = model.current ?? (model.reviewed && {
+    id: "", confirmedAt: "", brief: model.reviewed,
+  });
+  const draft = snapshot ? draftFromVersion(snapshot) : model.draft;
+  const summary = snapshot ? summarizeDraft(draft) : model.summary;
+  const readonly = Boolean(snapshot);
+  const blocked = Boolean(model.pending || model.offer || model.removing);
+  const title = useRef<HTMLHeadingElement>(null);
+  const problemSummary = useRef<HTMLDivElement>(null);
+  const previousMode = useRef("");
+  const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
+  const selected = selectedVersion ?? model.current?.id ?? "";
+  const mode = model.current ? "confirmed" : model.reviewed ? "review" : "edit";
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6">
-        {/* Natural Language Brief Intake Card */}
-        <div className="border border-[#212121]/20 bg-[#FFFBF3] p-4 sm:p-5 shadow-[3px_3px_0px_rgba(33,33,33,0.06)] space-y-3">
+  useEffect(() => {
+    if (previousMode.current && previousMode.current !== mode) title.current?.focus();
+    previousMode.current = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    if (model.issues.length) problemSummary.current?.focus();
+  }, [model.issues]);
+
+  const issue = (path: string) => model.issues.find(item => item.path === path)?.message;
+  function focusFirstIssue() {
+    const path = model.issues[0]?.path;
+    const field = document.getElementById(`brief-${path}`) ?? document.getElementById("brief-rooms");
+    const details = field?.closest("details");
+    if (details) details.open = true;
+    field?.focus();
+  }
+
+  return (
+    <div className={shell}>
+      <Header>
+        {!model.current && <button type="button" className={primary} disabled={blocked}
+          onClick={() => model.reviewed ? void model.confirm() : model.review()}>
+          <CheckCircle2 aria-hidden="true" className="w-4 h-4" />
+          {model.pending === "confirm" ? "Confirming…" : model.reviewed ? "Confirm version" : "Review brief"}
+        </button>}
+      </Header>
+      <main className={main}>
+        <section className={card} aria-labelledby="brief-title">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#3B60C5]" />
-              <h2 className="font-sans font-bold text-sm text-[#212121] uppercase">
-                1. Natural-Language Architectural Brief
-              </h2>
+              <FileText aria-hidden="true" className="w-4 h-4 text-[#3B60C5]" />
+              <h1 className={heading} id="brief-title" tabIndex={-1} ref={title}>
+                1. {model.current ? "Confirmed brief" : model.reviewed ? "Review brief" : "Architectural brief"}
+              </h1>
             </div>
-            <button
-              type="button"
-              onClick={handleInterpretBrief}
-              className="flex items-center gap-1.5 px-3 py-1 bg-[#3B60C5]/10 border border-[#3B60C5]/40 text-[#3B60C5] text-xs font-bold hover:bg-[#3B60C5] hover:text-[#FFFBF3] transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              AI INTERPRET BRIEF
+            <a href="/requirements" className={textLink + " text-xs"}>Change project</a>
+          </div>
+
+          <p className="text-sm"><strong>Project</strong> {project.name}</p>
+          <div className="flex flex-wrap items-end gap-2 text-xs">
+            <label className="min-w-0 max-w-full" htmlFor="brief-version-select">Confirmed versions
+              <select id="brief-version-select" className={control} value={selected}
+                disabled={Boolean(model.pending)}
+                onChange={event => setSelectedVersion(event.target.value)}>
+                <option value="">Select a version</option>
+                {model.versions.map(version => <option key={version.id} value={version.id}>
+                  {version.brief.name}{version.brief.schemaVersion === undefined ? " · Legacy brief" : ""} · {new Date(version.confirmedAt).toLocaleString()} · {version.id}
+                </option>)}
+              </select>
+            </label>
+            <button type="button" className={secondary} disabled={!selected || Boolean(model.pending)}
+              onClick={() => window.location.assign(requirementsLink(project.id, selected))}>Open version</button>
+            <a className={textLink} href={`/plans?project=${encodeURIComponent(project.id)}`}>Saved plans</a>
+          </div>
+          {model.pending === "open" && <p role="status">Opening confirmed version…</p>}
+          {model.pending === "confirm" && <p role="status">Confirming version…</p>}
+          {model.current && <p role="status" className="text-xs break-words">
+            {model.current.brief.schemaVersion === undefined ? "Legacy brief · " : ""}
+            Confirmed version <strong>{model.current.id}</strong> · <time dateTime={model.current.confirmedAt}>{new Date(model.current.confirmedAt).toLocaleString()}</time>
+          </p>}
+          {!model.current && model.sourceId && <p className="text-xs break-words">Revising version {model.sourceId}</p>}
+          {model.offer && <div className="border border-[#212121]/20 p-2 space-y-2 text-xs">
+            <p><strong>Unconfirmed draft</strong> · Resume editing to review it before confirming.</p>
+            <div className="flex flex-wrap gap-2">
+              <button className={secondary} type="button" disabled={Boolean(model.pending)} onClick={model.resume}>Resume draft</button>
+              <button className={secondary} type="button" onClick={model.discardOffer}>Discard draft</button>
+            </div>
+          </div>}
+          {model.error && <p className="text-xs text-red-800" role="alert">{model.error}</p>}
+          {initialVersionId && !model.current && model.error && !model.reviewed && !model.sourceId &&
+            <button type="button" className={secondary} onClick={model.retryOpen}>Retry opening version</button>}
+          {model.storageError && <p className="text-xs text-red-800" role="status">Draft recovery storage is unavailable. Keep this tab open to preserve your edits.</p>}
+          {model.issues.length > 0 && <div role="alert" className="text-xs text-red-800 space-y-1" ref={problemSummary} tabIndex={-1}>
+            <p>Check {model.issues.length === 1 ? "the highlighted field" : `the ${model.issues.length} highlighted issues`}.</p>
+            {readonly && <ul className="list-disc pl-4">{model.issues.map(({ path, message }) => (
+              <li key={`${path}:${message}`}>{path && `${path} — `}{message}</li>
+            ))}</ul>}
+            <button type="button" className={textLink} onClick={readonly ? model.revealEditor : focusFirstIssue}>
+              {readonly ? "Edit fields" : "Go to first issue"}
             </button>
+          </div>}
+          <div className="flex flex-wrap gap-2 text-xs">
+            {model.reviewed && <button type="button" className={secondary} disabled={blocked} onClick={model.revealEditor}>Back to editing</button>}
+            {model.current && <>
+              <button type="button" className={secondary} disabled={blocked} onClick={() => model.start(model.current ?? undefined)}>Revise this brief</button>
+              <button type="button" className={secondary} disabled={blocked} onClick={() => model.start()}>New brief</button>
+            </>}
+            {!readonly && !model.offer && <button type="button" className={secondary} disabled={blocked} onClick={model.discard}>
+              {model.sourceId ? "Cancel revision" : "Discard draft"}
+            </button>}
           </div>
-
-          <textarea
-            value={briefText}
-            onChange={(e) => setBriefText(e.target.value)}
-            rows={3}
-            className="w-full border border-[#212121]/25 bg-[#FDF8F0] p-2.5 font-mono text-xs text-[#212121] focus:border-[#3B60C5] outline-none leading-relaxed"
-            placeholder="Describe your residential plot, room requirements, and spatial preferences..."
-          />
-        </div>
-
-        {/* Plot Dimensions */}
-        <div className="border border-[#212121]/20 bg-[#FFFBF3] p-4 sm:p-5 shadow-[3px_3px_0px_rgba(33,33,33,0.06)] space-y-3">
-          <div className="flex items-center gap-2">
-            <Ruler className="w-4 h-4 text-[#3B60C5]" />
-            <h2 className="font-sans font-bold text-sm text-[#212121] uppercase">
-              2. Bounding Plot Dimensions (Canonical 10mm Grid)
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div>
-              <label className="block text-[#5B5B5B] font-bold mb-1">
-                PLOT SPAN / WIDTH (MM):
-              </label>
-              <input
-                type="number"
-                step="10"
-                value={plotWidth}
-                onChange={(e) => setPlotWidth(Number(e.target.value))}
-                className="w-full border border-[#212121]/25 bg-[#FDF8F0] p-2 font-mono text-xs text-[#212121] focus:border-[#3B60C5] outline-none"
-              />
-              <span className="text-[10px] text-[#5B5B5B]">
-                {(plotWidth / 1000).toFixed(2)} meters
-              </span>
-            </div>
-
-            <div>
-              <label className="block text-[#5B5B5B] font-bold mb-1">
-                PLOT DEPTH (MM):
-              </label>
-              <input
-                type="number"
-                step="10"
-                value={plotDepth}
-                onChange={(e) => setPlotDepth(Number(e.target.value))}
-                className="w-full border border-[#212121]/25 bg-[#FDF8F0] p-2 font-mono text-xs text-[#212121] focus:border-[#3B60C5] outline-none"
-              />
-              <span className="text-[10px] text-[#5B5B5B]">
-                {(plotDepth / 1000).toFixed(2)} meters
-              </span>
-            </div>
-
-            <div>
-              <label className="block text-[#5B5B5B] font-bold mb-1">
-                COMPUTED PLOT FOOTPRINT:
-              </label>
-              <div className="p-2 border border-[#212121]/20 bg-[#EAE0CE]/50 font-bold text-[#3B60C5] text-sm">
-                {((plotWidth * plotDepth) / 1000000).toFixed(2)} m²
-              </div>
-              <span className="text-[10px] text-[#5B5B5B]">
-                Approximately {((plotWidth * plotDepth) / 1000000 / 0.836127).toFixed(1)} Sq. Yards
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Structured Rooms Table */}
-        <div className="border border-[#212121]/20 bg-[#FFFBF3] p-4 sm:p-5 shadow-[3px_3px_0px_rgba(33,33,33,0.06)] space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-sans font-bold text-sm text-[#212121] uppercase">
-              3. Room Instances &amp; Dimensional Bounds
-            </h2>
-            <button
-              type="button"
-              onClick={() => {
-                const newId = `need_room_${Date.now()}`;
-                setRooms([
-                  ...rooms,
-                  {
-                    id: newId,
-                    type: "bedroom",
-                    min_width_mm: 3000,
-                    max_width_mm: 5000,
-                    min_area_m2: 12.0,
-                    max_area_m2: 18.0,
-                  },
-                ]);
-              }}
-              className="flex items-center gap-1 px-2.5 py-1 bg-[#EAE0CE] hover:bg-[#212121] hover:text-[#FFFBF3] text-[#212121] border border-[#212121]/30 text-xs font-bold transition-colors cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              ADD ROOM
-            </button>
-          </div>
-
-          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-            <table className="w-full min-w-[600px] font-mono text-xs border border-[#212121]/20">
-              <thead>
-                <tr className="bg-[#EAE0CE]/70 text-[#212121] text-left border-b border-[#212121]/20 text-[10px]">
-                  <th className="p-2">INSTANCE ID</th>
-                  <th className="p-2">TYPE</th>
-                  <th className="p-2 text-right">MIN WIDTH (MM)</th>
-                  <th className="p-2 text-right">MAX WIDTH (MM)</th>
-                  <th className="p-2 text-right">MIN AREA (M²)</th>
-                  <th className="p-2 text-right">MAX AREA (M²)</th>
-                  <th className="p-2 text-center">ACTION</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rooms.map((r) => (
-                  <tr key={r.id} className="border-b border-[#212121]/10 hover:bg-[#FDF8F0]">
-                    <td className="p-2 font-bold text-[#212121]">{r.id}</td>
-                    <td className="p-2 text-[#3B60C5] font-bold uppercase">{r.type}</td>
-                    <td className="p-2 text-right">{r.min_width_mm.toLocaleString()}</td>
-                    <td className="p-2 text-right">
-                      {r.max_width_mm ? r.max_width_mm.toLocaleString() : "-"}
-                    </td>
-                    <td className="p-2 text-right">{r.min_area_m2.toFixed(1)}</td>
-                    <td className="p-2 text-right">
-                      {r.max_area_m2 ? r.max_area_m2.toFixed(1) : "-"}
-                    </td>
-                    <td className="p-2 text-center">
-                      <button
-                        type="button"
-                        onClick={() => setRooms(rooms.filter((item) => item.id !== r.id))}
-                        className="text-[#5B5B5B] hover:text-[#EC633D] transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Adjacency Matrix */}
-        <div className="border border-[#212121]/20 bg-[#FFFBF3] p-4 sm:p-5 shadow-[3px_3px_0px_rgba(33,33,33,0.06)] space-y-3">
-          <h2 className="font-sans font-bold text-sm text-[#212121] uppercase">
-            4. Spatial Adjacency &amp; Access Constraints
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            {adjacencies.map((adj, i) => (
-              <div
-                key={i}
-                className="p-2.5 border border-[#212121]/15 bg-[#FDF8F0] flex items-center justify-between gap-2"
-              >
-                <div className="space-y-0.5 min-w-0">
-                  <div className="font-bold text-[#212121] truncate">
-                    {adj.room_a} ↔ {adj.room_b}
-                  </div>
-                  <div className="text-[10px] text-[#5B5B5B]">
-                    RELATION: {adj.relation.toUpperCase()} • STRENGTH: {adj.strength.toUpperCase()}
-                  </div>
-                </div>
-                <span
-                  className={`px-1.5 py-0.5 text-[9px] font-bold border shrink-0 ${
-                    adj.strength === "hard"
-                      ? "bg-[#3B60C5]/10 text-[#3B60C5] border-[#3B60C5]/30"
-                      : "bg-[#EAE0CE] text-[#212121] border-[#212121]/20"
-                  }`}
-                >
-                  {adj.strength === "hard" ? "MANDATORY" : "PREFERRED"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
+          {readonly ? <dl className="space-y-2 text-xs">
+            <div><dt className="font-bold">Brief name</dt><dd>{draft.name}</dd></div>
+            <div><dt className="font-bold">Brief notes</dt><dd className="whitespace-pre-wrap break-words">{draft.text || "—"}</dd></div>
+          </dl> : <fieldset disabled={blocked} className="space-y-2">
+            <Field path="name" label="Brief name" value={draft.name} required error={issue("name")}
+              onChange={name => model.edit({ ...draft, name })} />
+            <label className="block text-xs font-bold" htmlFor="brief-text">Brief notes (optional)</label>
+            <textarea id="brief-text" rows={3} className={control} value={draft.text}
+              aria-invalid={Boolean(issue("text"))} aria-describedby={issue("text") ? "brief-text-error" : undefined}
+              onChange={event => model.edit({ ...draft, text: event.target.value })} />
+            {issue("text") && <p className="text-red-800 text-xs" id="brief-text-error">{issue("text")}</p>}
+          </fieldset>}
+        </section>
+        <fieldset disabled={blocked} className="min-w-0">
+          <Plot draft={draft} summary={summary} readonly={readonly} issue={issue} update={model.edit} />
+        </fieldset>
+        <RoomsCard draft={draft} summary={summary} readonly={readonly} disabled={blocked}
+          canAdd={draft.rooms.length < roomLimit} issue={issue} update={model.edit} add={model.addRoom}
+          remove={model.requestRemove} removing={model.removing} affected={model.affected}
+          cancelRemove={model.cancelRemove} confirmRemove={model.confirmRemove} />
+        <RelationshipsCard draft={draft} labels={summary.labels} readonly={readonly} disabled={blocked}
+          canAdd={draft.rooms.length >= 2 && draft.relationships.length < relationshipLimit}
+          issue={issue} update={model.edit} add={model.addRelationship} />
       </main>
     </div>
   );

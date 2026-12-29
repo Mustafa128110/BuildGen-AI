@@ -34,6 +34,6 @@ test("boundary checks reject route, vendor, test and UI dependencies in domain m
   for (const rule of ["UI or controller", "application routes", "runtime must not import tests"]) assert.ok(errors.some(error => error.includes(rule)), rule);
 });
 
-test("explicit auth client and typed contracts are permitted across features", () => {
-  assert.deepEqual(analyzeDependencies({ "src/features/example/client.ts": 'import "@/features/auth/client"; import type { X } from "@/features/other/contracts";', "src/features/auth/client.ts": "", "src/features/other/contracts.ts": "export type X = string;" }), []);
+test("explicit auth and project clients and typed contracts are permitted across features", () => {
+  assert.deepEqual(analyzeDependencies({ "src/features/example/client.ts": 'import "@/features/auth/client"; import "@/features/plan-revisions/client"; import type { X } from "@/features/other/contracts";', "src/features/auth/client.ts": "", "src/features/plan-revisions/client.ts": "", "src/features/other/contracts.ts": "export type X = string;" }), []);
 });

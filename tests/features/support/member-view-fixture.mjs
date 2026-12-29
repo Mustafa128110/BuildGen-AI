@@ -9,13 +9,23 @@ export async function startMemberViewFixture() {
   const session = randomUUID();
   // Only browser feature tests use this loopback server. The application API has its own suite.
   const server = createServer((request, response) => {
-    if (request.url !== "/api/auth/session" || !["GET", "HEAD"].includes(request.method)) {
+    const verified = request.headers.cookie?.split(";").some(cookie => cookie.trim() === `test_member=${session}`);
+    if (!["GET", "HEAD"].includes(request.method)) {
       response.writeHead(404).end();
       return;
     }
-    const verified = request.headers.cookie?.split(";").some(cookie => cookie.trim() === `test_member=${session}`);
-    response.writeHead(verified ? 200 : 401, { "Content-Type": "application/json" });
-    response.end(JSON.stringify({ success: Boolean(verified), user: verified ? member : null }));
+    if (request.url === "/api/auth/session") {
+      response.writeHead(verified ? 200 : 401, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ success: Boolean(verified), user: verified ? member : null }));
+      return;
+    }
+    const project = { id: "a8b16ce9-dcb5-4645-af9a-467859e71a1a", name: "Browser test project" };
+    if (verified && ["/api/v1/projects", `/api/v1/projects/${project.id}`].includes(request.url)) {
+      const data = request.url === "/api/v1/projects" ? [project] : { ...project, plans: [], briefVersions: [] };
+      response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(data));
+      return;
+    }
+    response.writeHead(404).end();
   });
   await new Promise((resolve, reject) => {
     server.once("error", reject);

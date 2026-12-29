@@ -6,6 +6,10 @@ BuildGen is an architectural design application with a React frontend and a Fast
 | --- | --- |
 | `frontend/` | React views, browser interactions, styles and assets. Vite builds the browser bundle. A small web server serves pages and forwards API requests. |
 | `backend/` | FastAPI HTTP API, PostgreSQL-backed authentication, and versioned migrations. |
+| `docker/` | PostgreSQL initialization used by Compose. |
+| `docs/` | Feature specifications, architecture decisions, and operational guides. |
+| `tests/` | Unit, browser, and PostgreSQL integration checks. |
+| `tooling/` | Development commands and the optional ResPlan model worker. |
 
 ## Project context
 
@@ -50,6 +54,18 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The frontend forwards `/api/*` and `/auth/confirm` to the backend on port 4000 by default. Use `BACKEND_URL` in the frontend environment to point to another API instance. Set `APP_ORIGIN` in the backend to the exact browser-facing origin if you change the frontend hostname, protocol or port.
+
+## Run the trained ResPlan model
+
+The optional worker has its own Python dependencies. Keep the trained model archive in `local-artifacts/` or point the worker at an existing archive. Dataset files, checkpoints, and local credentials stay outside Git.
+
+```powershell
+python -m venv tooling/.venv
+& tooling/.venv/Scripts/python.exe -m pip install -r tooling/resplan-requirements.txt
+& tooling/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle local-artifacts/buildgen-resplan-70-30-final-models.zip
+```
+
+Connect the API to the worker with the [F01 ResPlan settings](docs/features/F01-generation.md#local-resplan-provider).
 
 ## Build and verify
 

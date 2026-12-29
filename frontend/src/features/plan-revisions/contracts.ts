@@ -1,22 +1,9 @@
+import type { BriefVersion } from "@/shared/contracts/brief";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
 
 export interface ProjectSummary {
   id: string;
   name: string;
-}
-
-export interface BriefInput {
-  name: string;
-  text: string;
-  plotWidthMm: number;
-  plotDepthMm: number;
-  requiredRoomTypes: string[];
-}
-
-export interface BriefVersion {
-  id: string;
-  brief: BriefInput;
-  confirmedAt: string;
 }
 
 export interface PlanSummary extends ProjectSummary {
@@ -26,6 +13,14 @@ export interface PlanSummary extends ProjectSummary {
 export interface Project extends ProjectSummary {
   plans: PlanSummary[];
   briefVersions: BriefVersion[];
+  unreadableBriefVersions?: UnreadableBriefVersion[];
+}
+
+export interface UnreadableBriefVersion {
+  id: string;
+  name: string;
+  confirmedAt: string;
+  reason: "Unsupported version" | "Unreadable brief";
 }
 
 export interface RevisionMetadata {
@@ -35,6 +30,7 @@ export interface RevisionMetadata {
   parentRevisionId: string | null;
   briefVersionId: string;
   authorId: string;
+  candidateId?: string | null;
   createdAt: string;
 }
 
@@ -49,6 +45,7 @@ export interface SavedPlan extends PlanSummary {
 }
 
 export interface SaveRevision {
+  candidateId?: string;
   baseRevisionId: string | null;
   briefVersionId: string;
   geometry: PlanGeometry;

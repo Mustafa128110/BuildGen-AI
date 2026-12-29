@@ -62,6 +62,8 @@ test("projects filter, sort, create and hand off a new project to studio without
 test("studio modes, isolated copilot proposals and route aliases keep their behavior", { timeout: 45000 }, async () => {
   await authenticate(); await visit("/cad?project=nordic-horizon&mode=3d");
   await page.waitForFunction(() => document.body.textContent.includes("Nordic Horizon Mixed-Use"));
+  await page.waitForSelector(".js-3d-wire");
+  assert.equal(await page.$('canvas[aria-label="3D plan model"]'), null);
   await clickText("SECTION");
   await page.waitForFunction(() => [...document.querySelectorAll('input[type="checkbox"]')].some(el => el.checked));
   await clickText("SUN/SHADOW"); await clickText("2D PLAN");
@@ -73,17 +75,28 @@ test("studio modes, isolated copilot proposals and route aliases keep their beha
   await page.screenshot({ path: "tests/artifacts/features/studio.png", fullPage: false });
   await visit("/studio?project=kyoto-townhome");
   await page.waitForFunction(() => document.body.textContent.includes("Kyoto Urban Townhome"));
+  assert.equal(await page.$('canvas[aria-label="3D plan model"]'), null);
   assert.equal(await page.evaluate(() => document.body.textContent.includes("10 blades @ 120mm")), false);
 });
 
 test("requirements edits stay local and mobile member views still render", { timeout: 45000 }, async () => {
   await authenticate(); await visit("/requirements");
-  assert.equal(await page.$$("tbody tr").then(rows => rows.length), 5);
-  await clickText("ADD ROOM"); await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 6);
-  await page.$eval("tbody tr:last-child button", button => button.click());
-  await page.waitForFunction(() => document.querySelectorAll("tbody tr").length === 5);
-  const dialog = new Promise(resolve => page.once("dialog", async dialog => { const message = dialog.message(); await dialog.accept(); resolve(message); }));
-  await clickText("CONFIRM VERSION"); assert.match(await dialog, /REQUIREMENTS CONFIRMED/);
+  await page.locator('a[href^="/requirements?project="]').click();
+  await page.waitForSelector("#brief-name");
+  assert.equal(await page.$eval("#brief-name", el => el.value), "");
+  assert.equal(await page.$$("tbody tr select").then(rows => rows.length), 0);
+  await clickText("Add room");
+  await page.waitForSelector("tbody tr select");
+  await page.$eval("tbody tr button", button => button.click());
+  await page.waitForFunction(() => document.querySelectorAll("tbody tr select").length === 0);
+  await clickText("Review brief");
+  await page.waitForSelector("#brief-name-error");
+  await page.locator("#brief-name").fill("Local prototype isolation check");
+  const newTab = await context.newPage();
+  await newTab.goto(page.url(), { waitUntil: "domcontentloaded" });
+  await newTab.waitForSelector("#brief-name");
+  assert.equal(await newTab.$eval("#brief-name", el => el.value), "");
+  await newTab.close();
   await page.screenshot({ path: "tests/artifacts/features/requirements.png", fullPage: false });
   await visit("/dashboard"); assert.equal(await page.$$(".js-project-card:not(.border-dashed)").then(cards => cards.length), 5);
   await page.setViewport({ width: 390, height: 844 });

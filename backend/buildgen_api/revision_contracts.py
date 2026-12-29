@@ -17,11 +17,11 @@ class NamedResource(ContractModel):
         return value
 
 
-class ConfirmBrief(NamedResource):
+class BriefFields(NamedResource):
     plotWidthMm: Annotated[int, Field(strict=True, gt=0, le=1_000_000)]
     plotDepthMm: Annotated[int, Field(strict=True, gt=0, le=1_000_000)]
     text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] = ""
-    requiredRoomTypes: Annotated[list[ElementId], Field(max_length=100)] = Field(default_factory=list)
+
 
     @field_validator("text")
     @classmethod
@@ -31,7 +31,12 @@ class ConfirmBrief(NamedResource):
         return value
 
 
+class LegacyBrief(BriefFields):
+    requiredRoomTypes: Annotated[list[ElementId], Field(max_length=100)] = Field(default_factory=list)
+
+
 class SaveRevision(ContractModel):
     baseRevisionId: UUID | None
     briefVersionId: UUID
     geometry: PlanGeometry
+    candidateId: UUID | None = None

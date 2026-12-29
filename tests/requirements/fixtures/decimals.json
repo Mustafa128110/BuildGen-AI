@@ -1,0 +1,62 @@
+[
+  {
+    "raw": "10001",
+    "kind": "length",
+    "accepted": 10001
+  },
+  {
+    "raw": "10001.0",
+    "kind": "length",
+    "accepted": null
+  },
+  {
+    "raw": "12.5",
+    "kind": "area",
+    "accepted": 12500000
+  },
+  {
+    "raw": "12.345678",
+    "kind": "area",
+    "accepted": 12345678
+  },
+  {
+    "raw": "0.000001",
+    "kind": "area",
+    "accepted": 1
+  },
+  {
+    "raw": ".005",
+    "kind": "area",
+    "accepted": 5000
+  },
+  {
+    "raw": "12.3456789",
+    "kind": "area",
+    "accepted": null
+  },
+  {
+    "raw": "1e4",
+    "kind": "area",
+    "accepted": null
+  },
+  {
+    "raw": "-3",
+    "kind": "length",
+    "accepted": null
+  },
+  {
+    "raw": "0",
+    "kind": "area",
+    "accepted": null
+  },
+  {
+    "raw": "9007199254.740991",
+    "kind": "area",
+    "accepted": 9007199254740991
+  },
+  {
+    "raw": "9007199254.740992",
+    "kind": "area",
+    "accepted": null
+  }
+]

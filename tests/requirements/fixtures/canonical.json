@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Courtyard home",
+  "text": "Keep the bedrooms quiet.",
+  "plotWidthMm": 10001,
+  "plotDepthMm": 8000,
+  "rooms": [
+    {
+      "id": "bedroom-east",
+      "type": "bedroom",
+      "minWidthMm": 3000,
+      "maxWidthMm": 3000,
+      "minDepthMm": 3100,
+      "minAreaMm2": 12345678
+    },
+    {
+      "id": "bedroom-west",
+      "type": "bedroom",
+      "maxAreaMm2": 15000000
+    },
+    {
+      "id": "bath-main",
+      "type": "bath"
+    }
+  ],
+  "relationships": [
+    {
+      "roomA": "bath-main",
+      "roomB": "bedroom-west",
+      "kind": "direct_door",
+      "strength": "mandatory"
+    },
+    {
+      "roomA": "bedroom-east",
+      "roomB": "bedroom-west",
+      "kind": "shared_wall",
+      "strength": "preferred"
+    }
+  ]
+}
