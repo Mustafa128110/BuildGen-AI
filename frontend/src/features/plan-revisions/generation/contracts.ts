@@ -23,7 +23,7 @@ export interface Candidate {
   createdAt: string;
   geometry: PlanGeometry;
   roomMapping: Record<string, string>;
-  method: "fixture" | "prompted" | "retrieved";
+  method: "fixture" | "prompted" | "retrieved" | "resplan";
   checks: {
     schemaVersion: 1;
     structural: "pass";
@@ -47,6 +47,8 @@ export interface Candidate {
     servingRelease?: string;
     quantization?: string;
     promptVersion?: string;
+    inputSchema?: string;
+    outputSchema?: string;
     loopbackTest?: boolean;
     eligibility?: {
       exactPlot: boolean;

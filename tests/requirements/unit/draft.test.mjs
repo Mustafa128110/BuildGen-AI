@@ -9,6 +9,14 @@ import { briefFixture } from "../fixtures/read.mjs";
 const canonical = briefFixture("canonical");
 const fromFixture = (brief = canonical) => draftFromVersion({ brief });
 
+test("an entrance target survives brief review and clears when that room is removed", () => {
+  const draft = fromFixture({ ...canonical, entranceRoomId: "bedroom-east" });
+  assert.equal(reviewDraft(draft).brief.entranceRoomId, "bedroom-east");
+  assert.equal(removeRoom(draft, "bedroom-east").entranceRoomId, undefined);
+  const invalid = { ...draft, entranceRoomId: "removed-room" };
+  assert.ok(reviewDraft(invalid).issues.some(issue => issue.path === "entranceRoomId"));
+});
+
 test("F02-01 blank drafts are isolated and room counts derive from distinct instances", () => {
   const empty = blankDraft();
   assert.deepEqual(reviewDraft(empty).issues.map(issue => issue.path), ["name", "plotWidthMm", "plotDepthMm", "rooms"]);

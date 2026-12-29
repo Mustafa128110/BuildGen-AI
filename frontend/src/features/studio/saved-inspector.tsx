@@ -1,5 +1,5 @@
 import { PlanPreview, ValidationFindings } from "@/features/plan-revisions/studio-api";
-import { measureRoom } from "./model/room-measurements";
+import { measureZone } from "./model/room-measurements";
 import { formatRoomMeasurements } from "./room-measurement-display";
 import type { SavedStudio } from "./use-saved-studio";
 
@@ -8,7 +8,7 @@ const action = "border border-[#212121]/30 bg-[#FDF8F0] px-2 py-1 hover:bg-white
 export function SavedInspector({ editor }: { editor: SavedStudio }) {
   const { snapshot, load, head, selectedRoom, conflict, readingLatest, comparison, error } = editor;
   if (!snapshot || !head || load?.status !== "ready") return null;
-  const measurements = selectedRoom && formatRoomMeasurements(measureRoom(selectedRoom.polygon));
+  const measurements = selectedRoom && formatRoomMeasurements(measureZone(selectedRoom));
   return (
     <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-4 text-xs text-[#212121]">
       <section className="space-y-1 break-words" aria-label="Plan inspector">

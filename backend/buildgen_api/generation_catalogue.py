@@ -7,7 +7,7 @@ from .brief_contracts import RoomRequirement, StructuredBrief
 from .generation_geometry import rectangle
 from .generation_provider import DATA
 from .floor_plan_validation import draft_warnings
-from .plan_geometry import PlanGeometry
+from .plan_geometry import PlanGeometry, Room
 from .validation_geometry import GeometryEvidence, bounds, room_limits, within_bounds
 
 
@@ -55,6 +55,8 @@ def rank_mapping(brief, geometry, evidence):
 
 
 def retrieve(brief: StructuredBrief, catalogue=None):
+    if brief.entranceRoomId:
+        return None
     catalogue = catalogue if catalogue is not None else json.loads(
         (DATA / "catalogue-v1.json").read_text(encoding="utf-8"),
     )
@@ -71,7 +73,8 @@ def retrieve(brief: StructuredBrief, catalogue=None):
         # The authored release caps entries at eight zones to bound exact assignment.
         if (len(geometry.rooms) > 8 or len(geometry.plot) != 4 or set(geometry.plot) != plot
                 or Counter(room.type for room in geometry.rooms) != desired
-                or any(len(room.polygon) != 4 or set(room.polygon) != set(rectangle(*bounds(room.polygon))) for room in geometry.rooms)
+                or any(not isinstance(room, Room) or len(room.polygon) != 4
+                       or set(room.polygon) != set(rectangle(*bounds(room.polygon))) for room in geometry.rooms)
                 or draft_warnings(geometry, [])):
             continue
         ranked = rank_mapping(brief, geometry, GeometryEvidence(geometry).relationship_evidence())

@@ -12,6 +12,7 @@ from .generation_catalogue import retrieve
 from .generation_geometry import UnusableOutput, adapt_rectangles, source_checks
 from .generation_provider import InvalidProviderResponse, ProviderFailed, ProviderUnavailable, configured_provider
 from .plan_geometry import ContractModel, PlanGeometry
+from .resplan_layout import adapt_resplan
 from .revision_store import brief_in_project, owned_plan
 
 
@@ -53,7 +54,8 @@ async def produce_layout(brief: StructuredBrief, provider_factory=configured_pro
         if provider is not None:
             timeout = attempt_budget()
             result = await asyncio.wait_for(provider.generate(brief, timeout), timeout)
-            geometry, mapping = adapt_rectangles(result.raw, brief)
+            adapt = adapt_resplan if result.method == "resplan" else adapt_rectangles
+            geometry, mapping = adapt(result.raw, brief)
             provenance = {**result.provenance, "adapterVersion": 1, "outputVersion": 1}
             return geometry, mapping, result.method, provenance
     except TimeoutError:

@@ -24,6 +24,8 @@ function isDraft(value: unknown): value is Draft {
     ids.add(room.id);
     return true;
   })) return false;
+  if (value.entranceRoomId !== undefined && value.entranceRoomId !== ""
+      && (!isId(value.entranceRoomId) || !ids.has(value.entranceRoomId))) return false;
   const rules = new Set<string>();
   return value.relationships.every(rule => {
     if (!isRecord(rule) || typeof rule.id !== "string" || !rule.id || rules.has(rule.id) || !isRelationship(rule)) return false;

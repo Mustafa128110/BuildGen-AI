@@ -61,6 +61,7 @@ class StructuredBrief(BriefFields):
     schemaVersion: Literal[1]
     rooms: Annotated[list[RoomRequirement], Field(min_length=1, max_length=100)]
     relationships: Annotated[list[Relationship], Field(max_length=4950)]
+    entranceRoomId: ElementId | None = None
 
     @field_validator("schemaVersion", mode="before")
     @classmethod
@@ -76,6 +77,8 @@ class StructuredBrief(BriefFields):
             if room.id in room_ids:
                 issues.append(issue(("rooms", index, "id"), "Room IDs must be unique."))
             room_ids.add(room.id)
+        if self.entranceRoomId is not None and self.entranceRoomId not in room_ids:
+            issues.append(issue(("entranceRoomId",), "Choose an existing room for the entrance."))
         for index, rule in enumerate(self.relationships):
             pair = (rule.roomA, rule.roomB)
             if rule.roomA == rule.roomB:

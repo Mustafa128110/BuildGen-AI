@@ -1,4 +1,4 @@
-import type { PlanGeometry, PlanRoom, PlanWall, PointMm, RingMm } from "../../../shared/contracts/plan-geometry";
+import { roomParts, translateRoom, type PlanGeometry, type PlanRoom, type PlanWall, type PointMm, type RingMm } from "../../../shared/contracts/plan-geometry";
 import { isWorkingGeometry } from "../../../shared/contracts/geometry-guard";
 import { moveWall } from "../../../shared/contracts/wall-geometry";
 
@@ -75,9 +75,9 @@ function resizeSupport(geometry: PlanGeometry, room: PlanRoom, side: Side,
   if (!modeled.length) return { edge };
   const [wall] = modeled;
   const neighbors = geometry.rooms.filter(other => other.id !== room.id
-    && edges(other.polygon).some(segment => positiveLength(contact(segment, edge.segment))));
+    && roomParts(other).flat(1).some(ring => edges(ring).some(segment => positiveLength(contact(segment, edge.segment)))));
   const [neighbor] = neighbors;
-  const neighborBounds = neighbor && rectangleBounds(neighbor.polygon);
+  const neighborBounds = neighbor && "polygon" in neighbor && rectangleBounds(neighbor.polygon);
   const opposite: Record<Side, Side> = { west: "east", east: "west", south: "north", north: "south" };
   if (modeled.length !== 1 || !sameSegment(contact(wallSegment(wall), wallSegment(wall))!, edge.segment)
       || neighbors.length !== 1 || !neighborBounds
@@ -96,8 +96,21 @@ export function editRoom(geometry: PlanGeometry, { roomId, side }: RoomEdit, dis
   const [dx, dy] = displacement.map(snapDisplacement);
   if (!dx && !dy) return geometry;
   const room = geometry.rooms.find(item => item.id === roomId);
-  const bounds = room && rectangleBounds(room.polygon);
-  if (!room || !bounds) throw new Error("Select a rectangular room to move or resize.");
+  if (!room) throw new Error("Select a room to move or resize.");
+  if ("geometry" in room) {
+    if (side) throw new Error("Edge resizing requires a rectangular room.");
+    const moved = translateRoom(room, dx, dy);
+    const attachment = (zone: PlanRoom, wall: PlanWall) =>
+      roomParts(zone).flat(1).some(ring => Boolean(attachmentKey(ring, wall)));
+    if (geometry.walls.some(wall => attachment(room, wall) || attachment(moved, wall))) {
+      throw new Error(attachmentError);
+    }
+    const next = { ...geometry, rooms: geometry.rooms.map(item => item === room ? moved : item) };
+    if (!isWorkingGeometry(next)) throw new Error(boundsError);
+    return next;
+  }
+  const bounds = rectangleBounds(room.polygon);
+  if (!bounds) throw new Error("Select a rectangular room to move or resize.");
   let next: PlanGeometry;
   let movedWall: PlanWall | undefined;
   let neighbor: PlanRoom | undefined;
@@ -127,6 +140,7 @@ export function editRoom(geometry: PlanGeometry, { roomId, side }: RoomEdit, dis
 
   for (const [index, original] of geometry.rooms.entries()) {
     const updated = next.rooms[index];
+    if ("geometry" in original || "geometry" in updated) continue;
     if (original !== room && original !== neighbor && String(original.polygon) !== String(updated.polygon)) {
       throw new Error(sharedError);
     }
@@ -143,6 +157,7 @@ export function editRoom(geometry: PlanGeometry, { roomId, side }: RoomEdit, dis
 }
 
 export function resizeHandles(geometry: PlanGeometry, room: PlanRoom) {
+  if ("geometry" in room) return [];
   const bounds = rectangleBounds(room.polygon);
   if (!bounds) return [];
   return sides.flatMap(side => {

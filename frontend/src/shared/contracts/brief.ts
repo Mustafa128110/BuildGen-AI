@@ -35,6 +35,7 @@ export interface StructuredBrief extends BriefFields {
   schemaVersion: 1;
   rooms: RoomRequirement[];
   relationships: Relationship[];
+  entranceRoomId?: string;
 }
 
 export interface BriefVersion {
@@ -113,6 +114,7 @@ export function isBriefVersion(value: unknown): value is BriefVersion {
   const ids = new Set(brief.rooms.map(room => room.id));
   const pairs = new Set<string>();
   if (ids.size !== brief.rooms.length) return false;
+  if (brief.entranceRoomId !== undefined && (!isId(brief.entranceRoomId) || !ids.has(brief.entranceRoomId))) return false;
   return brief.relationships.every(rule => {
     if (!isRelationship(rule) || rule.roomA >= rule.roomB || !ids.has(rule.roomA) || !ids.has(rule.roomB)) return false;
     const pair = pairKey(rule.roomA, rule.roomB);

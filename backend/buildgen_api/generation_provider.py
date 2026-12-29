@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from .brief_contracts import StructuredBrief
+from .resplan_layout import SCHEMA as RESPLAN_SCHEMA, model_request
 
 
 MODEL = "Qwen/Qwen2.5-7B-Instruct"
@@ -67,6 +68,36 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def post_json(endpoint, payload, timeout, limit, token=None):
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(endpoint, json.dumps(payload).encode(), headers, method="POST")
+    deadline = monotonic() + timeout
+    raw = bytearray()
+    try:
+        with build_opener(ProxyHandler({}), NoRedirect).open(request, timeout=timeout) as response:
+            while len(raw) <= limit:
+                if monotonic() >= deadline:
+                    raise TimeoutError
+                chunk = response.read1(min(8192, limit + 1 - len(raw)))
+                if not chunk:
+                    break
+                raw.extend(chunk)
+    except HTTPError as error:
+        error.close()
+        if error.code in {429, 502, 503, 504}:
+            raise ProviderUnavailable from error
+        raise ProviderFailed from error
+    except URLError as error:
+        if isinstance(error.reason, TimeoutError):
+            raise TimeoutError from error
+        raise ProviderUnavailable from error
+    if len(raw) > limit:
+        raise InvalidProviderResponse("Oversized provider response")
+    return raw
+
+
 @dataclass(frozen=True)
 class QwenProvider:
     endpoint: str
@@ -91,32 +122,7 @@ class QwenProvider:
                 {"role": "user", "content": brief.model_dump_json(exclude_none=True)},
             ],
         }
-        headers = {"Content-Type": "application/json", "Accept": "application/json"}
-        if self.token:
-            headers["Authorization"] = f"Bearer {self.token}"
-        request = Request(self.endpoint, json.dumps(payload).encode(), headers, method="POST")
-        deadline = monotonic() + timeout
-        raw = bytearray()
-        try:
-            with build_opener(ProxyHandler({}), NoRedirect).open(request, timeout=timeout) as response:
-                while len(raw) <= MAX_RESPONSE_BYTES:
-                    if monotonic() >= deadline:
-                        raise TimeoutError
-                    chunk = response.read1(min(8192, MAX_RESPONSE_BYTES + 1 - len(raw)))
-                    if not chunk:
-                        break
-                    raw.extend(chunk)
-        except HTTPError as error:
-            error.close()
-            if error.code in {429, 502, 503, 504}:
-                raise ProviderUnavailable from error
-            raise ProviderFailed from error
-        except URLError as error:
-            if isinstance(error.reason, TimeoutError):
-                raise TimeoutError from error
-            raise ProviderUnavailable from error
-        if len(raw) > MAX_RESPONSE_BYTES:
-            raise InvalidProviderResponse("Oversized provider response")
+        raw = post_json(self.endpoint, payload, timeout, MAX_RESPONSE_BYTES, self.token)
         try:
             content = json.loads(raw)["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError, RecursionError) as error:
@@ -126,10 +132,42 @@ class QwenProvider:
         return content
 
 
+@dataclass(frozen=True)
+class ResPlanProvider:
+    endpoint: str
+    serving_release: str
+    token: str | None = None
+
+    async def generate(self, brief: StructuredBrief, timeout: float) -> ProviderOutput:
+        raw = await asyncio.to_thread(post_json, self.endpoint, model_request(brief), timeout, 2_097_152, self.token)
+        try:
+            content = raw.decode("utf-8")
+        except UnicodeDecodeError as error:
+            raise InvalidProviderResponse("Expected UTF-8 layout JSON") from error
+        return ProviderOutput(content, "resplan", {
+            "model": "BuildGen ResPlan 70/30", "servingRelease": self.serving_release,
+            "inputSchema": RESPLAN_SCHEMA, "outputSchema": RESPLAN_SCHEMA,
+        })
+
+
 def configured_provider() -> Provider | None:
     mode = os.getenv("BUILDGEN_GENERATION_MODE", "off")
     if mode == "fixture":
         return FixtureProvider()
+    if mode == "resplan":
+        endpoint = os.getenv("BUILDGEN_RESPLAN_ENDPOINT", "")
+        release = os.getenv("BUILDGEN_RESPLAN_SERVING_RELEASE", "")
+        try:
+            url = urlsplit(endpoint)
+            url.port
+        except ValueError as error:
+            raise ProviderUnavailable from error
+        private_host = url.hostname in {"localhost", "127.0.0.1", "::1", "host.docker.internal"}
+        if (url.hostname and url.path == "/v1/layouts" and release and
+                not (url.username or url.password or url.query or url.fragment) and
+                (url.scheme == "https" or (url.scheme == "http" and private_host))):
+            return ResPlanProvider(endpoint, release, os.getenv("BUILDGEN_RESPLAN_TOKEN"))
+        raise ProviderUnavailable
     if mode not in {"qwen", "loopback-test"}:
         return None
 

@@ -5,6 +5,8 @@ from itertools import combinations
 
 from shapely.geometry import LineString, Polygon
 
+from .plan_geometry import Room
+
 
 MEASURES = (
     ("WIDTH", "WidthMm", "mm"),
@@ -25,7 +27,14 @@ def measurements(ring):
 
 
 def room_limits(requirement, room):
-    values = measurements(room.polygon) if room else (None,) * len(MEASURES)
+    if isinstance(room, Room):
+        values = measurements(room.polygon)
+    elif room:
+        footprint = room.footprint()
+        left, bottom, right, top = footprint.bounds
+        values = right - left, top - bottom, footprint.area
+    else:
+        values = (None,) * len(MEASURES)
     for (kind, suffix, unit), value in zip(MEASURES, values):
         yield kind, unit, value, getattr(requirement, f"min{suffix}"), getattr(requirement, f"max{suffix}")
 
@@ -40,7 +49,7 @@ def wall_point(wall, offset):
 
 @dataclass
 class RoomPair:
-    overlap: int = 0
+    overlap: float = 0
     shared: bool = False
     evidence: dict[str, list[str]] = field(default_factory=dict)
 
@@ -48,7 +57,7 @@ class RoomPair:
 class GeometryEvidence:
     def __init__(self, geometry, *, relationships=True):
         self.rooms = {room.id: room for room in sorted(geometry.rooms, key=lambda room: room.id)}
-        polygons = {room.id: Polygon(room.polygon) for room in self.rooms.values()}
+        polygons = {room.id: room.footprint() for room in self.rooms.values()}
         plot = Polygon(geometry.plot)
         self.covered = {key: plot.covers(polygon) for key, polygon in polygons.items()}
         walls = [(wall, LineString([wall.start, wall.end])) for wall in sorted(geometry.walls, key=lambda wall: wall.id)]
@@ -69,8 +78,9 @@ class GeometryEvidence:
             self.pairs[pair] = evidence
             if not left.intersects(right):
                 continue
-            if left.relate_pattern(right, "2********"):
-                evidence.overlap = int(left.intersection(right).area)
+            overlap = left.intersection(right).area
+            if overlap > 1e-6:
+                evidence.overlap = overlap
                 continue
             if not relationships:
                 continue

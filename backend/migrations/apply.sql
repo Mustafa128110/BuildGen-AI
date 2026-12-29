@@ -30,4 +30,9 @@ SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 5) A
 \ir 0005_floor_plan_candidates.sql
 INSERT INTO public.buildgen_migrations (version) VALUES (5);
 \endif
+SELECT NOT EXISTS (SELECT 1 FROM public.buildgen_migrations WHERE version = 6) AS install_resplan \gset
+\if :install_resplan
+\ir 0006_resplan_candidate_method.sql
+INSERT INTO public.buildgen_migrations (version) VALUES (6);
+\endif
 COMMIT;

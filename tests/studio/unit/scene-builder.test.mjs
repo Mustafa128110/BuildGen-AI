@@ -3,6 +3,8 @@ import test from "node:test";
 import { Box3, Raycaster, Vector3 } from "../../../frontend/node_modules/three/build/three.module.js";
 import { buildStudioScene, disposeStudioScene } from "../../../frontend/src/features/studio/scene-builder.ts";
 import { isWorkingGeometry } from "../../../frontend/src/shared/contracts/geometry-guard.ts";
+import { editRoom } from "../../../frontend/src/features/studio/model/room-edits.ts";
+import { measureZone } from "../../../frontend/src/features/studio/model/room-measurements.ts";
 
 const fixture = {
   kind: "revision", planId: "plan-axo", projectId: "project-axo",
@@ -31,6 +33,35 @@ function hit(object, origin, direction) {
 function near(actual, expected) {
   assert.deepEqual(actual.map(n => Math.round(n * 1e6) / 1e6), expected);
 }
+
+test("ResPlan footprints retain fractional points, islands, holes and entrance placement", () => {
+  const snapshot = structuredClone(fixture);
+  const outer = [[0.5, 0], [2000.5, 0], [2000.5, 2000], [0.5, 2000], [0.5, 0]];
+  const hole = [[500, 500], [1500, 500], [1500, 1500], [500, 1500], [500, 500]];
+  const island = [[2500, 0], [3000, 0], [3000, 1000], [2500, 1000], [2500, 0]];
+  const room = { id: "learned-room", type: "living", geometry: { type: "MultiPolygon", coordinates: [[outer, hole], [island]] } };
+  snapshot.geometry.rooms = [room];
+  snapshot.geometry.walls = [];
+  snapshot.geometry.openings = [];
+  snapshot.geometry.entrances = [{ id: "entry", type: "front_door",
+    geometry: { type: "Polygon", coordinates: [[[0, -150], [900, -150], [900, 0], [0, 0], [0, -150]]] } }];
+  assert.ok(isWorkingGeometry(snapshot.geometry));
+  assert.deepEqual(measureZone(room), { kind: "footprint", widthMm: 2999.5, depthMm: 2000, areaMm2: 3500000 });
+
+  const shifted = editRoom(snapshot.geometry, { roomId: room.id }, [10, 20]);
+  assert.deepEqual(shifted.rooms[0].geometry.coordinates[0][1][0], [510, 520]);
+  assert.deepEqual(shifted.rooms[0].geometry.coordinates[1][0][0], [2510, 20]);
+  assert.deepEqual(room.geometry.coordinates[0][0][0], [0.5, 0]);
+
+  const model = buildStudioScene(snapshot);
+  const parts = model.children.filter(element => element.name === room.id);
+  assert.equal(parts.length, 2);
+  assert.ok(hit(parts[0], [0.2, 1, -0.2], [0, -1, 0]));
+  assert.equal(hit(parts[0], [1, 1, -1], [0, -1, 0]), false);
+  assert.ok(hit(parts[1], [2.7, 1, -0.3], [0, -1, 0]));
+  assert.ok(model.getObjectByName("entry"));
+  disposeStudioScene(model);
+});
 
 test("projects exact canonical coordinates and fills a concave room with upward winding", () => {
   assert.ok(isWorkingGeometry(fixture.geometry));

@@ -1,9 +1,9 @@
 from collections import Counter
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, WrapValidator, field_validator, model_validator
 from pydantic_core import PydanticCustomError
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 
 
 class ContractModel(BaseModel):
@@ -41,6 +41,66 @@ class Room(ContractModel):
 
     _validate_polygon = field_validator("polygon")(validate_ring)
 
+    def footprint(self):
+        return Polygon(self.polygon)
+
+
+MetricCoordinate = Annotated[float, Field(strict=True, ge=-1_000_000, le=1_000_000, allow_inf_nan=False)]
+MetricPoint = tuple[MetricCoordinate, MetricCoordinate]
+GeoJSONRing = Annotated[list[MetricPoint], Field(min_length=4, max_length=8193)]
+PolygonCoordinates = Annotated[list[GeoJSONRing], Field(min_length=1, max_length=256)]
+
+
+def closed_polygon(coordinates: PolygonCoordinates):
+    if any(ring[0] != ring[-1] for ring in coordinates):
+        raise ValueError("Close each GeoJSON ring by repeating its first point.")
+    return Polygon(coordinates[0], coordinates[1:])
+
+
+class GeoJSONPolygon(ContractModel):
+    type: Literal["Polygon"]
+    coordinates: PolygonCoordinates
+
+    def footprint(self):
+        return closed_polygon(self.coordinates)
+
+
+class GeoJSONMultiPolygon(ContractModel):
+    type: Literal["MultiPolygon"]
+    coordinates: Annotated[list[PolygonCoordinates], Field(min_length=1, max_length=256)]
+
+    def footprint(self):
+        return MultiPolygon([closed_polygon(part) for part in self.coordinates])
+
+
+Footprint = Annotated[GeoJSONPolygon | GeoJSONMultiPolygon, Field(discriminator="type")]
+
+
+class PolygonZone(ContractModel):
+    id: ElementId
+    type: ElementId
+    geometry: Footprint
+
+    def footprint(self):
+        return self.geometry.footprint()
+
+    @model_validator(mode="after")
+    def validate_footprint(self):
+        geometry = self.footprint()
+        if not geometry.is_valid or geometry.area <= 0:
+            raise ValueError("Use a valid polygon or multipolygon with positive area.")
+        return self
+
+
+def validate_room(value, handler):
+    if isinstance(value, dict):
+        model = PolygonZone if "geometry" in value else Room
+        return model.model_validate(value)
+    return handler(value)
+
+
+PlanRoom = Annotated[Room | PolygonZone, WrapValidator(validate_room)]
+
 
 class Wall(ContractModel):
     id: ElementId
@@ -75,15 +135,23 @@ class PlanGeometry(ContractModel):
     schemaVersion: Annotated[int, Field(strict=True, ge=1, le=1)]
     units: Literal["mm"]
     plot: Ring
-    rooms: Annotated[list[Room], Field(max_length=100)]
+    rooms: Annotated[list[PlanRoom], Field(max_length=100)]
     walls: Annotated[list[Wall], Field(max_length=400)]
     openings: Annotated[list[Opening], Field(max_length=400)]
+    entrances: Annotated[list[PolygonZone], Field(max_length=100)] = Field(default_factory=list, exclude_if=lambda zones: not zones)
+    interiorBoundary: Footprint | None = Field(default=None, exclude_if=lambda boundary: boundary is None)
 
     _validate_plot = field_validator("plot")(validate_ring)
 
     @model_validator(mode="after")
     def validate_references(self):
-        ids = [element.id for element in (*self.rooms, *self.walls, *self.openings)]
+        if self.interiorBoundary is not None:
+            boundary = self.interiorBoundary.footprint()
+            if not boundary.is_valid or boundary.area <= 0:
+                raise ValueError("Use a valid interior boundary with positive area.")
+        if any(entrance.type != "front_door" for entrance in self.entrances):
+            raise ValueError("Use front_door for entrance placements.")
+        ids = [element.id for element in (*self.rooms, *self.walls, *self.openings, *self.entrances)]
         duplicates = sorted(key for key, count in Counter(ids).items() if count > 1)
         if duplicates:
             raise PydanticCustomError("duplicate_elements", "Use unique element IDs. Repeated: {ids}.",

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { PlanDrawing, planViewBox, svgPoint } from "@/features/plan-revisions/studio-api";
+import { PlanDrawing, ZoneOutline, planViewBox } from "@/features/plan-revisions/studio-api";
 import type { PlanGeometry, PointMm } from "@/shared/contracts/plan-geometry";
 import { editRoom, rectangleBounds, resizeHandlePoint, resizeHandles, type RoomEdit } from "./model/room-edits";
 import type { SavedStudio } from "./use-saved-studio";
@@ -57,7 +57,7 @@ export function CanonicalSheet({ editor, panTool, readCursor }: {
   if (!viewBox || !geometry) return null;
   const drawnGeometry = preview ?? geometry;
   const drawnRoom = drawnGeometry.rooms.find(room => room.id === selection);
-  const drawnBounds = drawnRoom && rectangleBounds(drawnRoom.polygon);
+  const drawnBounds = drawnRoom && "polygon" in drawnRoom && rectangleBounds(drawnRoom.polygon);
 
   function start(event: PointerEvent<SVGElement>, command: RoomEdit) {
     if (!svg.current || !geometry || panTool || saving || event.shiftKey || event.button !== 0 || !event.isPrimary) return;
@@ -121,7 +121,7 @@ export function CanonicalSheet({ editor, panTool, readCursor }: {
       <PlanDrawing geometry={drawnGeometry} roomPointerDown={id => event => start(event, { roomId: id })}
         selectRoom={panTool || saving ? undefined : id => { editor.select(id); editor.setFeedback(""); }}
         overlay={drawnRoom && <>
-          <polygon points={drawnRoom.polygon.map(svgPoint).join(" ")} fill="none" stroke="#EC633D"
+          <ZoneOutline room={drawnRoom} fill="none" stroke="#EC633D"
             strokeWidth="2" vectorEffect="non-scaling-stroke" pointerEvents="none" />
           {drawnBounds && !panTool && !saving && Number.isFinite(unitsPerPixel) && unitsPerPixel > 0 && handles.map(({ side, axis }) => {
             const point = resizeHandlePoint(drawnBounds, side);

@@ -19,6 +19,61 @@ const root = "/api/v1/plans/" + planId;
 const review = '[aria-label="Candidate review"]';
 const button = (page, name) => page.locator(`::-p-aria([name="${name}"][role="button"])`);
 
+test("Chrome reviews and adopts a ResPlan polygon candidate", { timeout: 30000 }, async t => {
+  const fixture = await startMemberViewFixture();
+  t.after(() => fixture.stop());
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const context = await browser.createBrowserContext();
+  await context.setCookie(fixture.cookie);
+  const page = await context.newPage();
+  const geometry = { ...entries[0].geometry, rooms: entries[0].geometry.rooms.map(({ polygon, ...room }) => ({
+    ...room, geometry: { type: "Polygon", coordinates: [[...polygon, polygon[0]]] },
+  })), walls: [], openings: [],
+  entrances: [{ id: "entry", type: "front_door", geometry: {
+    type: "Polygon", coordinates: [[[0, 0], [900, 0], [900, 150], [0, 150], [0, 0]]],
+  } }] };
+  geometry.rooms[0].geometry.coordinates[0][0] = [0.5, 0];
+  geometry.rooms[0].geometry.coordinates[0][4] = [0.5, 0];
+  await page.setRequestInterception(true);
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.origin !== fixture.base) return void request.abort();
+    const respond = (data, status = 200) => request.respond({ status, contentType: "application/json", body: JSON.stringify(data) });
+    if (url.pathname === root) return void respond(plan);
+    if (url.pathname === "/api/v1/projects/" + projectId) {
+      return void respond({ id: projectId, name: "Courtyard project", plans: [plan], briefVersions: [version] });
+    }
+    if (url.pathname === root + "/candidates") {
+      return void respond({ ...JSON.parse(request.postData()), candidateId, projectId, planId,
+        currentRevisionId: null, method: "resplan", briefName: brief.name, briefConfirmedAt: version.confirmedAt,
+        createdAt: version.confirmedAt, geometry,
+        roomMapping: { "bedroom-east": "zone-east", "bedroom-west": "zone-west", "bath-main": "zone-bath" },
+        checks: { schemaVersion: 1, structural: "pass", warnings: [], relationshipIntent: [],
+          checks: { dimensions: "unknown", area: "unknown", adjacency: "unknown", connectivity: "unknown" } },
+        provenance: { adapterVersion: 1, outputVersion: 1, model: "BuildGen ResPlan 70/30", servingRelease: "browser-fixture" },
+      }, 201);
+    }
+    if (url.pathname.endsWith("/validation")) {
+      return void respond({ reportSchemaVersion: 1, validatorVersion: "1.0.0", geometryFingerprint: "sha256:" + "0".repeat(64),
+        projectId, planId, briefVersionId, briefStatus: "structured", briefSchemaVersion: 1,
+        subject: { kind: "candidate", candidateId }, findings: [], totals: { pass: 0, fail: 0, unknown: 0 } });
+    }
+    void request.continue();
+  });
+  await page.goto(fixture.base + "/plans?plan=" + planId);
+  await page.waitForSelector("header select");
+  await page.select("header select", briefVersionId);
+  await button(page, "Generate floor plan").click();
+  await page.waitForFunction(selector => document.querySelector(selector)?.textContent.includes("ResPlan model layout"), {}, review);
+  await page.waitForSelector(`${review} path[data-element-id="entry"]`);
+  assert.match(await page.$eval(`${review} path[data-element-id="zone-east"]`, path => path.getAttribute("d")), /0\.5,0/);
+  await page.locator(`${review} input[type="checkbox"]`).click();
+  await button(page, "Adopt as draft").click();
+  await page.waitForSelector('[aria-label="Working draft geometry"] path[data-element-id="entry"]');
+  assert.ok(await page.$('[aria-label="Working draft geometry"] path[data-element-id="zone-west"]'));
+});
+
 test("Chrome presents, edits and recovers a separate candidate at desktop and mobile widths", { timeout: 60000 }, async t => {
   const fixture = await startMemberViewFixture();
   t.after(() => fixture.stop());

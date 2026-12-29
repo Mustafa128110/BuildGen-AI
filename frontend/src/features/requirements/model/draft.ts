@@ -12,6 +12,7 @@ export interface Draft {
   plotDepthMm: string;
   rooms: DraftRoom[];
   relationships: DraftRelationship[];
+  entranceRoomId?: string;
 }
 export interface FieldIssue { path: string; message: string }
 
@@ -59,6 +60,7 @@ export function draftFromVersion({ brief }: BriefVersion): Draft {
     relationships: brief.schemaVersion === 1 ? brief.relationships.map(rule => ({
       ...rule, id: `${rule.roomA}:${rule.roomB}`,
     })) : [],
+    ...(brief.schemaVersion === 1 && brief.entranceRoomId ? { entranceRoomId: brief.entranceRoomId } : {}),
   };
 }
 
@@ -89,6 +91,7 @@ export function removeRoom(draft: Draft, id: string) {
     ...draft,
     rooms: draft.rooms.filter(room => room.id !== id),
     relationships: draft.relationships.filter(rule => rule.roomA !== id && rule.roomB !== id),
+    entranceRoomId: draft.entranceRoomId === id ? undefined : draft.entranceRoomId,
   };
 }
 
@@ -153,7 +156,11 @@ export function reviewDraft(draft: Draft): { brief: StructuredBrief | null; issu
     relationships.push({ roomA, roomB, kind: rule.kind, strength: rule.strength });
   });
 
+  if (draft.entranceRoomId && !ids.has(draft.entranceRoomId)) {
+    add("entranceRoomId", "Choose an existing room for the entrance.");
+  }
   return { issues, brief: issues.length || !plotWidthMm || !plotDepthMm ? null : {
     schemaVersion: 1, name, text, plotWidthMm, plotDepthMm, rooms, relationships,
+    ...(draft.entranceRoomId ? { entranceRoomId: draft.entranceRoomId } : {}),
   } };
 }

@@ -38,11 +38,11 @@ export function moveWall(geometry: PlanGeometry, wall: PlanWall, coordinate: num
   const move = (point: PointMm): PointMm => axis === 0 ? [coordinate, point[1]] : [point[0], coordinate];
   return {
     ...replaceWall(geometry, { ...wall, start: move(wall.start), end: move(wall.end) }),
-    rooms: geometry.rooms.map(room => ({
+    rooms: geometry.rooms.map(room => "polygon" in room ? ({
       ...room,
       polygon: room.polygon.map((point, index, ring) =>
         onWall(point, wall) && (onWall(ring[(index + 1) % ring.length], wall) ||
           onWall(ring[(index + ring.length - 1) % ring.length], wall)) ? move(point) : point),
-    })),
+    }) : room),
   };
 }

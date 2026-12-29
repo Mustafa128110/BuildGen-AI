@@ -23,7 +23,7 @@ class Finding(ContractModel):
     briefRoomIds: list[str] = Field(default_factory=list)
     roomType: str | None = None
     strength: Literal["mandatory", "preferred"] | None = None
-    measuredValue: int | dict[str, int] | None = None
+    measuredValue: int | float | dict[str, int] | None = None
     unit: Literal["mm", "mm²", "rooms"] | None = None
     threshold: dict[str, int] | None = None
     evidenceIds: list[str] = Field(default_factory=list)

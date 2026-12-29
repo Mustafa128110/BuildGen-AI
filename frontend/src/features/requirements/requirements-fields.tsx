@@ -147,6 +147,14 @@ export function RoomsCard({ draft, summary, readonly, disabled, canAdd, issue, u
           </tbody>
         </table>
       </div>
+      {readonly
+        ? draft.entranceRoomId && <p className="text-xs">Entrance opens into {summary.labels.get(draft.entranceRoomId)}</p>
+        : <fieldset disabled={disabled || !draft.rooms.length}>
+          <SelectField path="entranceRoomId" label="Entrance opens into (optional)" value={draft.entranceRoomId ?? ""}
+            error={issue("entranceRoomId")}
+            options={[["", "No entrance requested"], ...summary.labels]}
+            change={entranceRoomId => update({ ...draft, entranceRoomId })} />
+        </fieldset>}
       {removing && <div className="border border-red-800 p-3 text-xs space-y-2" role="group"
         aria-labelledby="remove-room-title" ref={removePrompt} tabIndex={-1}>
         <p id="remove-room-title"><strong>Remove {summary.labels.get(removing)} and these relationships?</strong></p>

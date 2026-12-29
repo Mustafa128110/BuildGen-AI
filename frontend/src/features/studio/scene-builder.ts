@@ -1,8 +1,8 @@
 import {
   BufferGeometry, DoubleSide, Float32BufferAttribute, Group, LineBasicMaterial, LineLoop,
-  Mesh, MeshLambertMaterial, Shape, ShapeGeometry, Vector3,
+  Mesh, MeshLambertMaterial, Path, Shape, ShapeGeometry, Vector2, Vector3,
 } from "three";
-import type { PlanOpening, PlanWall, PointMm, RingMm } from "../../shared/contracts/plan-geometry";
+import { roomParts, type PlanOpening, type PlanWall, type PointMm, type RingMm } from "../../shared/contracts/plan-geometry";
 import { wallLength } from "../../shared/contracts/wall-geometry";
 import type { StudioPlanSnapshot } from "./contracts";
 
@@ -10,12 +10,10 @@ function point([x, y]: PointMm) {
   return new Vector3(x / 1000, 0, -y / 1000);
 }
 
-function roomSurface(ring: RingMm) {
-  const outline = new Shape();
-  ring.forEach(([x, y], index) => {
-    if (index === 0) outline.moveTo(x / 1000, y / 1000);
-    else outline.lineTo(x / 1000, y / 1000);
-  });
+function roomSurface([exterior, ...holes]: RingMm[]) {
+  const vectors = (ring: RingMm) => ring.map(([x, y]) => new Vector2(x / 1000, y / 1000));
+  const outline = new Shape(vectors(exterior));
+  outline.holes = holes.map(hole => new Path(vectors(hole)));
   const surface = new ShapeGeometry(outline);
   surface.rotateX(-Math.PI / 2);
   const positions = surface.getAttribute("position");
@@ -92,15 +90,20 @@ export function buildStudioScene({ geometry }: StudioPlanSnapshot) {
   plot.renderOrder = 1;
   model.add(plot);
 
-  for (const room of geometry.rooms) {
-    const zone = new Mesh(roomSurface(room.polygon), new MeshLambertMaterial({
-      color: 0xd6e0f4, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    }));
-    zone.name = room.id;
-    model.add(zone);
-    const boundary = new LineLoop(new BufferGeometry().setFromPoints(room.polygon.map(point)),
-      new LineBasicMaterial({ color: 0x3b60c5 }));
-    model.add(boundary);
+  for (const room of [...geometry.rooms, ...(geometry.entrances ?? [])]) {
+    for (const part of roomParts(room)) {
+      const entrance = room.type === "front_door";
+      const zone = new Mesh(roomSurface(part), new MeshLambertMaterial({
+        color: entrance ? 0xfed7aa : 0xd6e0f4, side: DoubleSide,
+        polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+      }));
+      zone.name = room.id;
+      model.add(zone);
+      for (const ring of part) {
+        model.add(new LineLoop(new BufferGeometry().setFromPoints(ring.map(point)),
+          new LineBasicMaterial({ color: entrance ? 0x9a3412 : 0x3b60c5 })));
+      }
+    }
   }
 
   for (const wall of geometry.walls) {

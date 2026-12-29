@@ -16,9 +16,10 @@ export function formatRoomMeasurements(measurements: RoomMeasurements) {
     return { width: "Rectangular rooms only", depth: "Rectangular rooms only", area };
   }
 
+  const suffix = measurements.kind === "footprint" ? " m (bounding)" : " m";
   return {
-    width: `${metric.format(measurements.widthMm / 1_000)} m`,
-    depth: `${metric.format(measurements.depthMm / 1_000)} m`,
+    width: metric.format(measurements.widthMm / 1_000) + suffix,
+    depth: metric.format(measurements.depthMm / 1_000) + suffix,
     area,
   };
 }

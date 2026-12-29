@@ -29,6 +29,38 @@ Current candidate review findings and the geometry predicates used by catalogue 
 
 ## Model and acceptance evidence
 
+### Local ResPlan provider
+
+[The ResPlan adapter](../../backend/buildgen_api/resplan_layout.py) converts the confirmed brief to the single-storey `buildgen-layout-1.0` metric request. It uses the plot rectangle as the building envelope and retains exact room IDs. Two supplied bounds yield their midpoint. Otherwise, a dimension defaults to the plot dimension divided by the square root of the room count, with the supplied bound applied. The default area comes from the chosen dimensions. A brief with an entrance target adds a `front_door` footprint of up to 900 × 150 mm and a `direct` connection to that room. The original bounds and relationship strength remain in the brief for F03.
+
+The worker uses the native model weights, training prior, entrance ranker, and native ranked renderer from the trusted 70/30 model archive. It takes JSON at `POST /v1/layouts`. The offline benchmark refinements and reference-based scoring do not run in the worker. F01 verifies the response schema, units, exact requested space IDs and types, and geometry before creating the candidate. It saves room polygons, entrance placements, and a distinct interior boundary. A candidate is labeled **ResPlan model layout**. F03 evaluates the saved shapes, and Studio draws and measures the same geometry. The renderer supplies empty wall and opening layers. An entrance footprint provides placement evidence for review.
+
+[Migration 0006](../../backend/migrations/0006_resplan_candidate_method.sql) adds `resplan` to the candidate method constraint. Candidate ownership, revisions, and existing JSONB brief and geometry columns continue to use their existing rules. Older candidates and plans are readable.
+
+From this worktree on the training workstation, start the worker with the model Python environment.
+
+```powershell
+& ../dataset/ResPlan/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle ../research/runs/buildgen-resplan-70-30-final-models.zip
+```
+
+Set these values in `backend/.env.local` for a native API process. The setting for Compose belongs in the project environment used by Compose.
+
+```dotenv
+BUILDGEN_GENERATION_MODE=resplan
+BUILDGEN_RESPLAN_ENDPOINT=http://127.0.0.1:8765/v1/layouts
+BUILDGEN_RESPLAN_SERVING_RELEASE=resplan-70-30-native-ranked
+```
+
+The API and worker must be able to reach each other. For a container connecting to a host worker, use `host.docker.internal` and a reachable bind address with the same `BUILDGEN_RESPLAN_TOKEN` in both processes. The worker binds to loopback by default. Remote endpoints use HTTPS. Start the API after the regular migrations and choose a confirmed brief in **Saved plans → Generate layout**.
+
+The [trained-worker smoke test](../../tests/generation/resplan-smoke.py) exercises F01 over HTTP and decodes the result with the canonical saved-plan contract.
+
+```powershell
+& backend/.venv/Scripts/python.exe -B tests/generation/resplan-smoke.py --model-python ../dataset/ResPlan/.venv/Scripts/python.exe --bundle ../research/runs/buildgen-resplan-70-30-final-models.zip
+```
+
+The trained-worker smoke test passed with three requested rooms, both with and without an entrance. The canonical geometry round-tripped 104 archived ResPlan outputs and 104 archived room-refit outputs. Four repaired interior boundaries contained line remnants alongside polygonal surfaces. The adapter retains the surfaces. `npm run test:f01`, `npm run test:f03`, `npm run test:geometry`, and `npm run test:f01-ui` passed. The Chrome suite included polygon review and adoption against a candidate fixture. Live PostgreSQL migration and persistence were unavailable in this checkout.
+
 The prompted adapter targets the official [Qwen checkpoint and tokenizer snapshot](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/tree/a09a35458c702b33eeacc393d103063234e8bc28) under Apache 2.0. The approved deterministic trial used the local HTTP stub. Live inference remains disabled pending compute or endpoint access, credentials, cost, serving release, quantization and hosted brief terms. The loopback provider records its own serving identity and makes no hosted inference calls.
 
 The final runs used Windows, Docker Engine 29.10.1, Compose, PostgreSQL `18.7-bookworm`, Node 24.15, Python 3.13 and Chrome. The fixture, retrieval and loopback modes ran on `buildgen-f01-test` through port 3101, with loopback stub controls on 3102. The auth, F02 and revision regressions ran on `buildgen-geometry-test` through port 3103. The latter stack applied migrations 1–3 and seeded an F02 legacy brief and linked revision before applying migrations 0004 and 0005. Both stacks used distinct disposable volumes and `buildgen_app` for runtime access. The host standalone suites used the existing backend virtual environment through `BUILDGEN_PYTHON`, host loopback access and `CHROME_NO_SANDBOX=1`.

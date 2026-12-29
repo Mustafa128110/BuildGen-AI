@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { relationshipKinds, requirementsLink } from "@/shared/contracts/brief";
-import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
+import { roomBounds, type PlanGeometry } from "@/shared/contracts/plan-geometry";
 import { GeometryControls } from "../geometry-controls";
 import { PlanPreview } from "../plan-preview";
 import { sourceLabel } from "./client";
@@ -27,6 +27,7 @@ export function CandidateSource({ source, details = false }: { source: Candidate
       {source.method === "prompted" && details && <p className="break-all">
         {source.provenance.model} · {source.provenance.modelRevision} · Prompt {source.provenance.promptVersion}
       </p>}
+      {source.method === "resplan" && details && <p>{source.provenance.model} · {source.provenance.servingRelease}</p>}
     </div>
   );
 }
@@ -36,8 +37,8 @@ export function ZoneControls({ geometry, onChange }: { geometry: PlanGeometry; o
   const [error, setError] = useState("");
   const room = geometry.rooms.find(item => item.id === id) ?? geometry.rooms[0];
   if (!room) return null;
-  const x = Math.min(...room.polygon.map(point => point[0]));
-  const y = Math.min(...room.polygon.map(point => point[1]));
+  const { left: x, bottom: y } = roomBounds(room);
+  const step = "polygon" in room ? "1" : "any";
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!room) return;
@@ -58,10 +59,10 @@ export function ZoneControls({ geometry, onChange }: { geometry: PlanGeometry; o
       </label>
       <form key={`${room.id}:${x}:${y}`} className="flex flex-wrap items-end gap-2" onSubmit={submit}>
         <label className="min-w-24 flex-1">Room X (mm)
-          <input className={input} type="number" name="x" min="-1000000" max="1000000" step="1" defaultValue={x} required />
+          <input className={input} type="number" name="x" min="-1000000" max="1000000" step={step} defaultValue={x} required />
         </label>
         <label className="min-w-24 flex-1">Room Y (mm)
-          <input className={input} type="number" name="y" min="-1000000" max="1000000" step="1" defaultValue={y} required />
+          <input className={input} type="number" name="y" min="-1000000" max="1000000" step={step} defaultValue={y} required />
         </label>
         <button type="submit" className={button}>Move room zone</button>
       </form>

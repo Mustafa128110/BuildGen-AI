@@ -13,6 +13,7 @@ export const fallbackLabels: Record<FallbackReason, string> = {
 
 export function sourceLabel(candidate: Candidate) {
   if (candidate.method === "fixture") return "Fixture layout";
+  if (candidate.method === "resplan") return "ResPlan model layout";
   if (candidate.method === "prompted") return candidate.provenance.loopbackTest ? "Loopback test layout" : "Prompted layout";
   const reason = candidate.provenance.fallbackReason;
   return reason ? `Retrieved layout · ${fallbackLabels[reason]}` : "Retrieved layout";
@@ -30,7 +31,7 @@ function isCandidate(value: unknown): value is Candidate {
       || !baseId(value.currentRevisionId) || !text(value.briefName) || !text(value.briefConfirmedAt)
       || !text(value.createdAt) || !isWorkingGeometry(value.geometry) || !value.geometry.rooms.length
       || !isRecord(value.roomMapping) || !isRecord(value.checks) || !isRecord(value.provenance)
-      || !["fixture", "prompted", "retrieved"].some(method => method === value.method)) return false;
+      || !["fixture", "prompted", "retrieved", "resplan"].some(method => method === value.method)) return false;
   const roomIds = new Set(value.geometry.rooms.map(room => room.id));
   const mapping = Object.entries(value.roomMapping);
   if (mapping.length !== roomIds.size || !mapping.every(([ref, id]) => isId(ref) && typeof id === "string" && roomIds.has(id))
