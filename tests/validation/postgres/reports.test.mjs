@@ -29,7 +29,7 @@ test("AT01, AT04 and AT08: exact findings and read-only linked revision reports"
   assert.equal(first.briefSchemaVersion, 1);
   assert.equal(first.briefStatus, "structured");
   assert.equal(first.reportSchemaVersion, 1);
-  assert.equal(first.validatorVersion, "1.0.0");
+  assert.equal(first.validatorVersion, "1.0.1");
   assert.equal(first.totals.fail + first.totals.unknown, 0);
   assert.deepEqual(finding(first, "BRIEF.DIRECT_DOOR", "kitchen-main:living-main").evidenceIds,
     ["room-kitchen", "room-living", "wall-partition", "door-kitchen"]);
@@ -79,6 +79,31 @@ test("AT01, AT04 and AT08: exact findings and read-only linked revision reports"
     assert.equal(finding(report, "BRIEF.STATUS", "brief").outcome, "unknown");
     assert.equal(finding(report, "GEO.PLOT_CONTAINMENT", "room-kitchen").outcome, "pass");
   }
+});
+
+test("diagonal imported geometry fails rectilinearity and saves unchanged", async () => {
+  const { jar, url, brief } = await setup();
+  const geometry = sample();
+  const { polygon, ...room } = geometry.rooms[0];
+  const [first] = polygon;
+  const ring = [[first[0] + 0.5, first[1]], ...polygon.slice(1)];
+  geometry.rooms[0] = { ...room, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } };
+  const report = await read(await http.post(url + "/validation", draft(geometry, brief.id), jar));
+  const check = finding(report, "GEO.RECTILINEAR", "geometry");
+  assert.equal(check.outcome, "fail");
+  assert.equal(check.reasonCode, "diagonal_edges");
+  assert.deepEqual(check.elementIds, [room.id]);
+  assert.equal(finding(report, "GEO.SCHEMA", "geometry").outcome, "pass");
+  assert.equal(finding(report, "GEO.RING", room.id).outcome, "pass");
+  assert.equal((await read(await http.get(url, jar))).head, null);
+
+  const revision = await read(await save(url, jar, brief, geometry), 201);
+  const reopened = await read(await http.get(url, jar));
+  assert.equal(reopened.head.id, revision.id);
+  assert.deepEqual(reopened.head.geometry, geometry);
+  const stored = await read(await http.get(`${url}/revisions/${revision.id}/validation`, jar));
+  assert.equal(stored.geometryFingerprint, report.geometryFingerprint);
+  assert.deepEqual(finding(stored, "GEO.RECTILINEAR", "geometry"), check);
 });
 
 test("AT02: each malformed geometry is rejected from validation and revision storage", async () => {

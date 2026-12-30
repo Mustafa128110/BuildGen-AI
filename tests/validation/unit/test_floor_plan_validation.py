@@ -39,6 +39,49 @@ class FloorPlanValidationTest(unittest.TestCase):
         self.assertEqual(door.strength, "mandatory")
         self.assertEqual(door.briefRoomIds, ["kitchen-main", "living-main"])
 
+    def test_imported_room_geometry_distinguishes_ring_validity_from_rectilinearity(self):
+        raw = deepcopy(A)
+        room = raw["rooms"][0]
+        room.pop("polygon")
+        room["geometry"] = {"type": "Polygon",
+                            "coordinates": [[[500.5, 500], [500.5, 6500], [5000, 6500], [5000, 500], [500.5, 500]]]}
+
+        checks = findings(raw)
+        self.assertEqual(checks["GEO.RECTILINEAR", "geometry"].outcome, "pass")
+        self.assertIn("millimetres", checks["GEO.SCHEMA", "geometry"].message)
+        self.assertNotIn("integer", checks["GEO.SCHEMA", "geometry"].message)
+        self.assertIn("footprint", checks["GEO.RING", room["id"]].message)
+        self.assertNotIn("counterclockwise", checks["GEO.RING", room["id"]].message)
+
+        room["geometry"]["coordinates"][0].pop(-2)
+        checks = findings(raw)
+        self.assertEqual(checks["GEO.SCHEMA", "geometry"].outcome, "pass")
+        self.assertEqual(checks["GEO.RING", room["id"]].outcome, "pass")
+        check = checks["GEO.RECTILINEAR", "geometry"]
+        self.assertEqual((check.outcome, check.elementIds), ("fail", [room["id"]]))
+        self.assertIn(room["id"], check.message)
+
+    def test_rectilinearity_checks_holes_multipolygon_parts_and_optional_boundaries(self):
+        raw = deepcopy(A)
+        room = raw["rooms"][0]
+        room.pop("polygon")
+        square = [[500, 500], [3500, 500], [3500, 3500], [500, 3500], [500, 500]]
+        hole = [[1000, 1000], [2000, 2500], [2500, 1000], [1000, 1000]]
+        island = [[500, 4000], [3500, 4000], [3500, 5000], [500, 4000]]
+        angled = {"type": "Polygon", "coordinates": [island]}
+        for parts in ([[square, hole]], [[square], [island]]):
+            with self.subTest(parts=parts):
+                room["geometry"] = {"type": "MultiPolygon", "coordinates": parts}
+                check = findings(raw)["GEO.RECTILINEAR", "geometry"]
+                self.assertEqual((check.outcome, check.elementIds), ("fail", [room["id"]]))
+
+        room["geometry"] = {"type": "Polygon", "coordinates": [square]}
+        raw["entrances"] = [{"id": "entry-zone", "type": "front_door", "geometry": angled}]
+        raw["interiorBoundary"] = angled
+        check = findings(raw)["GEO.RECTILINEAR", "geometry"]
+        self.assertEqual((check.outcome, check.elementIds), ("fail", ["entry-zone"]))
+        self.assertIn("interior boundary", check.message)
+
     def test_at02_structure_has_readable_paths_and_check_ids(self):
         ring = A["rooms"][0]["polygon"]
         cases = [

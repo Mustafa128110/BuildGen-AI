@@ -4,9 +4,10 @@ from hashlib import sha256
 import json
 
 from .brief_contracts import GenerationBriefError, require_generation_brief
+from .plan_geometry import PlanGeometry, PolygonZone
 from .revision_contracts import LegacyBrief
 from .validation_contracts import Finding, ValidationReport
-from .validation_geometry import GeometryEvidence, bounds, room_limits, within_bounds
+from .validation_geometry import GeometryEvidence, bounds, footprint_has_diagonal_edges, room_limits, within_bounds
 
 
 def finding(check, key, outcome, reason, message, **facts):
@@ -213,21 +214,40 @@ def brief_findings(geometry, evidence, status, brief, mapping):
     yield connectivity(brief.rooms, resolved, evidence)
 
 
+def rectilinearity_finding(geometry: PlanGeometry) -> Finding:
+    affected_ids = sorted(
+        zone.id for zone in (*geometry.rooms, *geometry.entrances)
+        if isinstance(zone, PolygonZone) and footprint_has_diagonal_edges(zone.geometry)
+    )
+    affected = [f"zone {zone_id}" for zone_id in affected_ids]
+    if geometry.interiorBoundary is not None and footprint_has_diagonal_edges(geometry.interiorBoundary):
+        affected.append("the interior boundary")
+    if affected:
+        return finding("GEO.RECTILINEAR", "geometry", "fail", "diagonal_edges",
+                       f"Diagonal edges found in {', '.join(affected)}. Rectilinear edges run horizontally or vertically.",
+                       elementIds=affected_ids)
+    return finding("GEO.RECTILINEAR", "geometry", "pass", "axis_aligned",
+                   "All boundary edges and wall centrelines run horizontally or vertically.")
+
+
 def evaluate(geometry, payload, mapping=None):
     status, schema, brief = decoded_brief(payload)
     evidence = GeometryEvidence(geometry)
     findings = [
-        finding("GEO.SCHEMA", "geometry", "pass", "canonical_schema", "Geometry uses canonical integer-millimetre schema 1."),
+        finding("GEO.SCHEMA", "geometry", "pass", "canonical_schema",
+                "Geometry matches plan schema 1 and uses local coordinates in millimetres."),
         finding("GEO.RING", "plot", "pass", "valid_ring", "The plot ring is simple and counterclockwise."),
-        finding("GEO.RECTILINEAR", "geometry", "pass", "axis_aligned", "Ring edges and wall centrelines are rectilinear."),
+        rectilinearity_finding(geometry),
     ]
     if geometry.openings:
         findings.append(finding("GEO.OPENING_HOST", "openings", "pass", "valid_hosts", "All openings fit their host walls.",
                                 elementIds=sorted(opening.id for opening in geometry.openings)))
     else:
         findings.append(skip("GEO.OPENING_HOST", "openings", "The plan contains no openings."))
-    findings.extend(finding("GEO.RING", room_id, "pass", "valid_ring", f"{room_id} has a simple counterclockwise ring.",
-                            elementIds=[room_id]) for room_id in evidence.rooms)
+    for room_id, room in evidence.rooms.items():
+        message = (f"{room_id} has a valid footprint with closed rings." if isinstance(room, PolygonZone)
+                   else f"{room_id} has a simple counterclockwise ring.")
+        findings.append(finding("GEO.RING", room_id, "pass", "valid_ring", message, elementIds=[room_id]))
     findings.extend(design_geometry(evidence))
     if not evidence.rooms:
         findings.append(skip("GEO.PLOT_CONTAINMENT", "rooms", "The plan contains no room zones."))

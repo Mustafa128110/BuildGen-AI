@@ -1,11 +1,11 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from itertools import combinations
+from itertools import combinations, pairwise
 
 from shapely.geometry import LineString, Polygon
 
-from .plan_geometry import Room
+from .plan_geometry import Footprint, GeoJSONPolygon, Room, rectilinear
 
 
 MEASURES = (
@@ -24,6 +24,16 @@ def measurements(ring):
     _, _, width, depth = bounds(ring)
     area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1])) // 2
     return width, depth, area
+
+
+def footprint_has_diagonal_edges(footprint: Footprint) -> bool:
+    parts = [footprint.coordinates] if isinstance(footprint, GeoJSONPolygon) else footprint.coordinates
+    return any(
+        start != end and not rectilinear(start, end)
+        for rings in parts
+        for ring in rings
+        for start, end in pairwise(ring)
+    )
 
 
 def room_limits(requirement, room):

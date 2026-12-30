@@ -23,11 +23,12 @@ The approved F03 prompt and BuildGen SRS §4.9, UC09 and FR-F3-01–04 define th
 
 ## Rules
 
-Geometry uses integer millimetres at zero tolerance. Canonical v1 validates supported schema, field bounds, collection limits, stable unique IDs, simple counterclockwise rings with implicit closure, horizontal/vertical segments and valid hosted extents. Structural rejection returns `422` with readable issue paths or affected IDs, a structural check ID and fail outcome. A malformed submission has no completed report.
+Canonical v1 uses local millimetres. The plot, authored rooms and walls use integer coordinates and axis-aligned edges. Authored rings are simple, counterclockwise and implicitly closed. Imported room and entrance footprints and the optional interior boundary use closed GeoJSON polygon or multipolygon rings and may include fractional coordinates and diagonal edges. Structural rejection returns `422` with readable issue paths or affected IDs, a structural check ID and fail outcome. A malformed submission has no completed report.
 
 | Check | Evaluation |
 | --- | --- |
-| `GEO.SCHEMA`, `GEO.RING`, `GEO.RECTILINEAR`, `GEO.OPENING_HOST` | Canonical parser establishes which structure can be evaluated. A plan with no openings has an inapplicable host check. |
+| `GEO.SCHEMA`, `GEO.RING`, `GEO.OPENING_HOST` | Canonical parser establishes which structure can be evaluated. Ring findings describe authored rings and imported footprints according to their respective contracts. A plan with no openings has an inapplicable host check. |
+| `GEO.RECTILINEAR` | Check the exterior and hole rings of every imported footprint, including multipart rooms, entrances and the optional interior boundary. An edge that changes both X and Y fails, and the report names affected zones by ID. Fractional axis-aligned edges pass. The parser already enforces axis alignment for authored geometry. This finding is advisory for geometry accepted by the schema. |
 | `GEO.PLOT_CONTAINMENT`, `GEO.ROOM_OVERLAP` | Full polygon coverage includes boundary contact. Compare room pairs by positive intersection area, including containment. A shared edge or corner has zero area. |
 | `BRIEF.PLOT_DIMENSIONS`, `BRIEF.ROOM_COUNT` | Compare plot X/Y extents exactly, including concave plots. Room counts meet type minima and permit extras. Empty plans still report shortages. |
 | `BRIEF.ROOM_INSTANCE` | Use the exact-brief F01 source mapping after verifying IDs, types and one-to-one assignment. Manual plans and different brief versions resolve only a unique brief instance and unique geometry zone of the same type. Report ambiguity independently of count. |
@@ -48,7 +49,7 @@ All paths start at `/api/v1/plans/{planId}`.
 | `GET /revisions/{revisionId}/validation` | Exact saved geometry and its linked brief. Uses linked candidate mapping when applicable. |
 | `POST /validation` | Complete `geometry`, exact `briefVersionId`, UUID `draftToken`, and optional nullable `baseRevisionId` and `candidateId`. Base and source must belong to the authorized plan. The base may be stale. |
 
-Reports include `reportSchemaVersion: 1`, `validatorVersion: "1.0.0"`, project, plan and brief IDs, brief schema/status, discriminated subject, `sha256:` fingerprint of canonical JSON and outcome totals. Each finding carries a check ID, stable subject key, applicability, outcome, reason, readable message and geometry IDs. Relevant brief room IDs, strength, measures, units, thresholds and supporting evidence IDs are separate fields. Brief-only findings can have no geometry ID.
+Reports include `reportSchemaVersion: 1`, `validatorVersion: "1.0.1"`, project, plan and brief IDs, brief schema/status, discriminated subject, `sha256:` fingerprint of canonical JSON and outcome totals. Each finding carries a check ID, stable subject key, applicability, outcome, reason, readable message and geometry IDs. Relevant brief room IDs, strength, measures, units, thresholds and supporting evidence IDs are separate fields. Brief-only findings can have no geometry ID.
 
 Reads use session authorization and private no-store responses. Draft POST uses existing origin and JSON guards with the 524,288-byte save limit. Missing and foreign report resources use the same scoped `404`. Validation never selects a newer brief. Draft, candidate, head and comparison identities are independent. Changing the geometry or effective subject hides earlier findings during the same render. The controller cancels superseded work and checks subject, scope, brief and generation before displaying a response. Retry reuses the captured snapshot.
 
@@ -61,6 +62,16 @@ Adoption still requires acknowledgement and the existing replacement and latest-
 Reports use existing `plans`, `plan_revisions`, `brief_versions` and `floor_plan_candidates` records. No migration, report rows or persisted run history are needed. The revision transaction appends geometry and updates the head as before. Revision warning fields project the compatible subset of F03 findings after the transaction closes. New F01 sources project compatible warnings, and existing immutable source findings and provenance reopen unchanged. Dedicated report requests recompute against the current validator version independently of revision writes.
 
 ## Acceptance and verification
+
+### Imported geometry regression
+
+The ResPlan integration added valid footprints with diagonal edges while F03 still reported axis alignment unconditionally. Validator 1.0.1 separates schema and footprint validity from rectilinearity. It checks the imported rings as supplied. The worker, canonical representation, revision persistence and compatibility warnings use their existing paths. The validation sequence and diagram context still apply.
+
+The [unit regression](../../tests/validation/unit/test_floor_plan_validation.py) covers angled exteriors, holes, a later multipolygon part, an entrance, the interior boundary and fractional axis-aligned edges. The [PostgreSQL regression](../../tests/validation/postgres/reports.test.mjs) checks the advisory result on a draft, saves the exact geometry, and confirms the same finding and fingerprint after reopen.
+
+Verified on `feature/f03-rectilinearity-fix` from `dev` at `88db775`. `npm run test:f03` passed all 13 cases, `npm run test:f01` passed all 15, and `npm run test:geometry` passed all 7. With the disposable F03 Compose stack below, `npm run test:f03-postgres` passed all 4 cases and `npm run test:f03-browser` passed all 3. The regression uses authored geometry and the browser suite uses fixture generation.
+
+### Original acceptance
 
 [Fixture A](../../frontend/src/features/plan-revisions/data/two-room-plan.json) and [authored V1](../../tests/validation/fixtures/v1.json) use the 10,000 × 8,000 mm plot and exact living measurements. V2 raises kitchen minimum width from 3,500 to 3,501 mm. The deterministic F01 courtyard fixture drives the browser candidate lifecycle. Test accounts and IDs come from the disposable PostgreSQL stack.
 

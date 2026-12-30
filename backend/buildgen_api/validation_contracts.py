@@ -57,7 +57,7 @@ class DraftSubject(ContractModel):
 
 class ValidationReport(ContractModel):
     reportSchemaVersion: Literal[1] = 1
-    validatorVersion: Literal["1.0.0"] = "1.0.0"
+    validatorVersion: Literal["1.0.1"] = "1.0.1"
     projectId: UUID
     planId: UUID
     briefVersionId: UUID
