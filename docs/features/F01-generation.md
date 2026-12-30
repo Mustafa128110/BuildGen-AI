@@ -29,15 +29,23 @@ Current candidate review findings and the geometry predicates used by catalogue 
 
 ## Model and acceptance evidence
 
-### Chat-first floor plan generation
+### Structured generation and optional chat
 
-The Generate floor plan link and existing Blank canvas entry open the member-only Studio with an empty canvas and a chat panel. The assistant gathers and revises requirements in ordinary language. An explicit Generate floor plan action confirms the structured brief and requests a candidate through the existing project API. The layout stays on the canvas during further conversation. Save plan stores an immutable revision and enables Open in Studio.
+**Generate floor plan** in Studio opens **Saved plans** directly. Create or select an owned project and plan, enter the brief in Requirements, and choose **Review brief → Confirm version**. **Draft with chat** opens the optional assistant. **Open brief in Requirements** creates a project and uses the F02 account-and-project scoped tab recovery store to stage its suggestion. Choose **Resume draft** to edit it, then use the same review and confirmation. If chat or tab storage is unavailable, the structured route remains available through Saved plans.
+
+Both routes converge in Saved plans. Select the exact confirmed brief and generate or retrieve a candidate. Review F03 findings, acknowledge them, adopt the candidate and save the draft explicitly. The chat UI only drafts requirements. The worker, provider configuration, candidate contract and immutable revision store keep their existing interfaces.
+
+The [chat controller](../../frontend/src/features/studio/use-design-studio.ts) owns the assistant conversation and the explicit handoff. The [F02 draft entry](../../frontend/src/features/requirements/draft-handoff.ts) projects validated brief fields into the existing recovery shape without a confirmed version or pending confirmation operation. It uses the same storage, editor and confirmed version API as a manually entered brief. No database migration is required.
 
 The authenticated `/api/v1/design-chat` route receives the recent conversation and any previous structured draft. Qwen2.5-7B-Instruct responds with a conversational reply and an optional brief, which FastAPI validates before returning. The chat response cannot generate geometry or save a revision by itself. No conversation table or database migration is needed. ResPlan inference uses its own provider and configuration.
 
 Set `BUILDGEN_QWEN_CHAT_ENDPOINT` to the Qwen chat-completions URL and `BUILDGEN_QWEN_CHAT_TOKEN` if the endpoint requires it. For a remote HTTPS endpoint, `BUILDGEN_QWEN_LIVE_APPROVED=true` enables forwarding the user's design conversation. An explicitly configured loopback endpoint can use HTTP in a development runtime. Review the mock provider coverage in [test_design_chat.py](../../tests/generation/unit/test_design_chat.py).
 
-The local smoke check used Qwen2.5-7B-Instruct Q4_K_M through llama.cpp on CPU. Qwen returned a clarification, interpreted the follow-up as a 10 × 8 metre brief with two bedrooms, one bathroom and a kitchen, and returned it in compact form. The trained ResPlan worker generated those four rooms and the preview saved and reopened the revision. The successful chat turns took about 79 and 83 seconds on this workstation. The Qwen weights and portable runtime are under ignored `local-artifacts/qwen-7b/`.
+The prior local smoke check used Qwen2.5-7B-Instruct Q4_K_M through llama.cpp on CPU. Qwen interpreted a follow-up as a 10 × 8 metre brief with two bedrooms, one bathroom and a kitchen. The trained ResPlan worker generated those four rooms and the preview saved and reopened the revision. Successful chat turns took about 79 and 83 seconds. This is historical evidence for the model services and temporary preview. The signed-in shared workflow is covered separately below. The Qwen weights and portable runtime are under ignored `local-artifacts/qwen-7b/`.
+
+The owner approved these exact diagram context updates on `feature/f01-shared-review`: [components](../diagrams/context/components/system.md), [candidate request sequence](../diagrams/context/sequences/request-floor-plan-candidate.md), [brief confirmation sequence](../diagrams/context/sequences/confirm-brief.md), [brief-to-adoption activity](../diagrams/context/activities/brief-to-adopted-plan.md), [class](../diagrams/context/class.md), and [ERD](../diagrams/context/erd.md). They record optional chat, the shared workflow, ResPlan polygon shapes and the migration 0006 method constraint.
+
+Verification from `dev` at `88db775`: `npm test` passed. On the disposable PostgreSQL stack, `npm run test:f01-postgres` passed, `npm run test:f01-browser` passed both routes in fixture and retrieval modes, and `npm run test:f02-browser` and `npm run test:f03-browser` each passed three cases. The chat browser case stubs the assistant reply and runs the confirmed brief, generation, validation, acknowledgement, adoption and save through the running app. Live Qwen and ResPlan acceptance was outside this run.
 
 ### Local ResPlan provider
 

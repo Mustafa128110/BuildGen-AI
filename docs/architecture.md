@@ -38,4 +38,4 @@ For each vertical slice, verify a feature-specific rule, relevant HTTP/storage b
 
 ## F01 generation path
 
-Studio's Generate floor plan action opens the chat-first canvas. The signed-in chat endpoint uses Qwen 7B to prepare a structured draft brief. The user can generate from that brief without opening the requirements form. Both Studio and Saved plans use the same owner-scoped candidate request against an exact confirmed brief and expected revision head. PostgreSQL holds immutable candidate sources and optional links on saved revisions. [F01 handoff](features/F01-generation.md)
+Studio's **Generate floor plan** opens Saved plans. The optional **Draft with chat** entry uses the signed-in Qwen 7B endpoint to prepare a structured suggestion. It hands that suggestion to F02 through its existing scoped tab recovery. Both routes use explicit brief review and confirmation and the same owner-scoped Saved plans workflow for generation, validation, adoption and saving. PostgreSQL holds immutable candidate sources and optional links on saved revisions. [F01 handoff](features/F01-generation.md)

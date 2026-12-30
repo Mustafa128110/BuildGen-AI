@@ -98,17 +98,24 @@ function isRoom(value: unknown): value is RoomRequirement {
   });
 }
 
+function hasBriefFields(brief: Record<string, unknown>) {
+  return typeof brief.name === "string" && Boolean(brief.name.trim()) && typeof brief.text === "string"
+    && positiveInteger(brief.plotWidthMm, plotLimit) && positiveInteger(brief.plotDepthMm, plotLimit);
+}
+
 export function isBriefVersion(value: unknown): value is BriefVersion {
   if (!isRecord(value) || !isId(value.id, uuid) || typeof value.confirmedAt !== "string"
       || !Number.isFinite(Date.parse(value.confirmedAt)) || !isRecord(value.brief)) return false;
   const brief = value.brief;
-  if (typeof brief.name !== "string" || !brief.name.trim() || typeof brief.text !== "string"
-      || !positiveInteger(brief.plotWidthMm, plotLimit) || !positiveInteger(brief.plotDepthMm, plotLimit)) return false;
   if (brief.schemaVersion === undefined) {
-    return Array.isArray(brief.requiredRoomTypes) && brief.requiredRoomTypes.length <= roomLimit
+    return hasBriefFields(brief) && Array.isArray(brief.requiredRoomTypes) && brief.requiredRoomTypes.length <= roomLimit
       && brief.requiredRoomTypes.every(type => isId(type));
   }
-  if (brief.schemaVersion !== 1 || !Array.isArray(brief.rooms)
+  return isStructuredBrief(brief);
+}
+
+export function isStructuredBrief(brief: unknown): brief is StructuredBrief {
+  if (!isRecord(brief) || !hasBriefFields(brief) || brief.schemaVersion !== 1 || !Array.isArray(brief.rooms)
       || brief.rooms.length < 1 || brief.rooms.length > roomLimit || !brief.rooms.every(isRoom)
       || !Array.isArray(brief.relationships) || brief.relationships.length > relationshipLimit) return false;
   const ids = new Set(brief.rooms.map(room => room.id));

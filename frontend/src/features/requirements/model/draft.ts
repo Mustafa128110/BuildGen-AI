@@ -47,6 +47,10 @@ export function formatMetric(value: number, digits = 6) {
 }
 
 export function draftFromVersion({ brief }: BriefVersion): Draft {
+  return draftFromBrief(brief);
+}
+
+export function draftFromBrief(brief: BriefVersion["brief"]): Draft {
   return {
     name: brief.name, text: brief.text, plotWidthMm: String(brief.plotWidthMm), plotDepthMm: String(brief.plotDepthMm),
     rooms: brief.schemaVersion === 1 ? brief.rooms.map(room => {

@@ -1,29 +1,12 @@
 import { ArrowUp, DraftingCompass, Sparkles } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { PlanDrawing, planViewBox } from "@/features/plan-revisions/studio-api";
-import { roomBounds, type PlanGeometry } from "@/shared/contracts/plan-geometry";
 import { useDesignStudio } from "./use-design-studio";
 import "./design-studio.css";
 
 const example = "I'd like two bedrooms, a bathroom, an open kitchen and living room, and a small patio.";
-const labels: Record<string, string> = { bedroom: "Bedroom", bath: "Bathroom", living: "Living room", kitchen: "Kitchen", terrace: "Patio" };
 
-function DesignPlan({ geometry }: { geometry: PlanGeometry }) {
-  const viewBox = planViewBox(geometry);
-  return <svg role="img" aria-label="Your floor plan" viewBox={viewBox.join(" ")}>
-    <PlanDrawing geometry={geometry} overlay={<g fill="#24362d" textAnchor="middle" dominantBaseline="middle" pointerEvents="none">
-      {geometry.rooms.map(room => {
-        const { left, right, bottom, top } = roomBounds(room);
-        const label = labels[room.type] ?? room.type;
-        const fontSize = Math.min(viewBox[2] / 46, (right - left) / (label.length * 0.66), (top - bottom) / 3);
-        return <text key={room.id} x={(left + right) / 2} y={-(top + bottom) / 2} fontSize={fontSize}>{label}</text>;
-      })}
-    </g>} />
-  </svg>;
-}
-
-export default function DesignStudio() {
-  const { messages, input, setInput, ready, candidate, savedId, status, error, send, generate, save } = useDesignStudio();
+export default function DesignStudio({ accountId }: { accountId: string }) {
+  const { messages, input, setInput, ready, draft, status, error, send, openRequirements } = useDesignStudio(accountId);
   const chat = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
@@ -31,23 +14,20 @@ export default function DesignStudio() {
 
   return <main className="design-studio">
     <header className="design-header">
-      <div><h1>Floor plan studio</h1><span>{candidate && (savedId ? "Saved" : "Draft")}</span></div>
+      <div><h1>Floor plan studio</h1></div>
       <nav aria-label="Floor plan navigation">
         <a href="/plans">Saved plans</a>
-        {candidate && (savedId
-          ? <a className="design-primary" href={`/studio?plan=${encodeURIComponent(candidate.planId)}`}>Open in Studio</a>
-          : <button type="button" className="design-primary" onClick={() => void save()} disabled={status !== null}>
-            {status === "saving" ? "Saving…" : "Save plan"}
-          </button>)}
       </nav>
     </header>
     <div className="design-workspace">
-      <section className="design-canvas" aria-label="Floor plan canvas" aria-busy={status === "generating"}>
-        {candidate ? <DesignPlan geometry={candidate.geometry} />
-          : <div className="design-empty">
-            <DraftingCompass aria-hidden="true" size={28} strokeWidth={1.5} />
-            <h2>{status === "generating" ? "Drawing your floor plan…" : "Your floor plan will appear here"}</h2>
-          </div>}
+      <section className="design-canvas" aria-label="Brief preview">
+        <div className="design-empty">
+          <DraftingCompass aria-hidden="true" size={28} strokeWidth={1.5} />
+          <h2>{ready && draft ? draft.name : "Draft your requirements"}</h2>
+          <p>{ready && draft
+            ? "Resume the draft in Requirements to review and confirm it."
+            : "Use the assistant or enter a structured brief from Saved plans."}</p>
+        </div>
       </section>
       <aside className="design-chat" aria-labelledby="design-chat-heading">
         <header className="design-chat-header"><Sparkles aria-hidden="true" size={18} /><h2 id="design-chat-heading">Design assistant</h2></header>
@@ -58,18 +38,16 @@ export default function DesignStudio() {
           {messages.length === 1 && <button type="button" className="design-example" onClick={() => void send(example)} disabled={status !== null}>
             Try a two-bedroom home
           </button>}
-          {(status === "chat" || status === "generating") && <p role="status" className="design-pending">
-            {status === "chat" ? "Thinking…" : "Drawing your layout…"}
-          </p>}
+          {status === "chat" && <p role="status" className="design-pending">Thinking…</p>}
           {error && <p role="alert" className="design-error">{error}</p>}
         </div>
         <div className="design-composer">
-          {ready && <button className="design-primary design-generate" type="button" disabled={status !== null} onClick={() => void generate()}>
-            <Sparkles aria-hidden="true" size={16} /> {candidate ? "Update floor plan" : "Generate floor plan"}
+          {ready && <button className="design-primary design-generate" type="button" disabled={status !== null} onClick={() => void openRequirements()}>
+            {status === "handoff" ? "Opening Requirements…" : "Open brief in Requirements"}
           </button>}
           <form onSubmit={event => { event.preventDefault(); void send(); }}>
             <label className="design-screen-reader" htmlFor="design-input">Message the design assistant</label>
-            <textarea id="design-input" placeholder={candidate ? "What would you like to change?" : "Describe what you’d like…"}
+            <textarea id="design-input" placeholder="Describe what you’d like…"
               rows={2} maxLength={2000} value={input} onChange={event => setInput(event.target.value)}
               onKeyDown={event => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {

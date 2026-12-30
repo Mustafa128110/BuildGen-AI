@@ -12,6 +12,80 @@ const section = '[aria-label="Candidate review"]';
 
 await waitForF01Api();
 
+test("optional chat hands an unconfirmed draft into the shared F02 and F01 workflow", { timeout: 90000 }, async t => {
+  const browser = await launchBrowser();
+  t.after(() => browser.close());
+  const jar = await account();
+  const context = await browser.createBrowserContext();
+  await context.setCookie({ name: "buildgen_session", value: jar.buildgen_session,
+    domain: new URL(base).hostname, path: "/", httpOnly: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const brief = {
+    schemaVersion: 1, name: "Chat courtyard", text: "Review these room requirements.",
+    plotWidthMm: 10001, plotDepthMm: 8000, relationships: [],
+    rooms: [{ id: "bedroom-a", type: "bedroom" }, { id: "bedroom-b", type: "bedroom" }, { id: "bath-a", type: "bath" }],
+  };
+  const writes = [];
+  await page.setRequestInterception(true);
+  page.on("request", request => {
+    if (!request.url().startsWith(base + "/")) return request.abort();
+    const path = new URL(request.url()).pathname;
+    if (path === "/api/v1/design-chat" && request.method() === "POST") {
+      return request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Review your courtyard brief.", brief }) });
+    }
+    if (request.method() === "POST" && path.startsWith("/api/v1/")) writes.push(path);
+    return request.continue();
+  });
+  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await page.goto(base + "/studio", { waitUntil: "domcontentloaded" });
+  await button(page, "Toggle AI Copilot").click();
+  await page.locator('::-p-aria([name="Draft with chat"][role="link"])').click();
+  await button(page, "Try a two-bedroom home").click();
+  await page.locator('::-p-aria([name="Open brief in Requirements"][role="button"])').wait();
+  assert.deepEqual(writes, []);
+
+  await button(page, "Open brief in Requirements").click();
+  await button(page, "Resume draft").click();
+  const projectId = new URL(page.url()).searchParams.get("project");
+  assert.ok(projectId);
+  assert.deepEqual(writes, ["/api/v1/projects"]);
+  assert.equal(await page.$eval("#brief-plotWidthMm", input => input.value), "10001");
+  await page.locator("#brief-name").fill("Reviewed chat courtyard");
+  await button(page, "Review brief").click();
+  assert.deepEqual(writes, ["/api/v1/projects"]);
+  await button(page, "Confirm version").click();
+  await status(page, "Confirmed version");
+  const briefId = new URL(page.url()).searchParams.get("version");
+  const response = await http.get(`/api/v1/projects/${projectId}`, jar);
+  assert.equal(response.status, 200);
+  const project = await response.json();
+  assert.deepEqual(project.briefVersions.find(version => version.id === briefId).brief,
+    { ...brief, name: "Reviewed chat courtyard" });
+  assert.deepEqual(writes, ["/api/v1/projects", `/api/v1/projects/${projectId}/brief-versions`]);
+  const planId = project.plans[0].id;
+  await page.locator(`a[href="/plans?project=${projectId}"]`).click();
+  await page.locator(`a[href="/plans?plan=${planId}"]`).click();
+  await page.waitForSelector("header select");
+  await page.select("header select", briefId);
+  await button(page, "Generate floor plan").click();
+  await page.waitForFunction(() => document.querySelector('[aria-label="Validation for Candidate source"] [role="status"]')
+    ?.textContent.includes("Validation ·"));
+  assert.equal(await page.$$eval(`${section} button`, buttons =>
+    buttons.find(item => item.textContent === "Adopt as draft")?.disabled), true);
+  await page.locator(`${section} input[type="checkbox"]`).click();
+  await button(page, "Adopt as draft").click();
+  await status(page, "Candidate adopted as an unsaved draft");
+  assert.ok(!writes.some(path => path.endsWith("/revisions")));
+  await button(page, "Save draft").click();
+  await status(page, "Saved draft revision 1");
+  const planResponse = await http.get(`/api/v1/plans/${planId}`, jar);
+  assert.equal(planResponse.status, 200);
+  const { head } = await planResponse.json();
+  assert.equal(head.briefVersionId, briefId);
+  assert.ok(head.candidateId);
+});
+
 test("Studio, F02, editable review, reload, explicit adoption and conflicting save", { timeout: 90000 }, async t => {
   const browser = await launchBrowser();
   t.after(() => browser.close());

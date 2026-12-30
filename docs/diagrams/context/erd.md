@@ -29,8 +29,8 @@ Show the plan-to-revision history separately from the plan's optional head point
 
 ## F01 candidate entities
 
-Migration 0005 defines `floor_plan_candidates`. Each candidate belongs to one project, plan and exact brief through scoped foreign keys. It optionally references the original base revision in that plan. The request UUID is unique per plan. Geometry, room mapping, checks and provenance are JSONB. Candidates are append-only for `buildgen_app`.
+Migration 0005 defines `floor_plan_candidates`. Each candidate belongs to one project, plan and exact brief through scoped foreign keys. It optionally references the original base revision in that plan. The request UUID is unique per plan. Geometry, room mapping, checks and provenance are JSONB. Candidates are append-only for `buildgen_app`. Migration 0006 expands the candidate method check to `fixture`, `prompted`, `retrieved` and `resplan`. Chat draft recovery is in the browser tab and has no table.
 
 A revision optionally references a source through the composite key `(project_id, plan_id, brief_version_id, candidate_id)`. Multiple saved revisions may cite one immutable source. A candidate can exist without a revision citing it. A plan's head continues to point to a revision.
 
-[Migration 0005](../../../backend/migrations/0005_floor_plan_candidates.sql) · [F01 evidence](../../features/F01-generation.md)
+[Migration 0005](../../../backend/migrations/0005_floor_plan_candidates.sql) · [Migration 0006](../../../backend/migrations/0006_resplan_candidate_method.sql) · [F01 evidence](../../features/F01-generation.md)

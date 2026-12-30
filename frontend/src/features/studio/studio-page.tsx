@@ -374,8 +374,11 @@ function StudioCanvasInner() {
             </button>
           </div>
 
-          <a href="/studio?design=1" className="mx-4 my-2 w-fit border border-[#3B60C5] bg-[#FDF8F0] px-3 py-1.5 text-sm text-[#3B60C5] hover:underline">
+          <a href="/plans" className="mx-4 my-2 w-fit border border-[#3B60C5] bg-[#FDF8F0] px-3 py-1.5 text-sm text-[#3B60C5] hover:underline">
             Generate floor plan
+          </a>
+          <a href="/studio?design=1" className="mx-4 mb-2 w-fit text-sm text-[#3B60C5] underline underline-offset-2">
+            Draft with chat
           </a>
 
           {/* Active Selection Context Card */}

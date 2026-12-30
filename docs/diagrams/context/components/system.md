@@ -1,6 +1,6 @@
 # Component diagram · Current BuildGen runtime
 
-**Status** Current runtime with PostgreSQL-backed authentication, F01–F03, revisions, F05 saved-plan editing, F06 visualization and F07 selected-room measurements verified on the F07 feature branch.
+**Status** Current runtime. The signed-in workflow uses PostgreSQL. Qwen chat and ResPlan inference are optional services. See the feature handoffs for their separate verification evidence.
 
 **Print** A4 landscape.
 
@@ -9,7 +9,7 @@
 - **FastAPI.** Auth routes issue and revoke sessions. The revision router resolves the account through the auth service, validates brief and geometry JSON, and calls the revision store. F03 validates exact confirmed briefs and canonical revision or working snapshots using the existing owner-scoped paths. The API connects to PostgreSQL as the limited `buildgen_app` role.
 - **PostgreSQL.** Stores authentication, projects, confirmed briefs, immutable candidates and immutable revisions on the named volume. A one-shot migration container applies the schema as the administrator before API startup.
 
-Connect browser → Express → FastAPI → PostgreSQL and migration service → PostgreSQL. Show denied member requests redirecting to sign-in. The brief confirmation and exact read path is detailed in the [confirmation sequence](../sequences/confirm-brief.md).
+Connect browser → Express → FastAPI → PostgreSQL and migration service → PostgreSQL. Connect FastAPI separately to the optional Qwen chat service and the optional ResPlan layout worker. The worker loads a configured model bundle and serves HTTP outside the default Compose stack. Neither model service writes to PostgreSQL. Show denied member requests redirecting to sign-in. The brief confirmation and exact read path is detailed in the [confirmation sequence](../sequences/confirm-brief.md).
 
 [React entry](../../../../frontend/src/main.tsx) · [Frontend server](../../../../frontend/serve.mjs) · [FastAPI routes](../../../../backend/buildgen_api/api.py) · [Compose](../../../../compose.yaml) · [Studio evidence](../../../features/F05-editor.md)
 
@@ -23,7 +23,7 @@ Show open and save from the Studio controller through the revision client, Expre
 
 ## F07 selected-room measurements
 
-Inside the React browser boundary, show the canonical SVG sheet supplying the selected room ID to `useSavedStudio`. The controller resolves that ID against the committed `StudioPlanSnapshot` shared by 2D and 3D. Connect the selected canonical room polygon to `measureRoom`, then connect its derived mm and mm² values through `formatRoomMeasurements` to `SavedInspector`. The same inspector renders on desktop and in the mobile Findings drawer with the snapshot's saved revision ID or draft token and base revision ID.
+Inside the React browser boundary, show the canonical SVG sheet supplying the selected room ID to `useSavedStudio`. The controller resolves that ID against the committed `StudioPlanSnapshot` shared by 2D and 3D. Connect the selected zone to `measureZone`, then connect its derived mm and mm² values through `formatRoomMeasurements` to `SavedInspector`. Imported polygon and multipolygon zones use bounding dimensions and area with holes subtracted. The same inspector renders on desktop and in the mobile Findings drawer with the snapshot's saved revision ID or draft token and base revision ID.
 
 Label this path browser-local. Preview geometry stays in the SVG sheet. Committing an edit, restoring history, or adopting a returned saved revision refreshes the readings. Open and save use the existing revision path above. PostgreSQL stores the canonical geometry and revision identity from which the measurements are derived.
 
@@ -31,6 +31,6 @@ Label this path browser-local. Preview geometry stays in the SVG sheet. Committi
 
 ## F01 candidate creation
 
-Studio's sample Copilot links to Saved plans. The React review uses the F01 controller and typed client through Express to the authenticated FastAPI candidate routes. F01 resolves the exact F02 brief and authorizes the plan through the revision store. The provider interface has an authored fixture and a gated Qwen transport. The rectangle adapter validates provider output. The fallback catalogue evaluates frozen geometry against the confirmed brief. F01 writes an immutable source through its candidate store. The revision store owns the optional source reference and head transaction. The designer reviews and adopts in Saved plans, then explicitly saves the first candidate-linked revision before editing it in Studio.
+**Generate floor plan** opens Saved plans. **Draft with chat** calls the member design-chat route via Express and stages the returned draft for the same F02 Requirements editor. F02 confirms the brief before F01 generation. The React review uses the F01 controller and typed client through Express to the authenticated FastAPI candidate routes. The candidate provider can use the authored fixture or prompted rectangle path, or call the ResPlan worker and adapt polygon footprints. The fallback catalogue evaluates frozen geometry against the confirmed brief. F01 writes an immutable source. F03 evaluates that source against the exact brief. The designer acknowledges findings and adopts it through Saved plans, then explicitly saves a candidate-linked revision. The revision store owns its source reference and head transaction.
 
 [F01 evidence](../../../features/F01-generation.md) · [F03 evidence](../../../features/F03-validation.md)
