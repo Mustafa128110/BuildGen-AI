@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlanGeometry } from "@/shared/contracts/plan-geometry";
 import { PlanRequestError } from "../client";
+import type { ValidationReport } from "../validation-request";
 import type { AdoptedCopy, CandidateRequest, ReviewCopy } from "./contracts";
 import { readCandidate, requestCandidate } from "./client";
 import { isWorkingGeometry } from "./geometry";
@@ -25,7 +26,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
   const [storageNotice, setStorageNotice] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [acknowledgedReport, setAcknowledgedReport] = useState<ValidationReport | null>(null);
   const [staleRequest, setStaleRequest] = useState(false);
   const [retryRecovery, setRetryRecovery] = useState(false);
   const running = useRef<string | null>(null);
@@ -62,7 +63,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
       if (!active) return;
       if (nextReview.status === "fulfilled" && nextReview.value) {
         setReview(nextReview.value);
-        setAcknowledged(false);
+        setAcknowledgedReport(null);
       }
       if (draft.status === "fulfilled" && draft.value && value.draft) {
         setAdopted({ ...draft.value, baseRevisionId: value.draft.baseRevisionId,
@@ -111,7 +112,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
   async function generate(briefVersionId: string, baseRevisionId: string | null, retry = false) {
     if (running.current || restoring) return;
     if (review && review.geometry !== review.source.geometry && !window.confirm("Replace your edited candidate if another layout is found?")) return;
-    setAcknowledged(false);
+    setAcknowledgedReport(null);
     const previous = persisted.current.request;
     const recoveringAttempt = previous?.briefVersionId === briefVersionId
       && (retry || previous.baseRevisionId === baseRevisionId);
@@ -128,7 +129,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
       const source = await requestCandidate(projectId, planId, request);
       if (running.current !== request.requestId) return;
       setReview({ source, geometry: source.geometry });
-      setAcknowledged(false);
+      setAcknowledgedReport(null);
       setStatus("Layout ready for review.");
       persist({ request: undefined, review: { candidateId: source.candidateId } });
     } catch (cause) {
@@ -149,7 +150,7 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
     if (!review) return;
     if (!isWorkingGeometry(geometry)) throw new Error("Keep the edited geometry within the canonical integer-millimetre limits.");
     setReview({ ...review, geometry });
-    setAcknowledged(false);
+    setAcknowledgedReport(null);
     persist({ review: { candidateId: review.source.candidateId, geometry } });
   }
 
@@ -159,16 +160,16 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
     setStaleRequest(false);
     setError("");
     setStatus("Candidate rejected.");
-    setAcknowledged(false);
+    setAcknowledgedReport(null);
     persist({ review: undefined, request: undefined });
   }
 
-  function adopt(baseRevisionId: string | null) {
-    if (!review || !acknowledged) return;
+  function adopt(baseRevisionId: string | null, report: ValidationReport) {
+    if (!review || report !== acknowledgedReport) return;
     setAdopted({ ...review, baseRevisionId });
     setReview(null);
     setAttempt(null);
-    setAcknowledged(false);
+    setAcknowledgedReport(null);
     setError("");
     setStatus("Candidate adopted as an unsaved draft.");
     persist({ review: undefined, request: undefined,
@@ -189,6 +190,6 @@ export function useGeneration(ownerId: string | undefined, planId: string, proje
     persist({ draft: undefined });
   }
 
-  return { review, adopted, pending, restoring, attempt, error, status, storageNotice, staleRequest, retryRecovery, acknowledged,
-    setAcknowledged, generate, editReview, reject, adopt, updateAdopted, clearAdopted };
+  return { review, adopted, pending, restoring, attempt, error, status, storageNotice, staleRequest, retryRecovery,
+    acknowledgedReport, setAcknowledgedReport, generate, editReview, reject, adopt, updateAdopted, clearAdopted };
 }

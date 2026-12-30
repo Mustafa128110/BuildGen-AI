@@ -45,6 +45,16 @@ The prior local smoke check used Qwen2.5-7B-Instruct Q4_K_M through llama.cpp on
 
 The owner approved these exact diagram context updates on `feature/f01-shared-review`: [components](../diagrams/context/components/system.md), [candidate request sequence](../diagrams/context/sequences/request-floor-plan-candidate.md), [brief confirmation sequence](../diagrams/context/sequences/confirm-brief.md), [brief-to-adoption activity](../diagrams/context/activities/brief-to-adopted-plan.md), [class](../diagrams/context/class.md), and [ERD](../diagrams/context/erd.md). They record optional chat, the shared workflow, ResPlan polygon shapes and the migration 0006 method constraint.
 
+### Validation gate for candidate adoption
+
+The Saved plans editor enables acknowledgement only when F03 has a completed report for the active candidate or edited copy. The generation controller binds acknowledgement to that exact report. Checking, unavailable and mismatched results keep the candidate in review. A retry evaluates the same captured snapshot, and a late response for an earlier snapshot cannot restore the controls. A completed report with advisory failures or unknown findings can still be acknowledged, adopted and saved through the existing revision flow.
+
+The owner approved updating [the candidate-review state chart](../diagrams/context/states/candidate-review.md) for this fix. The [PostgreSQL browser test](../../tests/validation/postgres/browser.test.mjs) covers an unavailable report, retry, superseded geometry, and saving a candidate with an advisory failure.
+
+Verification on `feature/f01-adoption-validation-gate` from `dev` at `c0d4467`: the new browser regression reproduced the enabled checkbox after HTTP 503 on the baseline and passed with the fix. `npm test`, `npm run lint`, `npm run test:f01`, `npm run test:f03`, `npm run test:f01-ui`, `npm run test:f03-browser` and `npm run test:f03-postgres` passed. `npm run test:f01-browser` passed in fixture and authored retrieval modes on disposable PostgreSQL.
+
+`npm run test:geometry-postgres` passed seven of eight cases. The remaining case failed at the [Studio pan-position assertion](../../tests/plan-revisions/postgres/browser.test.mjs#L172) after switching from 3D to 2D. The failure reproduced in a serial rerun and on the unchanged `dev` application. Its cause remains unverified.
+
 Verification from `dev` at `88db775`: `npm test` passed. On the disposable PostgreSQL stack, `npm run test:f01-postgres` passed, `npm run test:f01-browser` passed both routes in fixture and retrieval modes, and `npm run test:f02-browser` and `npm run test:f03-browser` each passed three cases. The chat browser case stubs the assistant reply and runs the confirmed brief, generation, validation, acknowledgement, adoption and save through the running app. Live Qwen and ResPlan acceptance was outside this run.
 
 ### Local ResPlan provider

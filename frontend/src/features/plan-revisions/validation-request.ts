@@ -28,7 +28,7 @@ interface Finding {
   threshold: Record<string, number> | null;
 }
 
-interface Report {
+export interface ValidationReport {
   reportSchemaVersion: 1;
   validatorVersion: string;
   geometryFingerprint: string;
@@ -54,7 +54,7 @@ export interface PreviewSnapshot {
 
 export type ValidationState =
   | { status: "unavailable" | "checking" }
-  | { status: "ready"; report: Report }
+  | { status: "ready"; report: ValidationReport }
   | { status: "error"; message: string; structural: boolean };
 
 function sameSubject(actual: unknown, expected: Subject) {
@@ -79,7 +79,7 @@ function readableFinding(value: unknown): value is Finding {
     && (value.threshold === null || (isRecord(value.threshold) && Object.values(value.threshold).every(Number.isSafeInteger)));
 }
 
-function readableReport(value: unknown): value is Report {
+function readableReport(value: unknown): value is ValidationReport {
   return isRecord(value) && value.reportSchemaVersion === 1 && typeof value.validatorVersion === "string"
     && (value.briefSchemaVersion === null || Number.isInteger(value.briefSchemaVersion))
     && ["structured", "legacy", "unsupported", "malformed"].some(status => value.briefStatus === status)
