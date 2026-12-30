@@ -36,6 +36,83 @@ async function open(t) {
 await waitForF01Api();
 mkdirSync("tests/artifacts/validation", { recursive: true });
 
+test("candidate adoption waits for a matching report after a failed retry path and ignores late edited reports",
+  { timeout: 75000 }, async t => {
+    const { page, jar, owned, path, api } = await open(t);
+    const courtyard = JSON.parse(readFileSync(new URL("../../requirements/fixtures/canonical.json", import.meta.url)));
+    const brief = await confirm(owned.id, courtyard, jar);
+    await installValidationDelay(page);
+    await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("header select");
+    await page.select("header select", brief.id);
+
+    const candidateReport = '[aria-label="Validation for Candidate source"]';
+    const editedReport = '[aria-label="Validation for Edited candidate"]';
+    const checkbox = `${review} input[type="checkbox"]`;
+    async function assertAdoptionLocked() {
+      assert.deepEqual(await page.$eval(checkbox, node => ({ disabled: node.disabled, checked: node.checked })),
+        { disabled: true, checked: false });
+      assert.equal(await page.$$eval(`${review} button`, nodes =>
+        nodes.find(node => node.textContent === "Adopt as draft")?.disabled), true);
+    }
+    async function holdNextReport() {
+      await page.evaluate(() => { window.validationTest.next = "hold"; });
+    }
+    async function releaseReport(index) {
+      await page.evaluate(index => window.validationTest.calls[index].release(), index);
+      await page.waitForFunction(index => window.validationTest.calls[index].delivered, {}, index);
+    }
+    async function moveRoom(x) {
+      await page.locator(`${review} input[name="x"]`).fill(x);
+      await button(page, "Move room zone").click();
+    }
+
+    await page.evaluate(() => { window.validationTest.next = "fail"; });
+    await button(page, "Generate floor plan").click();
+    await visible(page, candidateReport, "Validation unavailable.");
+    await assertAdoptionLocked();
+    await holdNextReport();
+    await button(page, "Retry validation").click();
+    await page.waitForFunction(() => window.validationTest.calls[1]?.release);
+    await visible(page, candidateReport, "Checking validation");
+    await assertAdoptionLocked();
+    const [failed, retried] = await page.evaluate(() => window.validationTest.calls.slice(0, 2).map(call => call.path));
+    assert.equal(retried, failed);
+    await releaseReport(1);
+    await visible(page, candidateReport, "Validation ·");
+    await page.locator(checkbox).click();
+    assert.ok(await page.$eval(checkbox, node => node.checked));
+
+    await holdNextReport();
+    await moveRoom("-1");
+    await page.waitForFunction(() => window.validationTest.calls[2]?.release);
+    await holdNextReport();
+    await moveRoom("-2");
+    await page.waitForFunction(() => window.validationTest.calls[3]?.release);
+    await assertAdoptionLocked();
+    await releaseReport(2);
+    await visible(page, editedReport, "Checking validation");
+    await assertAdoptionLocked();
+    const [older, newer] = await page.evaluate(() => window.validationTest.calls.slice(2, 4).map(call => JSON.parse(call.body)));
+    assert.notEqual(older.draftToken, newer.draftToken);
+    assert.equal(newer.briefVersionId, brief.id);
+    assert.equal((await read(await http.get(api, jar))).head, null);
+
+    await releaseReport(3);
+    await visible(page, editedReport, "extends beyond the plot");
+    assert.equal(await page.$eval(checkbox, node => node.checked), false);
+    await page.locator(checkbox).click();
+    await button(page, "Adopt as draft").click();
+    await visible(page, working, "extends beyond the plot");
+    assert.equal((await read(await http.get(api, jar))).head, null);
+    await button(page, "Save draft").click();
+    await visible(page, revised(1), "extends beyond the plot");
+    const { head } = await read(await http.get(api, jar));
+    assert.equal(head.geometry.rooms[0].polygon[0][0], -2);
+    assert.equal(head.briefVersionId, brief.id);
+    assert.equal(head.candidateId, newer.candidateId);
+  });
+
 test("AT10: suppress late success and error after geometry and brief changes, then retry the captured snapshot",
   { timeout: 75000 }, async t => {
     const { page, jar, owned, path } = await open(t);

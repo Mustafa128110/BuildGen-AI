@@ -88,8 +88,10 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   const candidateValidation = useValidation(ownerId, plan.projectId, plan.id, reviewSnapshot);
   const workingValidation = useValidation(ownerId, plan.projectId, plan.id, workingSnapshot);
   const comparisonValidation = useValidation(ownerId, plan.projectId, plan.id, comparisonSnapshot);
-  const candidateUnusable = useMemo(() => Boolean(candidate && !isWorkingGeometry(candidate.geometry)), [candidate])
-    || candidateValidation.structuralBlocked;
+  const candidateUsable = useMemo(() => Boolean(candidate && isWorkingGeometry(candidate.geometry)), [candidate]);
+  const currentReport = candidateUsable && candidateValidation.state.status === "ready"
+    ? candidateValidation.state.report : null;
+  const acknowledged = currentReport !== null && currentReport === flow.acknowledgedReport;
 
   useEffect(() => {
     if (candidateComparison) comparisonHeading.current?.focus();
@@ -141,7 +143,7 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   async function review(revisionId?: string, candidateId?: string) {
     setPending(true);
     setComparison(null);
-    if (!revisionId) flow.setAcknowledged(false);
+    if (!revisionId) flow.setAcknowledgedReport(null);
     setError("");
     try {
       if (revisionId) setComparison(await planClient.revision(plan.id, revisionId));
@@ -159,14 +161,14 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
   }
 
   async function adopt() {
-    if (!candidate || !flow.acknowledged || busy || candidateUnusable) return;
+    if (!candidate || !currentReport || !acknowledged || busy || flow.pending) return;
     setPending(true);
     setError("");
     try {
       const current = await planClient.plan(plan.id);
       const id = current.head?.id ?? null;
       if (id !== base && id !== reviewedForCandidate?.id) {
-        flow.setAcknowledged(false);
+        flow.setAcknowledgedReport(null);
         setLatest(current);
         setComparison(current.head);
         setCandidateComparison(current.head ? { candidateId: candidate.source.candidateId, revisionId: current.head.id } : null);
@@ -179,7 +181,7 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
       setComparison(null);
       setSaveConflict(false);
       setBriefId(candidate.source.briefVersionId);
-      flow.adopt(id);
+      flow.adopt(id, currentReport);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not verify the latest revision. Try again.");
     } finally {
@@ -275,8 +277,8 @@ export function PlanEditor({ plan, briefs, unreadableBriefs, ownerId }: {
             label={dirty ? "Working draft" : `Saved revision ${head?.revisionNumber}`} />
         </section>}
         {candidate && <CandidateReview review={candidate} edit={flow.editReview} pending={busy || flow.pending}
-          acknowledged={flow.acknowledged} acknowledge={flow.setAcknowledged} stale={stale}
-          validation={candidateValidation} unusable={candidateUnusable}
+          acknowledged={acknowledged} acknowledge={checked => flow.setAcknowledgedReport(checked ? currentReport : null)}
+          canAcknowledge={currentReport !== null} stale={stale} validation={candidateValidation}
           reviewedRevision={reviewedForCandidate?.revisionNumber} compare={() => void review(undefined, candidate.source.candidateId)}
           adopt={() => void adopt()}
           reject={flow.reject} retry={() => void flow.generate(candidate.source.briefVersionId, visibleHead, true)} />}

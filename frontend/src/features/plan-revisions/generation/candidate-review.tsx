@@ -93,8 +93,8 @@ function CatalogueEligibility({ source }: { source: Candidate }) {
 }
 
 export function CandidateReview({ review, edit, pending, acknowledged, acknowledge, stale, reviewedRevision,
-  reject, retry, adopt, compare, validation, unusable }: {
-  validation: ReturnType<typeof useValidation>; unusable: boolean;
+  reject, retry, adopt, compare, validation, canAcknowledge }: {
+  validation: ReturnType<typeof useValidation>; canAcknowledge: boolean;
   review: ReviewCopy; edit: (geometry: PlanGeometry) => void; pending: boolean; acknowledged: boolean;
   acknowledge: (checked: boolean) => void; stale: boolean; reviewedRevision?: number;
   reject: () => void; retry: () => void; adopt: () => void; compare: () => void;
@@ -114,14 +114,15 @@ export function CandidateReview({ review, edit, pending, acknowledged, acknowled
         <ZoneControls geometry={review.geometry} onChange={edit} />
         <GeometryControls geometry={review.geometry} onChange={edit} />
         <label className="flex items-start gap-2">
-          <input type="checkbox" className="mt-1" checked={acknowledged} onChange={event => acknowledge(event.target.checked)} />
+          <input type="checkbox" className="mt-1" checked={acknowledged} disabled={!canAcknowledge}
+            onChange={event => acknowledge(event.target.checked)} />
           I acknowledge the current validation findings for this concept draft.
         </label>
         {stale && <p role="status">The saved head advanced. Compare the latest revision before adopting this layout.</p>}
         <div className="flex flex-wrap gap-2">
           {stale && reviewedRevision === undefined
             ? <button type="button" className={button} onClick={compare}>Compare latest head</button>
-            : <button type="button" className={button} disabled={!acknowledged || unusable} onClick={adopt}>
+            : <button type="button" className={button} disabled={!canAcknowledge || !acknowledged} onClick={adopt}>
               {stale ? `Use this layout as the draft for revision ${reviewedRevision}` : "Adopt as draft"}
             </button>}
           <button type="button" className={button} onClick={retry}>Retry layout</button>
