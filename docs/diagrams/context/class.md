@@ -23,18 +23,20 @@ FastAPI creates `AuthService` when PostgreSQL is configured and converts the err
 | Type | Responsibility |
 | --- | --- |
 | `ContractModel` | Pydantic base for the plan/request contracts. Unknown fields are rejected. |
-| `PlanGeometry` | Version and millimetre units, one plot ring, zero or more rooms, walls and openings. Owns snapshot-level ID and reference validation. |
-| `Room`, `Wall`, `Opening` | Room has a polygon and type. Wall is a directed segment with thickness and height. Opening references exactly one wall by ID, with relative offset and dimensions. |
+| `PlanGeometry` | Version and local millimetres, one authored plot ring, rooms, walls, hosted openings, optional entrance placements and an optional interior boundary. Owns snapshot-level ID and reference validation. |
+| `Room`, `PolygonZone` | `Room` uses an authored integer ring. `PolygonZone` has an ID, type and footprint and represents an imported room or entrance placement. |
+| `GeoJSONPolygon`, `GeoJSONMultiPolygon` | The two footprint variants. Closed rings support fractional coordinates and holes. A multipolygon can have several disjoint parts. |
+| `Wall`, `Opening` | Wall is a directed segment with thickness and height. Opening references exactly one wall by ID, with relative offset and dimensions. |
 | `BriefFields` | Brief name, optional notes, and plot width and depth in whole mm. |
 | `LegacyBrief` | Original brief fields plus repeated required room types. Absence of a schema version identifies the legacy format. |
-| `StructuredBrief` | Schema 1. Owns one to 100 room requirements and optional pair relationships. |
+| `StructuredBrief` | Schema 1. Owns one to 100 room requirements, optional pair relationships and an optional entrance-room reference to one requirement ID. |
 | `RoomRequirement` | Stable brief-local ID, supported type, and optional inclusive width, depth and area endpoints in integer mm or mm². |
 | `Relationship` | Two distinct existing room IDs in canonical pair order, kind and strength. One relationship per unordered pair. |
 | `ConfirmStructuredBrief` | Structured fields with a project-scoped retry UUID for this confirmation operation. |
 | `SaveRevision` | Optional expected base ID, required confirmed brief ID, and one `PlanGeometry` snapshot. |
 | `StaleRevision` | Store exception carrying the current head ID for the HTTP conflict response. |
 
-Show `Room`, `Wall`, `Opening`, `PlanGeometry`, `NamedResource` and `SaveRevision` deriving from `ContractModel`, and `BriefFields` deriving from `NamedResource`. `LegacyBrief` and `StructuredBrief` derive from `BriefFields`. `ConfirmStructuredBrief` derives from `StructuredBrief`. A confirmed version wraps its payload with a PostgreSQL ID and timestamp. A saved revision refers to one confirmed version from the same project. Show room requirements separately from geometry rooms. Show the plan router depending on `AuthService` for account lookup and on the revision-store module for persistence.
+Show the geometry models deriving from `ContractModel`. `PlanGeometry` contains room entries of type `Room` or `PolygonZone`. Entrances use `PolygonZone` and the interior boundary uses a footprint directly. Keep entrance footprints distinct from hosted `Opening` records. Show `NamedResource` and `SaveRevision` deriving from `ContractModel`, and `BriefFields` deriving from `NamedResource`. `LegacyBrief` and `StructuredBrief` derive from `BriefFields`. `ConfirmStructuredBrief` derives from `StructuredBrief`. A confirmed version wraps its payload with a PostgreSQL ID and timestamp. A saved revision refers to one confirmed version from the same project. Show room requirements separately from geometry rooms. Show the plan router depending on `AuthService` for account lookup and on the revision-store module for persistence.
 
 ## Evidence
 
@@ -42,7 +44,7 @@ Show `Room`, `Wall`, `Opening`, `PlanGeometry`, `NamedResource` and `SaveRevisio
 
 ## F01 contracts
 
-`GenerateCandidate` carries the exact `briefVersionId`, original `baseRevisionId` and scoped `requestId`. `RectangleOutput` contains version 1 rectangular zones keyed by exact brief-local room references. The provider returns text and method metadata to the adapter.
+`GenerateCandidate` carries the exact `briefVersionId`, original `baseRevisionId` and scoped `requestId`. `RectangleOutput` contains version 1 rectangular zones keyed by exact brief-local room references. `ResPlanLayout` decodes model polygon layers before the adapter produces `PlanGeometry`. Both branches provide source method and provenance to F01.
 
 `Candidate` holds immutable geometry, source method and provenance, room mapping and scoped check evidence. The read representation includes the current head independently of the original base. `ReviewCopy` and `AdoptedCopy` carry editable geometry, with the adopted copy also carrying the expressly reviewed save base. `SaveRevision` has an optional `candidateId` under the same plan, project and brief.
 

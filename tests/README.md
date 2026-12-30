@@ -128,6 +128,8 @@ The storage check verifies runtime-role update/delete denial and briefly stops o
 
 Use Node 24+, the backend virtual environment, Chrome and a working Linux Docker Compose engine. Install both Node dependency sets. `npm run test:f01` includes a local HTTP stub for the real provider transport. No model, credentials or external layout sources are needed. After `npm run build`, `npm run test:f01-ui` runs the focused Chrome review and recovery checks with the member/API fixture.
 
+`npm run test:f01-browser` checks the direct structured route and an optional chat route with a stubbed assistant reply. Both use the running API and PostgreSQL for confirmation, candidate review, adoption and revision save.
+
 The F01 database and browser suites wait for the session endpoint through the proxy after Compose starts. For PostgreSQL and Chrome acceptance, copy the [revision override](#postgresql-revision-acceptance) to `.cache/f01-test.yaml`. Keep port 3101 and set the volume name to `buildgen-f01-test-pgdata`. Set `BUILDGEN_GENERATION_MODE: fixture` under the override's `api.environment`. Use test-only Compose passwords in the environment.
 
 ```powershell

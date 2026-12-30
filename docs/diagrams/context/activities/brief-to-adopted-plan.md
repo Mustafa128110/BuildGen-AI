@@ -5,10 +5,10 @@
 
 **Print** A4 portrait.
 
-1. In Studio, open Generate floor plan and use Saved plans to select or create an owned project and choose its plan.
-2. Open F02 to review and confirm a structured brief. For changes, revise the existing brief and confirm a new version.
+1. In Studio, choose **Generate floor plan** to open Saved plans, then select or create an owned project and choose a plan. Alternatively choose **Draft with chat**, describe the brief, and select **Open brief in Requirements**. A chat suggestion arrives as an unconfirmed draft. The structured route is available when chat is unavailable.
+2. Open F02 and enter the fields or resume the chat draft. Choose **Review brief**, then explicitly choose **Confirm version**. For changes, revise the existing brief and confirm a new version. Return to Saved plans.
 3. Select the exact brief version and request a candidate. Resolve unsupported inputs in Requirements or retry temporary failures.
-4. The provider branch adapts valid rectangular output. The fallback branch evaluates the authored catalogue with exact plot and room mix, room bounds and modeled mandatory relationships. If neither succeeds, choose retry, another version, or a manual draft.
+4. The provider branch adapts rectangle output or ResPlan room and entrance footprints according to the configured provider. The fallback branch evaluates the authored catalogue with exact plot and room mix, room bounds and modeled mandatory relationships. If neither succeeds, choose retry, another version, or a manual draft.
 5. Open the immutable candidate and automatically validate against its exact brief. Review current findings and provenance. Commit a room, wall or opening edit to validate the edited snapshot with a new draft token. A temporary report failure offers retry.
 6. Reject, retry with replacement confirmation, or acknowledge the current findings and choose adoption. If the saved head advanced, compare that revision and its linked brief independently. Renew acknowledgement and explicitly apply the layout against the reviewed head. Confirm replacement of a dirty draft when needed.
 7. The adopted working snapshot automatically validates with the exact source brief and selected save base. Choose Save draft separately. A successful save opens a revision report. A stale save keeps the working snapshot and offers comparison and recovery.
