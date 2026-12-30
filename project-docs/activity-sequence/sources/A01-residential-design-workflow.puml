@@ -1,0 +1,68 @@
+@startuml A01-residential-design-workflow
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A01  Residential design workflow
+caption Planned design: Full planned system
+
+start
+:Authenticate and open an owned project\n(A02 / S01);
+:Review and confirm versioned requirements\n(A03 / S02);
+if (Starting geometry?) then (Retrieve / generate)
+  :Request and review a candidate\n(A03 / S02);
+  if (Adopt candidate?) then (Yes)
+    :Create revision after head check;
+  else (No)
+    :Keep candidate; no head change;
+    stop
+  endif
+else (Manual / trace / history)
+  :Prepare local geometry draft\n(A04, A11 / S03, S10);
+  :Review and save a new revision;
+endif
+repeat
+  :Validate the selected saved revision\n(A05 / S04);
+  if (Correction needed?) then (Yes)
+    if (Correction method?) then (Manual edit)
+      :Edit local draft and save new revision\n(A04 / S03);
+    else (Bounded repair)
+      :Review repair proposal; adopt only if usable\n(A05 / S04);
+    endif
+  else (No)
+    :Retain validation evidence;
+  endif
+repeat while (Continue correcting?) is (Yes) not (No)
+:Inspect live draft 3D / measurements while editing;\nconfirm saved-revision outputs after Save (A06 / S05);
+:Optionally preview basic IFC / sample rule in FYP-I;\nfull IFC, verified rules and costing in FYP-II\n(A07-A09 / S06-S08);
+:Optionally compare two candidates in FYP-I preview;\nfull alternatives in FYP-II (A10 / S09);\nRevalidate any newly adopted revision;
+:Keep immutable revision and report history;
+stop
+
+@enduml

@@ -1,0 +1,48 @@
+{
+  "description": "Original extracted source data with conversion status; aligned by plan_id and line order.",
+  "total_plans": 17000,
+  "split_counts": {
+    "train": 13053,
+    "val": 1632,
+    "augmented": 683,
+    "test": 1632
+  },
+  "conversion_status_counts": {
+    "accepted": 7151,
+    "not_attempted": 3947,
+    "rejected": 5902
+  },
+  "conversion_status_by_split": {
+    "train": {
+      "accepted": 7151,
+      "rejected": 5902
+    },
+    "val": {
+      "not_attempted": 1632
+    },
+    "augmented": {
+      "not_attempted": 683
+    },
+    "test": {
+      "not_attempted": 1632
+    }
+  },
+  "files": {
+    "inputs.jsonl": {
+      "records": 17000,
+      "bytes": 63270781
+    },
+    "outputs.jsonl": {
+      "records": 17000,
+      "bytes": 722284868
+    },
+    "rejected_inputs.jsonl": {
+      "records": 5902,
+      "bytes": 23724613
+    },
+    "rejected_outputs.jsonl": {
+      "records": 5902,
+      "bytes": 290337940
+    }
+  }
+}

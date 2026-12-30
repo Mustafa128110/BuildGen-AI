@@ -1,0 +1,78 @@
+@startuml S09-compare-alternatives-and-choose-a-candidate
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S09  Compare alternatives and choose a candidate
+caption Planned design: FYP-I two-candidate preview; full FYP-II
+
+actor Designer as U
+boundary "Alternatives UI" as UI
+control "FastAPI API" as API
+control "Alternatives service" as A
+control "Providers + validator" as P
+control "Revision writer" as R
+database PostgreSQL as DB
+U -> UI : Select requirements, modes, count and seed
+note over UI,A : FYP-I demo compares two candidates; full feature in FYP-II
+UI -> API : E37 POST .../alternatives + key
+API -> A : Authorize plan and requirements
+A -> DB : Read exact requirements and optional base
+DB --> A : Immutable inputs
+loop Selected providers within one total deadline
+  A -> P : Produce candidate; check schema and geometry
+  P --> A : Candidate / controlled failure
+end
+A -> A : Deduplicate geometry; compare common metrics; retain unknowns
+alt Usable candidate set
+  A -> DB : Reauthorize; insert set, candidates, members + receipt
+  DB --> A : AlternativeSet with metrics and missing-result reasons
+  A --> API : AlternativeSet
+  API --> UI : 201; head unchanged
+  U -> UI : Compare source, checks and metrics
+  opt Designer explicitly selects Adopt
+    UI -> API : E24 POST .../candidates/{id}/adopt + expected head
+    API -> R : Apply shared schema / acknowledgement gates
+    R -> DB : Replay receipt else lock and compare head
+    alt Conflict / unusable
+      R --> API : 409 / 422
+      API --> UI : Retain comparison; require review
+    else Accepted
+      R -> DB : Insert revision + move head + receipt; COMMIT
+      DB --> R : New revision
+      R --> API : Revision
+      API --> UI : 201; select adopted revision
+    end
+  end
+else No usable result / provider unavailable / deadline
+  A --> API : Controlled failure; no head change
+  API --> UI : Failure details / 503 / 504
+end
+
+@enduml

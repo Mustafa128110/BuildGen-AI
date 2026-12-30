@@ -1,0 +1,5 @@
+# Preserve the published source bytes of the planning package and offline manifests.
+project-docs/** -text
+research/runs/** -text
+research/data/**/manifest.json -text
+dataset/ResPlan/split.json -text

@@ -1,0 +1,721 @@
+[
+  {
+    "id": "T00",
+    "week": "26 Oct; W4–6 catch-up",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [],
+    "modules": "docs/SRS, UI flows, analysis models",
+    "objective": "Verify historical submission status; baseline full-system SRS and review open assumptions; package required UI/use-case/ERD evidence without marking it previously submitted.",
+    "contracts": "A + Source_Audit; FR-*",
+    "output": "SRS-ready review candidate and unresolved academic submission register",
+    "tests": "Document hierarchy/FR/UC trace audit; no invented signatures"
+  },
+  {
+    "id": "T01",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 0.5,
+    "pre": [],
+    "modules": "web shell; api/core; local environment",
+    "objective": "Inventory compatible runtimes, start React/FastAPI with same-origin proxy, configured PostgreSQL and private data paths; implement readiness result.",
+    "contracts": "E40; DB SELECT 1",
+    "output": "Locked setup record and real readiness screen/log",
+    "tests": "E40 200 connected; stop DB and E40 503"
+  },
+  {
+    "id": "T02",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T01"
+    ],
+    "modules": "api/core/db; identity/models; projects/models",
+    "objective": "Add SQLAlchemy session/transaction boundary and Alembic M001 tables/roles/indexes; isolate migration and runtime privileges.",
+    "contracts": "accounts/profiles/sessions/projects/request_receipts",
+    "output": "Clean migration and repeatable rollback/restore instructions",
+    "tests": "Empty PostgreSQL migrate; uniqueness and ownership FK tests"
+  },
+  {
+    "id": "T03",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T02"
+    ],
+    "modules": "identity router/service/repository",
+    "objective": "Implement register/login/session/logout with Argon2id, opaque session hashes, expiry, CSRF/Origin and login limiter; standard error mapper.",
+    "contracts": "E01–E04; accounts/profiles/sessions/receipts",
+    "output": "Usable authenticated API and negative security fixtures",
+    "tests": "AT-BASE-01/02; NFR-SEC-02/03"
+  },
+  {
+    "id": "T04",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T03"
+    ],
+    "modules": "AuthProvider; Register/Login/Profile; identity/profile",
+    "objective": "Connect auth forms and profile get/update with labelled errors, cookie session restoration and reload persistence.",
+    "contracts": "E01–E06; profiles",
+    "output": "Working sign-up→login→profile UI",
+    "tests": "AT-BASE-01/02/03; keyboard form test"
+  },
+  {
+    "id": "T05",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T03"
+    ],
+    "modules": "projects router/service/repository",
+    "objective": "Implement owner-scoped project create/list/open/patch/delete, version checking and aggregate deletion.",
+    "contracts": "E07–E11; projects",
+    "output": "Real CRUD API with no foreign-account access",
+    "tests": "AT-BASE-04/05; stale project version"
+  },
+  {
+    "id": "T06",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T05"
+    ],
+    "modules": "Dashboard; ProjectPage; ProjectSettings",
+    "objective": "Connect dashboard CRUD forms, empty/busy/error states and delete confirmation; reload from API.",
+    "contracts": "E07–E11; Project DTO",
+    "output": "Usable persisted dashboard",
+    "tests": "AT-BASE-04/06; cancel delete; DB-down UI"
+  },
+  {
+    "id": "T07",
+    "week": "W7",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T04",
+      "T06"
+    ],
+    "modules": "tests/e2e; api integration; demo guide",
+    "objective": "Run real browser→API→PostgreSQL auth/profile/CRUD flow, second-account denial and restart persistence; fix critical integration defects within scope.",
+    "contracts": "E01–E11/E40; M001",
+    "output": "Tagged stable baseline and observed evidence",
+    "tests": "AT-BASE-01–06; CSRF and logout tests"
+  },
+  {
+    "id": "T08",
+    "week": "W8–9",
+    "feature": "BASE",
+    "days": 0.5,
+    "pre": [
+      "T00",
+      "T07"
+    ],
+    "modules": "docs/midterm; demo fixtures",
+    "objective": "Rehearse exact midterm sequence; prepare presentation, SRS/ERD/use cases/screenshots and request supervisor feedback.",
+    "contracts": "Baseline APIs/DB; A/B/C",
+    "output": "Midterm evidence package; no fabricated approvals",
+    "tests": "Run demo checklist twice from documented clean state"
+  },
+  {
+    "id": "T09",
+    "week": "W10",
+    "feature": "BASE",
+    "days": 0.5,
+    "pre": [
+      "T08"
+    ],
+    "modules": "docs/tests; requirement feedback",
+    "objective": "Create university test-case/results register; triage feedback and revise requirements/diagrams using explicit change IDs.",
+    "contracts": "AT catalogue; A revision history",
+    "output": "Actual result rows with defects and decisions",
+    "tests": "Every implemented BASE FR has observed pass/fail evidence"
+  },
+  {
+    "id": "T10",
+    "week": "W10",
+    "feature": "F2",
+    "days": 1.5,
+    "pre": [
+      "T07"
+    ],
+    "modules": "RequirementsForm; requirements service; M002",
+    "objective": "Add immutable confirmed requirements versions, plot rectangle-to-ring conversion, room instances/bounds and adjacency validation.",
+    "contracts": "E12–E14; requirements_versions; RequirementsPayload",
+    "output": "Saved requirements form/history with exact version",
+    "tests": "AT-F2-01/02/03; stale expected_previous_id"
+  },
+  {
+    "id": "T11",
+    "week": "W10",
+    "feature": "REV",
+    "days": 2,
+    "pre": [
+      "T10"
+    ],
+    "modules": "revisions service; EditorStore; M002",
+    "objective": "Implement plans/revision save/load/history with server metadata, canonical serialization/hash and transactional head CAS; no geometry UI required yet.",
+    "contracts": "E15–E20; floor_plans/plan_revisions",
+    "output": "Stored canonical fixture and immutable history",
+    "tests": "AT-REV-01/03; FX-04; cross-plan composite FK rejection"
+  },
+  {
+    "id": "T12",
+    "week": "W10",
+    "feature": "F5",
+    "days": 1,
+    "pre": [
+      "T11"
+    ],
+    "modules": "CanvasRenderer; EditorShell",
+    "objective": "Render canonical plot/rooms/walls/openings/labels with selection/pan/zoom and unit transform, using real saved fixture.",
+    "contracts": "E17/E20; Geometry/GeometryInput",
+    "output": "Scaled SVG read-only viewer",
+    "tests": "AT-F5-01; coordinate round-trip and no geometry mutation"
+  },
+  {
+    "id": "T13",
+    "week": "W11",
+    "feature": "F5",
+    "days": 2,
+    "pre": [
+      "T12"
+    ],
+    "modules": "EditorStore; RoomInspector; SaveButton",
+    "objective": "Implement rectangle move/resize, labels, local undo/redo and save/reload with draft status/conflict recovery.",
+    "contracts": "E18/E20; GeometryInput",
+    "output": "Connected rectangle editor",
+    "tests": "AT-F5-02/03/04/05; FX-04"
+  },
+  {
+    "id": "T14",
+    "week": "W11",
+    "feature": "F5",
+    "days": 1.5,
+    "pre": [
+      "T13"
+    ],
+    "modules": "WallInspector; OpeningInspector; geometry",
+    "objective": "Add explicit wall/opening edits and validators; preserve source/IDs; reject silent regeneration of building fabric on room edits.",
+    "contracts": "E18; walls/openings/source fields",
+    "output": "Wall/opening editing slice; inconsistent room-wall edits visibly flagged",
+    "tests": "AT-F5-02; opening offset/height/connects negative cases"
+  },
+  {
+    "id": "T15",
+    "week": "W11",
+    "feature": "F3",
+    "days": 2,
+    "pre": [
+      "T11"
+    ],
+    "modules": "geometry/validation; ValidationPanel; M003",
+    "objective": "Implement topology/count/bounds/overlap/containment and door-connectivity checks; store revision-bound reports with statuses/evidence.",
+    "contracts": "E25/E26; validation_reports; Check DTO",
+    "output": "Deterministic validator with highlighted failed IDs",
+    "tests": "AT-F3-01–04; FX-01/02/03/05"
+  },
+  {
+    "id": "T16",
+    "week": "W11",
+    "feature": "F7",
+    "days": 1,
+    "pre": [
+      "T11"
+    ],
+    "modules": "geometry/measurements; MeasurementPanel",
+    "objective": "Implement clear-area/perimeter/rectangle measurements and provisional UI helper with shared fixtures; saved results authoritative.",
+    "contracts": "E29; Measurement DTO",
+    "output": "Correct measurement panel and hand-calculation evidence",
+    "tests": "AT-F7-01/02/03"
+  },
+  {
+    "id": "T17",
+    "week": "W11",
+    "feature": "REV",
+    "days": 1,
+    "pre": [
+      "T09",
+      "T10",
+      "T11"
+    ],
+    "modules": "docs/SDS",
+    "objective": "Draft SDS architecture/module/DB/interface sections from C; record decisions, diagrams, unresolved risks and required supervisor review.",
+    "contracts": "SDS outline B15; source contracts",
+    "output": "SDS draft review artifact; review request status only",
+    "tests": "All current module/table/API names agree with A/C"
+  },
+  {
+    "id": "T18",
+    "week": "W12",
+    "feature": "F1",
+    "days": 1.5,
+    "pre": [
+      "T10",
+      "T15"
+    ],
+    "modules": "generation/provider; BriefPanel; M003",
+    "objective": "Implement compatible-plan retrieval over authored/permissioned canonical fixtures and deterministic form assist; define provider seam; label all fixture sources.",
+    "contracts": "E21–E23/E43; candidates",
+    "output": "Real retrieval baseline API and preview; no AI claim",
+    "tests": "AT-F1-01/02/03/05 for retrieval; FX-08"
+  },
+  {
+    "id": "T19",
+    "week": "W12",
+    "feature": "F1",
+    "days": 1,
+    "pre": [
+      "T18",
+      "T11"
+    ],
+    "modules": "CandidatePreview; revisions adoption",
+    "objective": "Implement explicit candidate adoption with failed-check acknowledgement, schema gate and head CAS.",
+    "contracts": "E24; candidates/plan_revisions",
+    "output": "Candidate→saved editor workflow",
+    "tests": "AT-F1-04; AT-REV-04; repeated key creates one revision"
+  },
+  {
+    "id": "T20",
+    "week": "W12",
+    "feature": "REV",
+    "days": 1,
+    "pre": [
+      "T13",
+      "T15",
+      "T16",
+      "T19"
+    ],
+    "modules": "RevisionService; cache; panels",
+    "objective": "Bind every panel response to selected revision/hash; integrate draft→save→measure→validate and historical view behavior.",
+    "contracts": "E18/E20/E25/E29; revision convention",
+    "output": "Connected requirements/retrieval/editor/check workflow",
+    "tests": "AT-REV-02/03; delayed stale response; AT-F7-02"
+  },
+  {
+    "id": "T21",
+    "week": "W12",
+    "feature": "QTY",
+    "days": 1.5,
+    "pre": [
+      "T15",
+      "T16"
+    ],
+    "modules": "quantities; QuantityPanel; M004",
+    "objective": "Implement selected deterministic quantity formulas and unpriced report, rate-set DTO/read-only import contract and immutable report history.",
+    "contracts": "E32/E33/E39; rate_sets/quantity_reports",
+    "output": "Hand-checked wall/floor/opening quantities; null prices by default",
+    "tests": "AT-QTY-01/03/04; isolated wall joint/void union test"
+  },
+  {
+    "id": "T22",
+    "week": "W12",
+    "feature": "REV",
+    "days": 1,
+    "pre": [
+      "T17",
+      "T20",
+      "T21"
+    ],
+    "modules": "docs/SDS; contract tests",
+    "objective": "Complete SDS draft for submission, sequence/component diagrams and interface snapshots; incorporate available review feedback, collect signed log only if actually supplied.",
+    "contracts": "SDS B15; A/C; M001–M004",
+    "output": "Completed SDS review/submission package",
+    "tests": "Schema/API/FR consistency audit; record submission/review evidence"
+  },
+  {
+    "id": "T23",
+    "week": "W13 gate",
+    "feature": "F6",
+    "days": 2,
+    "pre": [
+      "T20",
+      "T14"
+    ],
+    "modules": "visualization; ThreeDViewport",
+    "objective": "Implement basic extrusion/floor/opening cuts and revision selection synchronization; camera-only controls.",
+    "contracts": "E30; Scene/Geometry",
+    "output": "Integrated saved-revision 3D slice",
+    "tests": "AT-F6-01/02/03; GPU/WebGL fallback"
+  },
+  {
+    "id": "T24",
+    "week": "W13 gate",
+    "feature": "F4",
+    "days": 2,
+    "pre": [
+      "T15",
+      "T19"
+    ],
+    "modules": "repair CP-SAT adapter; RepairPanel; M004",
+    "objective": "Implement bounded translation-only rectangular wall-free draft solver, fixed dimensions/locks, no hard-requirement relaxation, explicit outcomes/diff and E24 adoption.",
+    "contracts": "E27/E28/E24; repair_runs/candidates",
+    "output": "Honest geometry-only repair slice; complete house/fabric repair remains planned",
+    "tests": "AT-F4-01–04 on FX-09; FX-07 unsupported"
+  },
+  {
+    "id": "T25",
+    "week": "W13 gate",
+    "feature": "F9",
+    "days": 2,
+    "pre": [
+      "T14",
+      "T15",
+      "T20"
+    ],
+    "modules": "ifc adapter; ExportMenu; artifacts M004",
+    "objective": "Map supported rectilinear geometry to IFC4 spaces/walls/slab/openings/void relations, store artifact and re-import dimensional tests.",
+    "contracts": "E31/E34; artifacts",
+    "output": "Verified limited IFC exporter; unsupported cases blocked",
+    "tests": "AT-F9-01–04; second-account artifact access"
+  },
+  {
+    "id": "T26",
+    "week": "W13",
+    "feature": "F1",
+    "days": 1.5,
+    "pre": [
+      "T20",
+      "T21"
+    ],
+    "modules": "generation/model adapter; integration tests",
+    "objective": "Run Qwen 1.5B prompted-only compatibility/resource pilot within fixed budget; integrate only if valid DTO generation/timeout isolation works. Otherwise close with failed pilot evidence and leave prompted feature incomplete.",
+    "contracts": "E21/E43 provider seam; candidates; experiment manifest",
+    "output": "Measured prompted pilot or explicit unavailable result; integrated core regression",
+    "tests": "AT-F1-02/03/05 for real prompted outputs only; retrieval regression"
+  },
+  {
+    "id": "T27",
+    "week": "W14",
+    "feature": "REV",
+    "days": 2,
+    "pre": [
+      "T22",
+      "T20",
+      "T21"
+    ],
+    "modules": "tests/e2e/integration; test results",
+    "objective": "Run complete implemented flow with real PostgreSQL, cross-account checks, conflict/timeout and export/report consistency for any admitted gates.",
+    "contracts": "All implemented APIs; AT catalogue",
+    "output": "Observed test report, defects by severity, stable demo scope",
+    "tests": "No required core AT omitted; gated tests only pass with real execution"
+  },
+  {
+    "id": "T28",
+    "week": "W14",
+    "feature": "REV",
+    "days": 2,
+    "pre": [
+      "T27"
+    ],
+    "modules": "affected modules only",
+    "objective": "Fix top blocking defects from T27 without adding features; rerun only affected tests plus core regression.",
+    "contracts": "Defect-specific contracts",
+    "output": "No unresolved critical/high defects in demonstrated scope",
+    "tests": "Reproduce defect before fix; prove corrected result after"
+  },
+  {
+    "id": "T29",
+    "week": "W14",
+    "feature": "F1",
+    "days": 1,
+    "pre": [
+      "T26"
+    ],
+    "modules": "research/evaluation manifests; docs",
+    "objective": "Freeze held-out evaluation protocol, permitted data/source-family splits and metrics; execute small labelled smoke sample only where rights/compute exist.",
+    "contracts": "Provider contract; NFR-OTH-01–03",
+    "output": "Protocol and actual counts/failure/resource logs",
+    "tests": "No training/test leakage; no fixture-as-research-result claim"
+  },
+  {
+    "id": "T30",
+    "week": "W15",
+    "feature": "REV",
+    "days": 1,
+    "pre": [
+      "T28",
+      "T29"
+    ],
+    "modules": "completion ledger; docs",
+    "objective": "Audit approved scope against weighted demonstrable acceptance bundles, reconcile incomplete work and prepare 40% evidence summary for review.",
+    "contracts": "Completion rubric B12; traceability",
+    "output": "Signed-off status if obtained, otherwise explicit pending approval",
+    "tests": "All credited points link to observed tests and build evidence"
+  },
+  {
+    "id": "T31",
+    "week": "W15",
+    "feature": "BASE",
+    "days": 1.5,
+    "pre": [
+      "T30"
+    ],
+    "modules": "release/demo/backup; documentation",
+    "objective": "Freeze final FYP-I build, restore backup, rehearse presentation and generate final SRS/SDS/diagram/test/result package.",
+    "contracts": "Implemented API snapshot and migration version",
+    "output": "Reproducible final demonstration build and evidence archive",
+    "tests": "Restore test; exact demo run; no unlabelled mocks"
+  },
+  {
+    "id": "T32",
+    "week": "W16",
+    "feature": "BASE",
+    "days": 1,
+    "pre": [
+      "T31"
+    ],
+    "modules": "presentation; academic submissions",
+    "objective": "Present actual completed scope/results/limits, submit required artifacts and obtain evaluation/log signatures through human process.",
+    "contracts": "Academic W16 checklist",
+    "output": "Final evaluation submission evidence and FYP-II handoff",
+    "tests": "Check submission receipts/signatures only if present; archive demonstrated commit"
+  },
+  {
+    "id": "T33",
+    "week": "FYP-II",
+    "feature": "F8",
+    "days": 2,
+    "pre": [
+      "T29"
+    ],
+    "modules": "compliance/rule packs; M005",
+    "objective": "Select one jurisdiction/category with qualified applicability review; encode a small versioned pack with source clauses, exceptions and test fixtures.",
+    "contracts": "E35; rule_packs",
+    "output": "Verified pack only when actual review evidence exists",
+    "tests": "AT-F8-01; draft pack remains inactive"
+  },
+  {
+    "id": "T34",
+    "week": "FYP-II",
+    "feature": "F8",
+    "days": 2,
+    "pre": [
+      "T33",
+      "T15"
+    ],
+    "modules": "compliance engine; report service",
+    "objective": "Implement explicit applicability and per-rule evaluation with unknown/not-applicable semantics and report persistence.",
+    "contracts": "E36; compliance_reports",
+    "output": "Revision-bound rule report API",
+    "tests": "AT-F8-02/03; mismatch and missing-evidence tests"
+  },
+  {
+    "id": "T35",
+    "week": "FYP-II",
+    "feature": "F8",
+    "days": 1,
+    "pre": [
+      "T34"
+    ],
+    "modules": "CompliancePanel",
+    "objective": "Connect pack selection and per-rule highlights/evidence; show concept-only disclaimer.",
+    "contracts": "E35/E36",
+    "output": "Usable local-rule workflow",
+    "tests": "AT-F8-01–03 browser→API→database"
+  },
+  {
+    "id": "T36",
+    "week": "FYP-II",
+    "feature": "F10",
+    "days": 2,
+    "pre": [
+      "T19",
+      "T26"
+    ],
+    "modules": "alternatives orchestration; M005",
+    "objective": "Create bounded alternative sets using available providers and distinct-layout hashes; enforce shared requirements and total deadline.",
+    "contracts": "E37/E38; alternative_sets/members/candidates",
+    "output": "2–3-layout orchestration with partial failures",
+    "tests": "AT-F10-01; duplicates cannot count as distinct alternatives"
+  },
+  {
+    "id": "T37",
+    "week": "FYP-II",
+    "feature": "F10",
+    "days": 1.5,
+    "pre": [
+      "T36",
+      "T15"
+    ],
+    "modules": "AlternativesPanel; metric functions",
+    "objective": "Implement disclosed same-validator comparison/ranking and existing E24 adoption without parallel geometry format.",
+    "contracts": "E37/E38/E24",
+    "output": "Reviewable alternative comparison UI",
+    "tests": "AT-F10-02/03"
+  },
+  {
+    "id": "T38",
+    "week": "FYP-II",
+    "feature": "F1",
+    "days": 2,
+    "pre": [
+      "T29"
+    ],
+    "modules": "research/model training environment",
+    "objective": "Run one permissioned QLoRA pilot on Qwen2.5 1.5B with rank 8 or 16, batch 1/short sequence; record memory/config/seed and stop if resource gate fails.",
+    "contracts": "Offline manifests; PEFT provider artifact metadata",
+    "output": "One reproducible pilot result or recorded blocked feasibility",
+    "tests": "Peak VRAM/resource log; split audit; adapter/base revision IDs"
+  },
+  {
+    "id": "T39",
+    "week": "FYP-II",
+    "feature": "F1",
+    "days": 2,
+    "pre": [
+      "T38"
+    ],
+    "modules": "generation/adapted provider",
+    "objective": "Load one accepted adapter into existing provider seam with bounded inference and provenance; no retraining inside API.",
+    "contracts": "E21 mode=adapted; candidates",
+    "output": "Adapted route only if pilot/artifact valid",
+    "tests": "AT-F1-02/03/05 with actual adapter; disabled state otherwise"
+  },
+  {
+    "id": "T40",
+    "week": "FYP-II",
+    "feature": "F1",
+    "days": 2,
+    "pre": [
+      "T39",
+      "T29"
+    ],
+    "modules": "research/evaluation runner and records",
+    "objective": "Evaluate one fixed paired batch across retrieval/prompted/adapted and raw/repaired outputs; report failures/time/VRAM and actual sample count. Repeat as separately estimated tickets for larger batches.",
+    "contracts": "Held-out manifest; NFR-OTH-02/03",
+    "output": "Auditable comparative batch results",
+    "tests": "Same briefs/splits/protocol across methods; no assumed 100-case completion"
+  },
+  {
+    "id": "T41",
+    "week": "FYP-II",
+    "feature": "F1",
+    "days": 2,
+    "pre": [
+      "T40"
+    ],
+    "modules": "review protocol; documentation",
+    "objective": "Conduct one scheduled reviewer batch with fixed correction-time protocol and consent/access evidence; report uncertainty and actual count.",
+    "contracts": "Reviewer forms; evaluation manifest",
+    "output": "Reviewer evidence if access exists; pending dependency otherwise",
+    "tests": "No invented assessments or time-saving result"
+  },
+  {
+    "id": "T42",
+    "week": "FYP-II",
+    "feature": "F9",
+    "days": 2,
+    "pre": [
+      "T25"
+    ],
+    "modules": "ifc adapter/verification",
+    "objective": "Add one prioritized missing semantic/property relationship or supported geometry case, preserving IFC4/revision contracts.",
+    "contracts": "E31/E34; artifacts",
+    "output": "One verified IFC enhancement",
+    "tests": "AT-F9-01–04 plus new targeted re-import fixture"
+  },
+  {
+    "id": "T43",
+    "week": "FYP-II",
+    "feature": "QTY",
+    "days": 2,
+    "pre": [
+      "T21"
+    ],
+    "modules": "rate curation; quantity pricing; UI",
+    "objective": "Verify one small local rate set, encode exact specification/units/date/source, apply decimal pricing and expose unpriced exclusions.",
+    "contracts": "E39/E32/E33; rate_sets/quantity_reports",
+    "output": "Traceable limited real pricing",
+    "tests": "AT-QTY-02/03/04; incompatible units rejected"
+  },
+  {
+    "id": "T44",
+    "week": "FYP-II",
+    "feature": "F2",
+    "days": 2,
+    "pre": [
+      "T14",
+      "T11"
+    ],
+    "modules": "TraceImportDialog/TraceCanvas; artifacts M005",
+    "objective": "Implement private PNG/JPEG reference upload, calibration preview and manual trace-to-grid; no automatic image interpretation.",
+    "contracts": "E41/E42/E18; trace_assets",
+    "output": "Calibrated structured visual-input workflow",
+    "tests": "AT-F2-04; file/scale/path/ownership negative tests"
+  },
+  {
+    "id": "T45",
+    "week": "FYP-II",
+    "feature": "F6",
+    "days": 2,
+    "pre": [
+      "T23"
+    ],
+    "modules": "ThreeDViewport",
+    "objective": "Add one measured visualization usability improvement after correctness gate; preserve shared geometry and camera separation.",
+    "contracts": "E30; Scene",
+    "output": "Verified incremental 3D enhancement",
+    "tests": "AT-F6-01–03; record update latency on tested hardware"
+  },
+  {
+    "id": "T46",
+    "week": "FYP-II",
+    "feature": "REV",
+    "days": 2,
+    "pre": [
+      "T35",
+      "T37",
+      "T40",
+      "T42",
+      "T43",
+      "T44",
+      "T48"
+    ],
+    "modules": "integration; final thesis evidence",
+    "objective": "Integrate admitted advanced slices and rerun complete revision→outputs consistency; document remaining committed gaps and optional extensions.",
+    "contracts": "All implemented contracts; final migration set",
+    "output": "FYP-II integration/research handoff and evidence",
+    "tests": "Full end-to-end, restore, provenance and scope audit"
+  },
+  {
+    "id": "T47",
+    "week": "FYP-II",
+    "feature": "F4",
+    "days": 2,
+    "pre": [
+      "T24",
+      "T14",
+      "T15",
+      "T19"
+    ],
+    "modules": "repair/partition adapter; geometry fixtures",
+    "objective": "Implement exactly the C7 two-room single-partition repair model: exterior fixed, movable full-span partition with its openings, adjacent clear room faces recomputed, all original hard constraints revalidated.",
+    "contracts": "E27/E28/E24; Repair.changes before/after snapshots; repair_runs/candidates",
+    "output": "Bounded house-fabric repair candidate retaining valid wall/door relationships",
+    "tests": "Valid vertical/horizontal split fixtures; locks/max displacement/door crossing/infeasible cases; AT-F4-01–04"
+  },
+  {
+    "id": "T48",
+    "week": "FYP-II",
+    "feature": "F4",
+    "days": 1,
+    "pre": [
+      "T47",
+      "T16",
+      "T21",
+      "T25"
+    ],
+    "modules": "RepairPanel; regression/IFC/quantity fixtures",
+    "objective": "Display before/after room resizing and wall/opening updates; integrate partition repair adoption and verify revision measurements/IFC/quantities follow changed geometry.",
+    "contracts": "E27/E24/E29/E31/E32; canonical revision",
+    "output": "Real house repair integrated with downstream views/reports",
+    "tests": "No head change before approval; stale repair cannot adopt; room areas/wall voids/IFC match accepted repaired revision"
+  }
+]

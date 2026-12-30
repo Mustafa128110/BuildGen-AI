@@ -1,0 +1,754 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://buildgen.local/contracts/geometry-v1.json",
+  "$ref": "#/$defs/Geometry",
+  "$defs": {
+    "Geometry": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "parent_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "units": {
+          "const": "mm"
+        },
+        "grid_mm": {
+          "const": 10
+        },
+        "coordinate_system": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "const": "plot_south_west"
+            },
+            "x": {
+              "const": "east"
+            },
+            "y": {
+              "const": "north"
+            }
+          },
+          "required": [
+            "origin",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "storey": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "const": 0
+            },
+            "elevation_mm": {
+              "const": 0
+            },
+            "height_mm": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 5000
+            },
+            "slab_thickness_mm": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 500
+            }
+          },
+          "required": [
+            "index",
+            "elevation_mm",
+            "height_mm",
+            "slab_thickness_mm"
+          ],
+          "additionalProperties": false
+        },
+        "plot": {
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              },
+              "minItems": 5,
+              "maxItems": 65
+            }
+          },
+          "required": [
+            "ring"
+          ],
+          "additionalProperties": false
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "requirement_room_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bedroom",
+                  "living",
+                  "kitchen",
+                  "bathroom",
+                  "corridor",
+                  "dining",
+                  "store",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "ring": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Point"
+                },
+                "minItems": 5,
+                "maxItems": 65
+              }
+            },
+            "required": [
+              "id",
+              "requirement_room_id",
+              "type",
+              "label",
+              "ring"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "start": {
+                "$ref": "#/$defs/Point"
+              },
+              "end": {
+                "$ref": "#/$defs/Point"
+              },
+              "thickness_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "id",
+              "start",
+              "end",
+              "thickness_mm"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "wall_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "window"
+                ]
+              },
+              "offset_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "width_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 5000
+              },
+              "sill_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4000
+              },
+              "height_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 4000
+              },
+              "connects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "id",
+              "wall_id",
+              "kind",
+              "offset_mm",
+              "width_mm",
+              "sill_mm",
+              "height_mm",
+              "connects"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "required_adjacencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "room_a": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "room_b": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "wall",
+                      "door"
+                    ]
+                  },
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "hard",
+                      "soft"
+                    ]
+                  }
+                },
+                "required": [
+                  "room_a",
+                  "room_b",
+                  "relation",
+                  "strength"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 200
+            },
+            "locked_element_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "minItems": 0,
+              "maxItems": 300
+            }
+          },
+          "required": [
+            "required_adjacencies",
+            "locked_element_ids"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "authored_fixture",
+                "manual",
+                "traced",
+                "retrieval",
+                "prompted",
+                "adapted",
+                "repair"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "dataset_release": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calibration": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "asset_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pixel_a": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "pixel_b": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "known_distance_mm": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 100000
+                    },
+                    "confirmed_by_user": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "asset_id",
+                    "pixel_a",
+                    "pixel_b",
+                    "known_distance_mm",
+                    "confirmed_by_user"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reference",
+            "dataset_release",
+            "model_id",
+            "model_version",
+            "seed",
+            "calibration"
+          ],
+          "additionalProperties": false
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision_id",
+        "plan_id",
+        "parent_revision_id",
+        "requirements_version_id",
+        "units",
+        "grid_mm",
+        "coordinate_system",
+        "storey",
+        "plot",
+        "rooms",
+        "walls",
+        "openings",
+        "constraints",
+        "source",
+        "created_at",
+        "created_by"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": false
+    },
+    "RequirementsPayload": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "plot": {
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              },
+              "minItems": 5,
+              "maxItems": 65
+            }
+          },
+          "required": [
+            "ring"
+          ],
+          "additionalProperties": false
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bedroom",
+                  "living",
+                  "kitchen",
+                  "bathroom",
+                  "corridor",
+                  "dining",
+                  "store",
+                  "other"
+                ]
+              },
+              "min_width_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "min_depth_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_width_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_depth_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "min_area_mm2": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 10000000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_area_mm2": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 10000000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "min_width_mm",
+              "min_depth_mm",
+              "max_width_mm",
+              "max_depth_mm",
+              "min_area_mm2",
+              "max_area_mm2"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "adjacencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "room_a": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "room_b": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "wall",
+                  "door"
+                ]
+              },
+              "strength": {
+                "type": "string",
+                "enum": [
+                  "hard",
+                  "soft"
+                ]
+              }
+            },
+            "required": [
+              "room_a",
+              "room_b",
+              "relation",
+              "strength"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "orientation_note": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "orientation_note"
+          ],
+          "additionalProperties": false
+        },
+        "storeys": {
+          "const": 1
+        },
+        "jurisdiction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plot_category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "brief",
+        "plot",
+        "rooms",
+        "adjacencies",
+        "preferences",
+        "storeys",
+        "jurisdiction",
+        "plot_category"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

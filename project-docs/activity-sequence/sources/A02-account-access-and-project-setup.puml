@@ -1,0 +1,85 @@
+@startuml A02-account-access-and-project-setup
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A02  Account access and project setup
+caption Planned design: Planned foundation
+
+|Residential designer|
+start
+if (New account?) then (Yes)
+  :Submit registration details;
+  |BuildGen|
+  if (Valid and email available?) then (Yes)
+    :Store account and profile; return 201;
+  else (No)
+    :Show validation / duplicate-email error;
+    stop
+  endif
+endif
+|BuildGen|
+if (Valid existing session?) then (Yes)
+  :Restore session and CSRF token;
+else (No)
+  |Residential designer|
+  :Enter credentials;
+  |BuildGen|
+  if (Credentials accepted within rate limit?) then (Yes)
+    :Rotate session; issue HttpOnly cookie;
+  else (No)
+    :Show generic failure / rate-limit response;
+    stop
+  endif
+endif
+:List projects owned by signed-in account;
+|Residential designer|
+if (Project action?) then (Create)
+  :Enter project details;
+  |BuildGen|
+  :Create owned project and an empty plan;
+else (Open existing)
+  |BuildGen|
+  :Resolve project ownership; load project;
+endif
+|Residential designer|
+if (Delete project?) then (Yes)
+  :Review deletion and confirm;
+  |BuildGen|
+  if (Owner and project version match?) then (Yes)
+    :Delete aggregate metadata;\nprivate bytes eligible for cleanup;
+  else (No)
+    :Return 404 / 409; retain project;
+  endif
+else (No)
+  :Open project workspace;
+endif
+stop
+
+@enduml

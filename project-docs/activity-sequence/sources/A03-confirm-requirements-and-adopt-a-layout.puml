@@ -1,0 +1,89 @@
+@startuml A03-confirm-requirements-and-adopt-a-layout
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A03  Confirm requirements and adopt a layout
+caption Planned design: FYP-I prompted generation + retrieval fallback
+
+|Residential designer|
+start
+:Open owned project; enter design brief;
+if (Interpret natural language?) then (Yes)
+  |BuildGen|
+  :Propose editable requirements (E43);\nmark unknown fields; do not confirm;
+endif
+|Residential designer|
+:Review plot, room instances, bounds\nand adjacency; confirm fields;
+|BuildGen|
+if (Valid fields and previous version matches?) then (Yes)
+  :Persist immutable requirements version (E12);
+else (No)
+  :Return 422 / 409; retain entered fields;
+  stop
+endif
+:Ensure owned plan exists (E15 if needed);
+|Residential designer|
+:Choose prompted generation or explicit retrieval;
+repeat
+  |BuildGen|
+  :Run selected provider and common checks (E21);\nno automatic substitution of retrieval for AI;
+  if (Structurally valid candidate returned?) then (Yes)
+    :Store candidate, checks and truthful method / source;
+  else (No)
+    :Show provider failure; no head change;
+    if (Prompted generation unavailable or failed?) then (Yes)
+      :Offer separate labelled retrieval fallback;
+    else (Retrieval failed)
+      :Show no compatible plan / retrieval error;
+      stop
+    endif
+  endif
+  |Residential designer|
+repeat while (No candidate and offered retrieval selected?) is (Yes) not (No)
+if (Candidate available?) then (Yes)
+  :Review geometry, source and failed / unknown checks;
+else (No)
+  :Retain current saved plan;
+  stop
+endif
+if (Adopt and acknowledge issues where permitted?) then (Yes)
+  |BuildGen|
+  if (Schema, adoption rules and expected head valid?) then (Yes)
+    :Atomically insert revision and move head (E24);
+    :Show saved revision; keep old history;
+  else (No)
+    :Return 409 / 422; retain candidate;
+  endif
+else (No)
+  :Keep candidate without changing saved plan;
+endif
+stop
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml A10-generate-compare-and-choose-alternatives
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A10  Generate, compare and choose alternatives
+caption Planned design: FYP-I two-candidate preview; full FYP-II
+
+|Residential designer|
+start
+:Choose confirmed requirements, modes, count and seed;\nFYP-I demo compares two candidates; full set in FYP-II;
+|BuildGen|
+:Authorize plan and requirements;
+:Run selected bounded providers within total deadline;
+if (Usable structurally valid candidates returned?) then (Yes)
+  :Run common checks; remove duplicate geometry hashes;
+  :Compute comparable metrics; unknown stays unknown;
+  :Persist alternative set, candidates and members (E37);\nretain missing-candidate / provider failures;
+else (No)
+  :Show no usable result / unavailable / timeout;\nno head change;
+  stop
+endif
+|Residential designer|
+:Compare source, geometry, hard checks and metrics;
+if (Choose candidate to adopt?) then (Yes)
+  |BuildGen|
+  if (Adoption gates and expected head match?) then (Yes)
+    :Create revision through shared writer (E24);\nretain alternatives and old revisions;
+  else (No)
+    :Return 409 / 422; retain comparison;
+  endif
+else (No)
+  :Keep comparison; do not change saved plan;
+endif
+stop
+
+@enduml

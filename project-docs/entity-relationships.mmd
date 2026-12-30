@@ -1,0 +1,24 @@
+erDiagram
+ ACCOUNTS ||--|| PROFILES : has
+ ACCOUNTS ||--o{ SESSIONS : authenticates
+ ACCOUNTS ||--o{ PROJECTS : owns
+ PROJECTS ||--o{ REQUIREMENTS_VERSIONS : confirms
+ PROJECTS ||--o{ FLOOR_PLANS : contains
+ PROJECTS ||--o{ TRACE_ASSETS : calibrates
+ FLOOR_PLANS ||--o{ PLAN_REVISIONS : saves
+ REQUIREMENTS_VERSIONS ||--o{ PLAN_REVISIONS : binds
+ PLAN_REVISIONS o|--o{ PLAN_REVISIONS : parent
+ FLOOR_PLANS o|--o| PLAN_REVISIONS : current_head
+ FLOOR_PLANS ||--o{ CANDIDATES : proposes
+ PLAN_REVISIONS ||--o{ VALIDATION_REPORTS : checked
+ PLAN_REVISIONS ||--o{ REPAIR_RUNS : repaired
+ CANDIDATES o|--o{ REPAIR_RUNS : proposed_result
+ PLAN_REVISIONS ||--o{ ARTIFACTS : exports
+ PLAN_REVISIONS ||--o{ QUANTITY_REPORTS : measures
+ RATE_SETS o|--o{ QUANTITY_REPORTS : prices
+ PLAN_REVISIONS ||--o{ COMPLIANCE_REPORTS : checks
+ RULE_PACKS ||--o{ COMPLIANCE_REPORTS : applies
+ FLOOR_PLANS ||--o{ ALTERNATIVE_SETS : compares
+ ALTERNATIVE_SETS ||--o{ ALTERNATIVE_MEMBERS : groups
+ CANDIDATES ||--o{ ALTERNATIVE_MEMBERS : includes
+ ACCOUNTS ||--o{ REQUEST_RECEIPTS : deduplicates

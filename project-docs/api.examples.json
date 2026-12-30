@@ -1,0 +1,4273 @@
+[
+  {
+    "id": "E01",
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "purpose": "Create account",
+    "request": "Register",
+    "request_example": {
+      "email": "designer@example.test",
+      "password": "DemonstrationOnly42",
+      "display_name": "Demo Designer"
+    },
+    "response": "User",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "email": "designer@example.test",
+      "display_name": "Demo Designer",
+      "professional_label": null,
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W7",
+    "module": "identity",
+    "db": "insert accounts + profiles atomically",
+    "consumer": "RegisterForm",
+    "deps": "T03",
+    "errors": "409 EMAIL_EXISTS"
+  },
+  {
+    "id": "E02",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "purpose": "Start opaque session",
+    "request": "Login",
+    "request_example": {
+      "email": "designer@example.test",
+      "password": "DemonstrationOnly42"
+    },
+    "response": "Session",
+    "response_example": {
+      "user": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "email": "designer@example.test",
+        "display_name": "Demo Designer",
+        "professional_label": null,
+        "created_at": "2026-10-25T18:00:00Z"
+      },
+      "csrf_token": "example-token-not-a-real-secret-000000",
+      "expires_at": "2026-10-26T02:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "identity",
+    "db": "insert session; rotate any supplied session",
+    "consumer": "LoginForm",
+    "deps": "T03",
+    "errors": "401 INVALID_CREDENTIALS; 429 RATE_LIMITED"
+  },
+  {
+    "id": "E03",
+    "method": "GET",
+    "path": "/api/v1/auth/session",
+    "purpose": "Restore session and CSRF token",
+    "request": null,
+    "request_example": null,
+    "response": "Session",
+    "response_example": {
+      "user": {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "email": "designer@example.test",
+        "display_name": "Demo Designer",
+        "professional_label": null,
+        "created_at": "2026-10-25T18:00:00Z"
+      },
+      "csrf_token": "example-token-not-a-real-secret-000000",
+      "expires_at": "2026-10-26T02:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "identity",
+    "db": "read valid session/profile",
+    "consumer": "AuthProvider",
+    "deps": "T03",
+    "errors": "401 SESSION_EXPIRED"
+  },
+  {
+    "id": "E04",
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "purpose": "Revoke session",
+    "request": null,
+    "request_example": null,
+    "response": null,
+    "response_example": null,
+    "status": 204,
+    "week": "W7",
+    "module": "identity",
+    "db": "delete current session; expire cookie",
+    "consumer": "AccountMenu",
+    "deps": "T03",
+    "errors": ""
+  },
+  {
+    "id": "E05",
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "purpose": "Read own profile",
+    "request": null,
+    "request_example": null,
+    "response": "User",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "email": "designer@example.test",
+      "display_name": "Demo Designer",
+      "professional_label": null,
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "identity",
+    "db": "read accounts/profiles",
+    "consumer": "ProfilePage",
+    "deps": "T03",
+    "errors": ""
+  },
+  {
+    "id": "E06",
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
+    "purpose": "Edit profile",
+    "request": "ProfilePatch",
+    "request_example": {
+      "display_name": "Updated Designer",
+      "professional_label": "Student"
+    },
+    "response": "User",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "email": "designer@example.test",
+      "display_name": "Updated Designer",
+      "professional_label": "Student",
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "identity",
+    "db": "update profiles",
+    "consumer": "ProfileForm",
+    "deps": "T04",
+    "errors": ""
+  },
+  {
+    "id": "E07",
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "purpose": "Create owned project",
+    "request": "ProjectCreate",
+    "request_example": {
+      "name": "Karachi Concept",
+      "description": "Academic demonstration"
+    },
+    "response": "Project",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Karachi Concept",
+      "description": "Academic demonstration",
+      "version": 1,
+      "created_at": "2026-10-25T18:00:00Z",
+      "updated_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W7",
+    "module": "projects",
+    "db": "insert projects owner=session user",
+    "consumer": "NewProjectDialog",
+    "deps": "T05",
+    "errors": ""
+  },
+  {
+    "id": "E08",
+    "method": "GET",
+    "path": "/api/v1/projects",
+    "purpose": "List own projects",
+    "request": null,
+    "request_example": null,
+    "response": "ProjectPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "name": "Karachi Concept",
+          "description": "Academic demonstration",
+          "version": 1,
+          "created_at": "2026-10-25T18:00:00Z",
+          "updated_at": "2026-10-25T18:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "projects",
+    "db": "read projects by owner",
+    "consumer": "Dashboard",
+    "deps": "T05",
+    "errors": ""
+  },
+  {
+    "id": "E09",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}",
+    "purpose": "Open project",
+    "request": null,
+    "request_example": null,
+    "response": "Project",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Karachi Concept",
+      "description": "Academic demonstration",
+      "version": 1,
+      "created_at": "2026-10-25T18:00:00Z",
+      "updated_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "projects",
+    "db": "read owned project",
+    "consumer": "ProjectPage",
+    "deps": "T05",
+    "errors": ""
+  },
+  {
+    "id": "E10",
+    "method": "PATCH",
+    "path": "/api/v1/projects/{project_id}",
+    "purpose": "Rename or edit project",
+    "request": "ProjectPatch",
+    "request_example": {
+      "expected_version": 1,
+      "name": "Revised concept"
+    },
+    "response": "Project",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Revised concept",
+      "description": "Academic demonstration",
+      "version": 2,
+      "created_at": "2026-10-25T18:00:00Z",
+      "updated_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "projects",
+    "db": "CAS update projects.version",
+    "consumer": "ProjectSettings",
+    "deps": "T05",
+    "errors": "409 VERSION_CONFLICT"
+  },
+  {
+    "id": "E11",
+    "method": "DELETE",
+    "path": "/api/v1/projects/{project_id}",
+    "purpose": "Delete owned project and children",
+    "request": null,
+    "request_example": null,
+    "response": null,
+    "response_example": null,
+    "status": 204,
+    "week": "W7",
+    "module": "projects",
+    "db": "delete project cascade; artifacts become GC candidates",
+    "consumer": "ProjectSettings",
+    "deps": "T05",
+    "errors": "409 VERSION_CONFLICT; requires If-Match project version"
+  },
+  {
+    "id": "E12",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/requirements",
+    "purpose": "Create immutable confirmed requirements",
+    "request": "RequirementsCreate",
+    "request_example": {
+      "expected_previous_id": null,
+      "payload": {
+        "schema_version": "1.0",
+        "brief": "A one-bedroom concept with living room and a connecting door.",
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "need1",
+            "type": "living",
+            "min_width_mm": 4000,
+            "min_depth_mm": 4000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 16000000,
+            "max_area_mm2": null
+          },
+          {
+            "id": "need2",
+            "type": "bedroom",
+            "min_width_mm": 3000,
+            "min_depth_mm": 3000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 9000000,
+            "max_area_mm2": null
+          }
+        ],
+        "adjacencies": [
+          {
+            "room_a": "need1",
+            "room_b": "need2",
+            "relation": "door",
+            "strength": "hard"
+          }
+        ],
+        "preferences": {
+          "orientation_note": "No additional preference"
+        },
+        "storeys": 1,
+        "jurisdiction": null,
+        "plot_category": null
+      }
+    },
+    "response": "RequirementsVersion",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "payload": {
+        "schema_version": "1.0",
+        "brief": "A one-bedroom concept with living room and a connecting door.",
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "need1",
+            "type": "living",
+            "min_width_mm": 4000,
+            "min_depth_mm": 4000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 16000000,
+            "max_area_mm2": null
+          },
+          {
+            "id": "need2",
+            "type": "bedroom",
+            "min_width_mm": 3000,
+            "min_depth_mm": 3000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 9000000,
+            "max_area_mm2": null
+          }
+        ],
+        "adjacencies": [
+          {
+            "room_a": "need1",
+            "room_b": "need2",
+            "relation": "door",
+            "strength": "hard"
+          }
+        ],
+        "preferences": {
+          "orientation_note": "No additional preference"
+        },
+        "storeys": 1,
+        "jurisdiction": null,
+        "plot_category": null
+      },
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W10",
+    "module": "requirements",
+    "db": "lock project; insert next requirements version",
+    "consumer": "RequirementsForm",
+    "deps": "T10",
+    "errors": "409 REQUIREMENTS_CONFLICT"
+  },
+  {
+    "id": "E13",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/requirements",
+    "purpose": "List requirement versions",
+    "request": null,
+    "request_example": null,
+    "response": "RequirementsVersionPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "project_id": "00000000-0000-4000-8000-000000000001",
+          "version": 1,
+          "payload": {
+            "schema_version": "1.0",
+            "brief": "A one-bedroom concept with living room and a connecting door.",
+            "plot": {
+              "ring": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  8000
+                ],
+                [
+                  0,
+                  8000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "rooms": [
+              {
+                "id": "need1",
+                "type": "living",
+                "min_width_mm": 4000,
+                "min_depth_mm": 4000,
+                "max_width_mm": null,
+                "max_depth_mm": null,
+                "min_area_mm2": 16000000,
+                "max_area_mm2": null
+              },
+              {
+                "id": "need2",
+                "type": "bedroom",
+                "min_width_mm": 3000,
+                "min_depth_mm": 3000,
+                "max_width_mm": null,
+                "max_depth_mm": null,
+                "min_area_mm2": 9000000,
+                "max_area_mm2": null
+              }
+            ],
+            "adjacencies": [
+              {
+                "room_a": "need1",
+                "room_b": "need2",
+                "relation": "door",
+                "strength": "hard"
+              }
+            ],
+            "preferences": {
+              "orientation_note": "No additional preference"
+            },
+            "storeys": 1,
+            "jurisdiction": null,
+            "plot_category": null
+          },
+          "created_at": "2026-10-25T18:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "requirements",
+    "db": "read requirements_versions",
+    "consumer": "RequirementsHistory",
+    "deps": "T10",
+    "errors": ""
+  },
+  {
+    "id": "E14",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/requirements/{requirements_id}",
+    "purpose": "Read exact requirements version",
+    "request": null,
+    "request_example": null,
+    "response": "RequirementsVersion",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "payload": {
+        "schema_version": "1.0",
+        "brief": "A one-bedroom concept with living room and a connecting door.",
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "need1",
+            "type": "living",
+            "min_width_mm": 4000,
+            "min_depth_mm": 4000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 16000000,
+            "max_area_mm2": null
+          },
+          {
+            "id": "need2",
+            "type": "bedroom",
+            "min_width_mm": 3000,
+            "min_depth_mm": 3000,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": 9000000,
+            "max_area_mm2": null
+          }
+        ],
+        "adjacencies": [
+          {
+            "room_a": "need1",
+            "room_b": "need2",
+            "relation": "door",
+            "strength": "hard"
+          }
+        ],
+        "preferences": {
+          "orientation_note": "No additional preference"
+        },
+        "storeys": 1,
+        "jurisdiction": null,
+        "plot_category": null
+      },
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "requirements",
+    "db": "read requirements_versions",
+    "consumer": "RequirementsForm",
+    "deps": "T10",
+    "errors": ""
+  },
+  {
+    "id": "E15",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans",
+    "purpose": "Create empty plan",
+    "request": "PlanCreate",
+    "request_example": {
+      "name": "Ground floor"
+    },
+    "response": "Plan",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "name": "Ground floor",
+      "current_revision_id": null,
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W10",
+    "module": "revisions",
+    "db": "insert floor_plans with null head",
+    "consumer": "ProjectPage",
+    "deps": "T11",
+    "errors": ""
+  },
+  {
+    "id": "E16",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans",
+    "purpose": "List plans",
+    "request": null,
+    "request_example": null,
+    "response": "PlanPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000004",
+          "project_id": "00000000-0000-4000-8000-000000000001",
+          "name": "Ground floor",
+          "current_revision_id": null,
+          "created_at": "2026-10-25T18:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "revisions",
+    "db": "read floor_plans",
+    "consumer": "ProjectPage",
+    "deps": "T11",
+    "errors": ""
+  },
+  {
+    "id": "E17",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}",
+    "purpose": "Read plan head pointer",
+    "request": null,
+    "request_example": null,
+    "response": "Plan",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "name": "Ground floor",
+      "current_revision_id": "00000000-0000-4000-8000-000000000002",
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "revisions",
+    "db": "read floor_plans",
+    "consumer": "EditorShell",
+    "deps": "T11",
+    "errors": ""
+  },
+  {
+    "id": "E18",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions",
+    "purpose": "Save authored or edited revision",
+    "request": "RevisionCreate",
+    "request_example": {
+      "expected_current_revision_id": null,
+      "geometry": {
+        "schema_version": "1.0",
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        }
+      },
+      "note": "Initial authored concept"
+    },
+    "response": "Revision",
+    "response_example": {
+      "summary": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "sequence": 1,
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "created_at": "2026-10-25T18:00:00Z",
+        "note": "Initial authored concept"
+      },
+      "geometry": {
+        "schema_version": "1.0",
+        "revision_id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        },
+        "created_at": "2026-10-25T18:00:00Z",
+        "created_by": "00000000-0000-4000-8000-000000000011"
+      }
+    },
+    "status": 201,
+    "week": "W10",
+    "module": "revisions",
+    "db": "lock plan; insert plan_revisions; update head; immutable content",
+    "consumer": "SaveButton",
+    "deps": "T11",
+    "errors": "409 REVISION_CONFLICT; 422 SCHEMA_INVALID"
+  },
+  {
+    "id": "E19",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions",
+    "purpose": "List revision summaries",
+    "request": null,
+    "request_example": null,
+    "response": "RevisionSummaryPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "plan_id": "00000000-0000-4000-8000-000000000004",
+          "sequence": 1,
+          "parent_revision_id": null,
+          "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+          "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "created_at": "2026-10-25T18:00:00Z",
+          "note": "Initial authored concept"
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "revisions",
+    "db": "read plan_revisions",
+    "consumer": "RevisionHistory",
+    "deps": "T11",
+    "errors": ""
+  },
+  {
+    "id": "E20",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}",
+    "purpose": "Load exact revision",
+    "request": null,
+    "request_example": null,
+    "response": "Revision",
+    "response_example": {
+      "summary": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "sequence": 1,
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "created_at": "2026-10-25T18:00:00Z",
+        "note": "Initial authored concept"
+      },
+      "geometry": {
+        "schema_version": "1.0",
+        "revision_id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        },
+        "created_at": "2026-10-25T18:00:00Z",
+        "created_by": "00000000-0000-4000-8000-000000000011"
+      }
+    },
+    "status": 200,
+    "week": "W10",
+    "module": "revisions",
+    "db": "read immutable plan_revisions",
+    "consumer": "EditorShell",
+    "deps": "T11",
+    "errors": ""
+  },
+  {
+    "id": "E21",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/candidates",
+    "purpose": "Retrieve or generate one candidate",
+    "request": "CandidateCreate",
+    "request_example": {
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "base_revision_id": null,
+      "mode": "retrieval",
+      "seed": 1
+    },
+    "response": "Candidate",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "plan_id": "00000000-0000-4000-8000-000000000004",
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "base_revision_id": null,
+      "mode": "retrieval",
+      "seed": 1,
+      "geometry": {
+        "schema_version": "1.0",
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        }
+      },
+      "schema_valid": true,
+      "provider_version": "retrieval-v1",
+      "validator_version": "geom-v1",
+      "checks": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "source_reference": "fixture-two-room-v1",
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "retrieval W12; prompted W13 gate; adapted FYP-II",
+    "module": "generation",
+    "db": "insert candidate on structurally valid output including check snapshot; 422 invalid output makes no domain write; head unchanged",
+    "consumer": "GeneratePanel",
+    "deps": "T18",
+    "errors": "409 PROVIDER_BUSY; 422 MODEL_OUTPUT_INVALID; 503 MODEL_UNAVAILABLE; 504 GENERATION_TIMEOUT"
+  },
+  {
+    "id": "E22",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/candidates",
+    "purpose": "List candidates",
+    "request": null,
+    "request_example": null,
+    "response": "CandidatePage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000005",
+          "plan_id": "00000000-0000-4000-8000-000000000004",
+          "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+          "base_revision_id": null,
+          "mode": "retrieval",
+          "seed": 1,
+          "geometry": {
+            "schema_version": "1.0",
+            "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+            "units": "mm",
+            "grid_mm": 10,
+            "coordinate_system": {
+              "origin": "plot_south_west",
+              "x": "east",
+              "y": "north"
+            },
+            "storey": {
+              "index": 0,
+              "elevation_mm": 0,
+              "height_mm": 3000,
+              "slab_thickness_mm": 150
+            },
+            "plot": {
+              "ring": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  10000,
+                  0
+                ],
+                [
+                  10000,
+                  8000
+                ],
+                [
+                  0,
+                  8000
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "rooms": [
+              {
+                "id": "r1",
+                "requirement_room_id": "need1",
+                "type": "living",
+                "label": "Living",
+                "ring": [
+                  [
+                    200,
+                    200
+                  ],
+                  [
+                    4800,
+                    200
+                  ],
+                  [
+                    4800,
+                    7800
+                  ],
+                  [
+                    200,
+                    7800
+                  ],
+                  [
+                    200,
+                    200
+                  ]
+                ]
+              },
+              {
+                "id": "r2",
+                "requirement_room_id": "need2",
+                "type": "bedroom",
+                "label": "Bedroom",
+                "ring": [
+                  [
+                    5000,
+                    200
+                  ],
+                  [
+                    9800,
+                    200
+                  ],
+                  [
+                    9800,
+                    7800
+                  ],
+                  [
+                    5000,
+                    7800
+                  ],
+                  [
+                    5000,
+                    200
+                  ]
+                ]
+              }
+            ],
+            "walls": [
+              {
+                "id": "w1",
+                "start": [
+                  100,
+                  100
+                ],
+                "end": [
+                  9900,
+                  100
+                ],
+                "thickness_mm": 200
+              },
+              {
+                "id": "w2",
+                "start": [
+                  9900,
+                  100
+                ],
+                "end": [
+                  9900,
+                  7900
+                ],
+                "thickness_mm": 200
+              },
+              {
+                "id": "w3",
+                "start": [
+                  9900,
+                  7900
+                ],
+                "end": [
+                  100,
+                  7900
+                ],
+                "thickness_mm": 200
+              },
+              {
+                "id": "w4",
+                "start": [
+                  100,
+                  7900
+                ],
+                "end": [
+                  100,
+                  100
+                ],
+                "thickness_mm": 200
+              },
+              {
+                "id": "w5",
+                "start": [
+                  4900,
+                  100
+                ],
+                "end": [
+                  4900,
+                  7900
+                ],
+                "thickness_mm": 200
+              }
+            ],
+            "openings": [
+              {
+                "id": "o1",
+                "wall_id": "w1",
+                "kind": "door",
+                "offset_mm": 1000,
+                "width_mm": 900,
+                "sill_mm": 0,
+                "height_mm": 2100,
+                "connects": [
+                  "exterior",
+                  "r1"
+                ]
+              },
+              {
+                "id": "o2",
+                "wall_id": "w5",
+                "kind": "door",
+                "offset_mm": 2000,
+                "width_mm": 900,
+                "sill_mm": 0,
+                "height_mm": 2100,
+                "connects": [
+                  "r1",
+                  "r2"
+                ]
+              }
+            ],
+            "constraints": {
+              "required_adjacencies": [
+                {
+                  "room_a": "need1",
+                  "room_b": "need2",
+                  "relation": "door",
+                  "strength": "hard"
+                }
+              ],
+              "locked_element_ids": []
+            },
+            "source": {
+              "kind": "authored_fixture",
+              "reference": "fixture-two-room-v1",
+              "dataset_release": null,
+              "model_id": null,
+              "model_version": null,
+              "seed": null,
+              "calibration": null
+            }
+          },
+          "schema_valid": true,
+          "provider_version": "retrieval-v1",
+          "validator_version": "geom-v1",
+          "checks": [
+            {
+              "code": "schema_valid",
+              "status": "pass",
+              "element_ids": [],
+              "message": "Schema and reference integrity match.",
+              "evidence": {
+                "schema_version": "1.0"
+              }
+            },
+            {
+              "code": "polygon_valid",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Plot and room rings are simple.",
+              "evidence": {}
+            },
+            {
+              "code": "rectilinear",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "All ring edges are axis-aligned.",
+              "evidence": {}
+            },
+            {
+              "code": "plot_containment",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Rooms and wall material lie in plot.",
+              "evidence": {
+                "outside_area_mm2": 0
+              }
+            },
+            {
+              "code": "room_overlap",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Room interiors do not overlap.",
+              "evidence": {
+                "overlap_area_mm2": 0
+              }
+            },
+            {
+              "code": "room_requirements",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Count and room types match.",
+              "evidence": {
+                "matched_count": 2
+              }
+            },
+            {
+              "code": "dimension_bounds",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Confirmed clear bounds are met.",
+              "evidence": {
+                "area_mm2": [
+                  34960000,
+                  36480000
+                ]
+              }
+            },
+            {
+              "code": "wall_consistency",
+              "status": "pass",
+              "element_ids": [
+                "w1",
+                "w2",
+                "w3",
+                "w4",
+                "w5"
+              ],
+              "message": "Room clear faces align with wall faces.",
+              "evidence": {}
+            },
+            {
+              "code": "opening_valid",
+              "status": "pass",
+              "element_ids": [
+                "o1",
+                "o2"
+              ],
+              "message": "Door cuts and connects agree with geometry.",
+              "evidence": {}
+            },
+            {
+              "code": "required_adjacency",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Required door relation is represented.",
+              "evidence": {}
+            },
+            {
+              "code": "connectivity",
+              "status": "pass",
+              "element_ids": [
+                "r1",
+                "r2"
+              ],
+              "message": "Both rooms reachable from exterior.",
+              "evidence": {
+                "reachable_room_ids": [
+                  "r1",
+                  "r2"
+                ]
+              }
+            }
+          ],
+          "source_reference": "fixture-two-room-v1",
+          "created_at": "2026-10-25T18:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W12",
+    "module": "generation",
+    "db": "read candidates",
+    "consumer": "CandidatePanel",
+    "deps": "T18",
+    "errors": ""
+  },
+  {
+    "id": "E23",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}",
+    "purpose": "Read one candidate",
+    "request": null,
+    "request_example": null,
+    "response": "Candidate",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "plan_id": "00000000-0000-4000-8000-000000000004",
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "base_revision_id": null,
+      "mode": "retrieval",
+      "seed": 1,
+      "geometry": {
+        "schema_version": "1.0",
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        }
+      },
+      "schema_valid": true,
+      "provider_version": "retrieval-v1",
+      "validator_version": "geom-v1",
+      "checks": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "source_reference": "fixture-two-room-v1",
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W12",
+    "module": "generation",
+    "db": "read candidate",
+    "consumer": "CandidatePreview",
+    "deps": "T18",
+    "errors": ""
+  },
+  {
+    "id": "E24",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}/adopt",
+    "purpose": "Approve candidate as new revision",
+    "request": "Adopt",
+    "request_example": {
+      "expected_current_revision_id": null,
+      "acknowledge_failed_checks": false,
+      "note": "Adopt retrieved concept"
+    },
+    "response": "Revision",
+    "response_example": {
+      "summary": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "sequence": 1,
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "created_at": "2026-10-25T18:00:00Z",
+        "note": "Initial authored concept"
+      },
+      "geometry": {
+        "schema_version": "1.0",
+        "revision_id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        },
+        "created_at": "2026-10-25T18:00:00Z",
+        "created_by": "00000000-0000-4000-8000-000000000011"
+      }
+    },
+    "status": 201,
+    "week": "W12",
+    "module": "revisions",
+    "db": "lock plan; insert revision; move head; retain candidate",
+    "consumer": "CandidatePreview",
+    "deps": "T19",
+    "errors": "409 REVISION_CONFLICT; 422 CANDIDATE_UNUSABLE"
+  },
+  {
+    "id": "E25",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations",
+    "purpose": "Validate saved geometry",
+    "request": "ValidateRequest",
+    "request_example": {
+      "validator_version": "geom-v1"
+    },
+    "response": "Validation",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "validator_version": "geom-v1",
+      "overall": "pass",
+      "checks": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W11",
+    "module": "validation",
+    "db": "insert validation_reports",
+    "consumer": "ValidationPanel",
+    "deps": "T15",
+    "errors": "422 INVALID_GEOMETRY_INPUT"
+  },
+  {
+    "id": "E26",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations/{validation_id}",
+    "purpose": "Read stored validation report",
+    "request": null,
+    "request_example": null,
+    "response": "Validation",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "validator_version": "geom-v1",
+      "overall": "pass",
+      "checks": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W11",
+    "module": "validation",
+    "db": "read validation_reports",
+    "consumer": "ValidationPanel",
+    "deps": "T15",
+    "errors": ""
+  },
+  {
+    "id": "E27",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs",
+    "purpose": "Propose bounded repair",
+    "request": "RepairRequest",
+    "request_example": {
+      "locked_element_ids": [],
+      "max_displacement_mm": 500,
+      "time_limit_ms": 3000
+    },
+    "response": "Repair",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "candidate_id": null,
+      "outcome": "unsupported",
+      "solver_version": "repair-v1",
+      "grid_mm": 10,
+      "changes": [],
+      "checks_before": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "checks_after": [],
+      "elapsed_ms": 1
+    },
+    "status": 201,
+    "week": "W13 gate",
+    "module": "repair",
+    "db": "insert repair_runs; insert candidate only on usable solution",
+    "consumer": "RepairPanel",
+    "deps": "T24",
+    "errors": "409 PROVIDER_BUSY; 503 SOLVER_UNAVAILABLE"
+  },
+  {
+    "id": "E28",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs/{repair_id}",
+    "purpose": "Read repair result",
+    "request": null,
+    "request_example": null,
+    "response": "Repair",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "candidate_id": null,
+      "outcome": "unsupported",
+      "solver_version": "repair-v1",
+      "grid_mm": 10,
+      "changes": [],
+      "checks_before": [
+        {
+          "code": "schema_valid",
+          "status": "pass",
+          "element_ids": [],
+          "message": "Schema and reference integrity match.",
+          "evidence": {
+            "schema_version": "1.0"
+          }
+        },
+        {
+          "code": "polygon_valid",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Plot and room rings are simple.",
+          "evidence": {}
+        },
+        {
+          "code": "rectilinear",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "All ring edges are axis-aligned.",
+          "evidence": {}
+        },
+        {
+          "code": "plot_containment",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Rooms and wall material lie in plot.",
+          "evidence": {
+            "outside_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_overlap",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Room interiors do not overlap.",
+          "evidence": {
+            "overlap_area_mm2": 0
+          }
+        },
+        {
+          "code": "room_requirements",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Count and room types match.",
+          "evidence": {
+            "matched_count": 2
+          }
+        },
+        {
+          "code": "dimension_bounds",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Confirmed clear bounds are met.",
+          "evidence": {
+            "area_mm2": [
+              34960000,
+              36480000
+            ]
+          }
+        },
+        {
+          "code": "wall_consistency",
+          "status": "pass",
+          "element_ids": [
+            "w1",
+            "w2",
+            "w3",
+            "w4",
+            "w5"
+          ],
+          "message": "Room clear faces align with wall faces.",
+          "evidence": {}
+        },
+        {
+          "code": "opening_valid",
+          "status": "pass",
+          "element_ids": [
+            "o1",
+            "o2"
+          ],
+          "message": "Door cuts and connects agree with geometry.",
+          "evidence": {}
+        },
+        {
+          "code": "required_adjacency",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Required door relation is represented.",
+          "evidence": {}
+        },
+        {
+          "code": "connectivity",
+          "status": "pass",
+          "element_ids": [
+            "r1",
+            "r2"
+          ],
+          "message": "Both rooms reachable from exterior.",
+          "evidence": {
+            "reachable_room_ids": [
+              "r1",
+              "r2"
+            ]
+          }
+        }
+      ],
+      "checks_after": [],
+      "elapsed_ms": 1
+    },
+    "status": 200,
+    "week": "W13 gate",
+    "module": "repair",
+    "db": "read repair_runs",
+    "consumer": "RepairPanel",
+    "deps": "T24",
+    "errors": ""
+  },
+  {
+    "id": "E29",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/measurements",
+    "purpose": "Get authoritative clear measurements",
+    "request": null,
+    "request_example": null,
+    "response": "Measurement",
+    "response_example": {
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "method_version": "measure-v1",
+      "plot_area_m2": 80,
+      "rooms": [
+        {
+          "room_id": "r1",
+          "area_m2": 34.96,
+          "perimeter_m": 24.4,
+          "width_mm": 4600,
+          "depth_mm": 7600,
+          "dimension_kind": "rectangle_clear"
+        },
+        {
+          "room_id": "r2",
+          "area_m2": 36.48,
+          "perimeter_m": 24.8,
+          "width_mm": 4800,
+          "depth_mm": 7600,
+          "dimension_kind": "rectangle_clear"
+        }
+      ]
+    },
+    "status": 200,
+    "week": "W11",
+    "module": "measurements",
+    "db": "read revision; compute no DB write",
+    "consumer": "MeasurementPanel",
+    "deps": "T16",
+    "errors": "422 GEOMETRY_NOT_MEASURABLE"
+  },
+  {
+    "id": "E30",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/scene",
+    "purpose": "Get revision-bound scene source",
+    "request": null,
+    "request_example": null,
+    "response": "Scene",
+    "response_example": {
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "geometry_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "scene_version": "scene-v1",
+      "units": "mm",
+      "render_units": "m",
+      "geometry": {
+        "schema_version": "1.0",
+        "revision_id": "00000000-0000-4000-8000-000000000002",
+        "plan_id": "00000000-0000-4000-8000-000000000004",
+        "parent_revision_id": null,
+        "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+        "units": "mm",
+        "grid_mm": 10,
+        "coordinate_system": {
+          "origin": "plot_south_west",
+          "x": "east",
+          "y": "north"
+        },
+        "storey": {
+          "index": 0,
+          "elevation_mm": 0,
+          "height_mm": 3000,
+          "slab_thickness_mm": 150
+        },
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "r1",
+            "requirement_room_id": "need1",
+            "type": "living",
+            "label": "Living",
+            "ring": [
+              [
+                200,
+                200
+              ],
+              [
+                4800,
+                200
+              ],
+              [
+                4800,
+                7800
+              ],
+              [
+                200,
+                7800
+              ],
+              [
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "id": "r2",
+            "requirement_room_id": "need2",
+            "type": "bedroom",
+            "label": "Bedroom",
+            "ring": [
+              [
+                5000,
+                200
+              ],
+              [
+                9800,
+                200
+              ],
+              [
+                9800,
+                7800
+              ],
+              [
+                5000,
+                7800
+              ],
+              [
+                5000,
+                200
+              ]
+            ]
+          }
+        ],
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              100,
+              100
+            ],
+            "end": [
+              9900,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w2",
+            "start": [
+              9900,
+              100
+            ],
+            "end": [
+              9900,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w3",
+            "start": [
+              9900,
+              7900
+            ],
+            "end": [
+              100,
+              7900
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w4",
+            "start": [
+              100,
+              7900
+            ],
+            "end": [
+              100,
+              100
+            ],
+            "thickness_mm": 200
+          },
+          {
+            "id": "w5",
+            "start": [
+              4900,
+              100
+            ],
+            "end": [
+              4900,
+              7900
+            ],
+            "thickness_mm": 200
+          }
+        ],
+        "openings": [
+          {
+            "id": "o1",
+            "wall_id": "w1",
+            "kind": "door",
+            "offset_mm": 1000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "exterior",
+              "r1"
+            ]
+          },
+          {
+            "id": "o2",
+            "wall_id": "w5",
+            "kind": "door",
+            "offset_mm": 2000,
+            "width_mm": 900,
+            "sill_mm": 0,
+            "height_mm": 2100,
+            "connects": [
+              "r1",
+              "r2"
+            ]
+          }
+        ],
+        "constraints": {
+          "required_adjacencies": [
+            {
+              "room_a": "need1",
+              "room_b": "need2",
+              "relation": "door",
+              "strength": "hard"
+            }
+          ],
+          "locked_element_ids": []
+        },
+        "source": {
+          "kind": "authored_fixture",
+          "reference": "fixture-two-room-v1",
+          "dataset_release": null,
+          "model_id": null,
+          "model_version": null,
+          "seed": null,
+          "calibration": null
+        },
+        "created_at": "2026-10-25T18:00:00Z",
+        "created_by": "00000000-0000-4000-8000-000000000011"
+      }
+    },
+    "status": 200,
+    "week": "W13 gate",
+    "module": "visualization",
+    "db": "read revision; compute no DB write",
+    "consumer": "ThreeDViewport",
+    "deps": "T23",
+    "errors": "422 GEOMETRY_NOT_RENDERABLE"
+  },
+  {
+    "id": "E31",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/exports/ifc",
+    "purpose": "Create bounded IFC artifact",
+    "request": "IfcRequest",
+    "request_example": {
+      "format": "IFC4",
+      "exporter_version": "ifc-v1"
+    },
+    "response": "Artifact",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "kind": "ifc",
+      "media_type": "application/x-step",
+      "byte_size": 2048,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "download_path": "/api/v1/artifacts/00000000-0000-4000-8000-000000000008/content",
+      "producer_version": "ifc-v1"
+    },
+    "status": 201,
+    "week": "W13 gate",
+    "module": "ifc",
+    "db": "write staged artifact; insert artifacts after verification",
+    "consumer": "ExportMenu",
+    "deps": "T25",
+    "errors": "422 IFC_UNSUPPORTED; 503 EXPORTER_UNAVAILABLE; 504 EXPORT_TIMEOUT"
+  },
+  {
+    "id": "E32",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports",
+    "purpose": "Create preliminary quantities and optional priced report",
+    "request": "QuantityRequest",
+    "request_example": {
+      "rate_set_id": null,
+      "method_version": "qty-v1"
+    },
+    "response": "QuantityReport",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "rate_set_id": null,
+      "method_version": "qty-v1",
+      "currency": "PKR",
+      "items": [
+        {
+          "code": "floor_finish",
+          "quantity": "71.440000",
+          "unit": "m2",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Sum of room clear areas; no waste allowance; finish specification unknown."
+          ]
+        },
+        {
+          "code": "wall_volume_200mm",
+          "quantity": "24.924000",
+          "unit": "m3",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Union wall volume 25.68 m3 minus two disjoint door voids totalling 0.756 m3; masonry specification unknown."
+          ]
+        },
+        {
+          "code": "door_900x2100",
+          "quantity": "2.000000",
+          "unit": "each",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Two 900x2100 mm door openings; door material/specification unknown."
+          ]
+        }
+      ],
+      "partial_total": "0.00",
+      "unpriced_codes": [
+        "floor_finish",
+        "wall_volume_200mm",
+        "door_900x2100"
+      ],
+      "excluded_work": [
+        "MEP",
+        "structure design",
+        "labour unless rate explicitly includes it"
+      ],
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "W12–13",
+    "module": "quantities",
+    "db": "insert quantity_reports snapshot; selected immutable rate set",
+    "consumer": "QuantityPanel",
+    "deps": "T21",
+    "errors": "422 RATE_UNIT_MISMATCH; 422 GEOMETRY_NOT_MEASURABLE"
+  },
+  {
+    "id": "E33",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports/{report_id}",
+    "purpose": "Read historical quantity report",
+    "request": null,
+    "request_example": null,
+    "response": "QuantityReport",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "rate_set_id": null,
+      "method_version": "qty-v1",
+      "currency": "PKR",
+      "items": [
+        {
+          "code": "floor_finish",
+          "quantity": "71.440000",
+          "unit": "m2",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Sum of room clear areas; no waste allowance; finish specification unknown."
+          ]
+        },
+        {
+          "code": "wall_volume_200mm",
+          "quantity": "24.924000",
+          "unit": "m3",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Union wall volume 25.68 m3 minus two disjoint door voids totalling 0.756 m3; masonry specification unknown."
+          ]
+        },
+        {
+          "code": "door_900x2100",
+          "quantity": "2.000000",
+          "unit": "each",
+          "rate": null,
+          "amount": null,
+          "assumptions": [
+            "Two 900x2100 mm door openings; door material/specification unknown."
+          ]
+        }
+      ],
+      "partial_total": "0.00",
+      "unpriced_codes": [
+        "floor_finish",
+        "wall_volume_200mm",
+        "door_900x2100"
+      ],
+      "excluded_work": [
+        "MEP",
+        "structure design",
+        "labour unless rate explicitly includes it"
+      ],
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 200,
+    "week": "W12–13",
+    "module": "quantities",
+    "db": "read quantity_reports",
+    "consumer": "QuantityHistory",
+    "deps": "T21",
+    "errors": ""
+  },
+  {
+    "id": "E34",
+    "method": "GET",
+    "path": "/api/v1/artifacts/{artifact_id}/content",
+    "purpose": "Download authorized artifact bytes",
+    "request": null,
+    "request_example": null,
+    "response": "Binary",
+    "response_example": "IFC STEP bytes; not JSON",
+    "status": 200,
+    "week": "W13 gate",
+    "module": "artifacts",
+    "db": "join artifact to project owner; read private file",
+    "consumer": "ExportMenu",
+    "deps": "T25",
+    "errors": "404 ARTIFACT_NOT_FOUND; 503 ARTIFACT_MISSING"
+  },
+  {
+    "id": "E35",
+    "method": "GET",
+    "path": "/api/v1/rule-packs",
+    "purpose": "List rule pack applicability metadata",
+    "request": null,
+    "request_example": null,
+    "response": "RulePackPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000009",
+          "name": "Unverified example pack",
+          "version": "draft-1",
+          "jurisdiction": "TBD Karachi jurisdiction",
+          "plot_category": "TBD",
+          "regulation_version": "TBD",
+          "status": "draft",
+          "sources": [
+            "Source applicability unresolved"
+          ],
+          "review_reference": null,
+          "rules": []
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "FYP-II",
+    "module": "compliance",
+    "db": "read rule_packs metadata; no activation by end user",
+    "consumer": "CompliancePanel",
+    "deps": "T33",
+    "errors": ""
+  },
+  {
+    "id": "E36",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports",
+    "purpose": "Run applicable building-rule pack",
+    "request": "ComplianceRequest",
+    "request_example": {
+      "rule_pack_id": "00000000-0000-4000-8000-000000000009"
+    },
+    "response": "Compliance",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "rule_pack_id": "00000000-0000-4000-8000-000000000009",
+      "overall": "unknown",
+      "checks": [
+        {
+          "code": "pack_applicability",
+          "status": "unknown",
+          "element_ids": [],
+          "message": "Pack is unverified; legal checks not executed.",
+          "evidence": {}
+        }
+      ],
+      "disclaimer": "Concept-design check only; no permit approval."
+    },
+    "status": 201,
+    "week": "FYP-II",
+    "module": "compliance",
+    "db": "insert compliance_reports snapshot even if applicability unknown",
+    "consumer": "CompliancePanel",
+    "deps": "T34",
+    "errors": "422 RULE_PACK_MISMATCH"
+  },
+  {
+    "id": "E37",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/alternatives",
+    "purpose": "Generate and compare bounded alternatives",
+    "request": "AlternativeRequest",
+    "request_example": {
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "base_revision_id": null,
+      "modes": [
+        "retrieval"
+      ],
+      "count": 2,
+      "seed": 1
+    },
+    "response": "AlternativeSet",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "plan_id": "00000000-0000-4000-8000-000000000004",
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "candidate_ids": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "metrics": [
+        {
+          "candidate_id": "00000000-0000-4000-8000-000000000005",
+          "hard_pass_rate": 1,
+          "mean_area_error": null,
+          "adjacency_satisfaction": 1
+        }
+      ],
+      "failures": [
+        "Second distinct compatible candidate unavailable."
+      ],
+      "ranking_method": "hard validity first; soft preference score disclosed"
+    },
+    "status": 201,
+    "week": "FYP-II",
+    "module": "alternatives",
+    "db": "insert alternative_sets, candidates, alternative_members",
+    "consumer": "AlternativesPanel",
+    "deps": "T36",
+    "errors": "503 PROVIDER_UNAVAILABLE; 504 GENERATION_TIMEOUT"
+  },
+  {
+    "id": "E38",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/alternatives/{alternative_id}",
+    "purpose": "Read comparison and candidate references",
+    "request": null,
+    "request_example": null,
+    "response": "AlternativeSet",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "plan_id": "00000000-0000-4000-8000-000000000004",
+      "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+      "candidate_ids": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "metrics": [
+        {
+          "candidate_id": "00000000-0000-4000-8000-000000000005",
+          "hard_pass_rate": 1,
+          "mean_area_error": null,
+          "adjacency_satisfaction": 1
+        }
+      ],
+      "failures": [
+        "Second distinct compatible candidate unavailable."
+      ],
+      "ranking_method": "hard validity first; soft preference score disclosed"
+    },
+    "status": 200,
+    "week": "FYP-II",
+    "module": "alternatives",
+    "db": "read alternative_sets/members/candidates",
+    "consumer": "AlternativesPanel",
+    "deps": "T36",
+    "errors": ""
+  },
+  {
+    "id": "E39",
+    "method": "GET",
+    "path": "/api/v1/rate-sets",
+    "purpose": "List rate-set metadata and items",
+    "request": null,
+    "request_example": null,
+    "response": "RateSetPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000010",
+          "name": "Illustrative rates only",
+          "version": 1,
+          "currency": "PKR",
+          "location": "Karachi example only",
+          "effective_date": "2026-10-25",
+          "status": "draft",
+          "items": []
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W12 contract; FYP-II reviewed rates",
+    "module": "quantities",
+    "db": "read immutable rate_sets",
+    "consumer": "QuantityPanel",
+    "deps": "T21",
+    "errors": ""
+  },
+  {
+    "id": "E40",
+    "method": "GET",
+    "path": "/api/v1/health/ready",
+    "purpose": "Report API and database readiness",
+    "request": null,
+    "request_example": null,
+    "response": "Health",
+    "response_example": {
+      "status": "ok",
+      "database": "connected"
+    },
+    "status": 200,
+    "week": "W7",
+    "module": "core",
+    "db": "SELECT 1 only",
+    "consumer": "Demo readiness script",
+    "deps": "T01",
+    "errors": "503 DATABASE_UNAVAILABLE"
+  },
+  {
+    "id": "E41",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/trace-assets",
+    "purpose": "Store calibrated sketch reference",
+    "request": "TraceUpload",
+    "request_example": {
+      "multipart": "file=image/png; calibration confirmed separately in geometry source"
+    },
+    "response": "TraceAsset",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "project_id": "00000000-0000-4000-8000-000000000001",
+      "media_type": "image/png",
+      "byte_size": 4096,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "created_at": "2026-10-25T18:00:00Z"
+    },
+    "status": 201,
+    "week": "FYP-II; manual canvas W12",
+    "module": "artifacts",
+    "db": "store private trace file; insert trace_assets",
+    "consumer": "TraceImportDialog",
+    "deps": "T44",
+    "errors": "413 FILE_TOO_LARGE; 415 UNSUPPORTED_MEDIA"
+  },
+  {
+    "id": "E42",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/trace-assets/{asset_id}/content",
+    "purpose": "Load private trace background",
+    "request": null,
+    "request_example": null,
+    "response": "Binary",
+    "response_example": "PNG/JPEG bytes; not JSON",
+    "status": 200,
+    "week": "FYP-II",
+    "module": "artifacts",
+    "db": "read authorized trace file",
+    "consumer": "TraceCanvas",
+    "deps": "T44",
+    "errors": ""
+  },
+  {
+    "id": "E43",
+    "method": "POST",
+    "path": "/api/v1/projects/{project_id}/requirements/interpret",
+    "purpose": "Suggest requirements for confirmation",
+    "request": "InterpretRequest",
+    "request_example": {
+      "brief": "A one-bedroom concept with living room and a connecting door.",
+      "plot": {
+        "ring": [
+          [
+            0,
+            0
+          ],
+          [
+            10000,
+            0
+          ],
+          [
+            10000,
+            8000
+          ],
+          [
+            0,
+            8000
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "response": "RequirementsDraft",
+    "response_example": {
+      "payload": {
+        "schema_version": "1.0",
+        "brief": "A one-bedroom concept with living room and a connecting door.",
+        "plot": {
+          "ring": [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "rooms": [
+          {
+            "id": "need1",
+            "type": "living",
+            "min_width_mm": null,
+            "min_depth_mm": null,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": null,
+            "max_area_mm2": null
+          },
+          {
+            "id": "need2",
+            "type": "bedroom",
+            "min_width_mm": null,
+            "min_depth_mm": null,
+            "max_width_mm": null,
+            "max_depth_mm": null,
+            "min_area_mm2": null,
+            "max_area_mm2": null
+          }
+        ],
+        "adjacencies": [
+          {
+            "room_a": "need1",
+            "room_b": "need2",
+            "relation": "door",
+            "strength": "hard"
+          }
+        ],
+        "preferences": {
+          "orientation_note": "No additional preference"
+        },
+        "storeys": 1,
+        "jurisdiction": null,
+        "plot_category": null
+      },
+      "unresolved_fields": [
+        "rooms/need1/geometric_bounds",
+        "rooms/need2/geometric_bounds"
+      ],
+      "method": "deterministic_form_assist",
+      "source_brief": "A one-bedroom concept with living room and a connecting door."
+    },
+    "status": 200,
+    "week": "W12 form assist; prompted W13 gate",
+    "module": "generation",
+    "db": "no domain write; success receipt only; E12 confirms",
+    "consumer": "BriefPanel",
+    "deps": "T18",
+    "errors": "503 MODEL_UNAVAILABLE; 504 GENERATION_TIMEOUT"
+  },
+  {
+    "id": "E44",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/results",
+    "purpose": "Discover stored results; required query kind=validation|repair|quantity|compliance|artifact",
+    "request": null,
+    "request_example": null,
+    "response": "RevisionResultPage",
+    "response_example": {
+      "items": [
+        {
+          "id": "00000000-0000-4000-8000-000000000006",
+          "revision_id": "00000000-0000-4000-8000-000000000002",
+          "result_type": "validation",
+          "created_at": "2026-10-25T18:00:00Z",
+          "producer_version": "geom-v1",
+          "detail_path": "/api/v1/projects/00000000-0000-4000-8000-000000000001/plans/00000000-0000-4000-8000-000000000004/revisions/00000000-0000-4000-8000-000000000002/validations/00000000-0000-4000-8000-000000000006",
+          "artifact_metadata": null
+        }
+      ],
+      "next_cursor": null
+    },
+    "status": 200,
+    "week": "W11 reports; other kinds as their modules land",
+    "module": "revisions",
+    "db": "read authorized revision results by kind, stable pagination; absent future table returns empty list",
+    "consumer": "RevisionHistory/ResultHistory",
+    "deps": "T15",
+    "errors": ""
+  },
+  {
+    "id": "E45",
+    "method": "GET",
+    "path": "/api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports/{report_id}",
+    "purpose": "Read historical compliance report",
+    "request": null,
+    "request_example": null,
+    "response": "Compliance",
+    "response_example": {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "revision_id": "00000000-0000-4000-8000-000000000002",
+      "rule_pack_id": "00000000-0000-4000-8000-000000000009",
+      "overall": "unknown",
+      "checks": [
+        {
+          "code": "pack_applicability",
+          "status": "unknown",
+          "element_ids": [],
+          "message": "Pack is unverified; legal checks not executed.",
+          "evidence": {}
+        }
+      ],
+      "disclaimer": "Concept-design check only; no permit approval."
+    },
+    "status": 200,
+    "week": "FYP-II",
+    "module": "compliance",
+    "db": "read compliance_reports and exact rule pack",
+    "consumer": "ComplianceHistory",
+    "deps": "T34",
+    "errors": ""
+  }
+]

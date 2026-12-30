@@ -10,10 +10,15 @@ BuildGen is an architectural design application with a React frontend and a Fast
 | `docs/` | Feature specifications, architecture decisions, and operational guides. |
 | `tests/` | Unit, browser, and PostgreSQL integration checks. |
 | `tooling/` | Development commands and the optional ResPlan model worker. |
+| `research/` | Preprocessing, training, evaluation, checkpoints, and the ResPlan release used by the app. |
+| `dataset/` | Source dataset information, split files, and instructions for placing the original data locally. |
+| `project-docs/` | Original FYP proposal, specifications, diagrams, acceptance catalogue, and planning package. |
 
 ## Project context
 
 Start with the [repository instructions](AGENTS.md), [progress overview](docs/progress/README.md), and [feature index](docs/features/index.md). The [architecture](docs/architecture.md) separates current runtime behavior from the target design. The [diagram index](docs/diagrams/index.md) links the standalone context for each diagram.
+
+The [research README](research/README.md) explains model development. The [dataset guide](dataset/README.md) lists the original data and the local paths expected by the preprocessing scripts. The [planning package](project-docs/README.md) contains the original project documents.
 
 ## Run with Docker
 
@@ -57,15 +62,17 @@ Open [http://localhost:3000](http://localhost:3000). The frontend forwards `/api
 
 ## Run the trained ResPlan model
 
-The optional worker has its own Python dependencies. Keep the trained model archive in `local-artifacts/` or point the worker at an existing archive. Dataset files, checkpoints, and local credentials stay outside Git.
+The optional worker has its own Python dependencies. Run it with the checked-in [ResPlan release archive](research/runs/buildgen-resplan-70-30-final-models.zip).
 
 ```powershell
 python -m venv tooling/.venv
 & tooling/.venv/Scripts/python.exe -m pip install -r tooling/resplan-requirements.txt
-& tooling/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle local-artifacts/buildgen-resplan-70-30-final-models.zip
+& tooling/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle research/runs/buildgen-resplan-70-30-final-models.zip
 ```
 
 Connect the API to the worker with the [F01 ResPlan settings](docs/features/F01-generation.md#local-resplan-provider).
+
+Qwen2.5-7B-Instruct prepares briefs in the chat-first Studio. The [local model preview guide](tooling/local-preview/README.md) explains how to install the Qwen weights, run both models locally, and verify the full flow. For a signed-in deployment, configure the Qwen and ResPlan endpoints on the normal API and run the PostgreSQL migrations.
 
 ## Build and verify
 

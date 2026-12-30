@@ -29,6 +29,16 @@ Current candidate review findings and the geometry predicates used by catalogue 
 
 ## Model and acceptance evidence
 
+### Chat-first floor plan generation
+
+The Generate floor plan link and existing Blank canvas entry open the member-only Studio with an empty canvas and a chat panel. The assistant gathers and revises requirements in ordinary language. An explicit Generate floor plan action confirms the structured brief and requests a candidate through the existing project API. The layout stays on the canvas during further conversation. Save plan stores an immutable revision and enables Open in Studio.
+
+The authenticated `/api/v1/design-chat` route receives the recent conversation and any previous structured draft. Qwen2.5-7B-Instruct responds with a conversational reply and an optional brief, which FastAPI validates before returning. The chat response cannot generate geometry or save a revision by itself. No conversation table or database migration is needed. ResPlan inference uses its own provider and configuration.
+
+Set `BUILDGEN_QWEN_CHAT_ENDPOINT` to the Qwen chat-completions URL and `BUILDGEN_QWEN_CHAT_TOKEN` if the endpoint requires it. For a remote HTTPS endpoint, `BUILDGEN_QWEN_LIVE_APPROVED=true` enables forwarding the user's design conversation. An explicitly configured loopback endpoint can use HTTP in a development runtime. Review the mock provider coverage in [test_design_chat.py](../../tests/generation/unit/test_design_chat.py).
+
+The local smoke check used Qwen2.5-7B-Instruct Q4_K_M through llama.cpp on CPU. Qwen returned a clarification, interpreted the follow-up as a 10 × 8 metre brief with two bedrooms, one bathroom and a kitchen, and returned it in compact form. The trained ResPlan worker generated those four rooms and the preview saved and reopened the revision. The successful chat turns took about 79 and 83 seconds on this workstation. The Qwen weights and portable runtime are under ignored `local-artifacts/qwen-7b/`.
+
 ### Local ResPlan provider
 
 [The ResPlan adapter](../../backend/buildgen_api/resplan_layout.py) converts the confirmed brief to the single-storey `buildgen-layout-1.0` metric request. It uses the plot rectangle as the building envelope and retains exact room IDs. Two supplied bounds yield their midpoint. Otherwise, a dimension defaults to the plot dimension divided by the square root of the room count, with the supplied bound applied. The default area comes from the chosen dimensions. A brief with an entrance target adds a `front_door` footprint of up to 900 × 150 mm and a `direct` connection to that room. The original bounds and relationship strength remain in the brief for F03.
@@ -37,10 +47,10 @@ The worker uses the native model weights, training prior, entrance ranker, and n
 
 [Migration 0006](../../backend/migrations/0006_resplan_candidate_method.sql) adds `resplan` to the candidate method constraint. Candidate ownership, revisions, and existing JSONB brief and geometry columns continue to use their existing rules. Older candidates and plans are readable.
 
-From this worktree on the training workstation, start the worker with the model Python environment.
+From the repository root, start the worker with the model Python environment from the [application setup](../../README.md#run-the-trained-resplan-model).
 
 ```powershell
-& ../dataset/ResPlan/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle ../research/runs/buildgen-resplan-70-30-final-models.zip
+& tooling/.venv/Scripts/python.exe -B tooling/serve-resplan.py --bundle research/runs/buildgen-resplan-70-30-final-models.zip
 ```
 
 Set these values in `backend/.env.local` for a native API process. The setting for Compose belongs in the project environment used by Compose.
@@ -56,7 +66,7 @@ The API and worker must be able to reach each other. For a container connecting 
 The [trained-worker smoke test](../../tests/generation/resplan-smoke.py) exercises F01 over HTTP and decodes the result with the canonical saved-plan contract.
 
 ```powershell
-& backend/.venv/Scripts/python.exe -B tests/generation/resplan-smoke.py --model-python ../dataset/ResPlan/.venv/Scripts/python.exe --bundle ../research/runs/buildgen-resplan-70-30-final-models.zip
+& backend/.venv/Scripts/python.exe -B tests/generation/resplan-smoke.py --model-python tooling/.venv/Scripts/python.exe --bundle research/runs/buildgen-resplan-70-30-final-models.zip
 ```
 
 The trained-worker smoke test passed with three requested rooms, both with and without an entrance. The canonical geometry round-tripped 104 archived ResPlan outputs and 104 archived room-refit outputs. Four repaired interior boundaries contained line remnants alongside polygonal surfaces. The adapter retains the surfaces. `npm run test:f01`, `npm run test:f03`, `npm run test:geometry`, and `npm run test:f01-ui` passed. The Chrome suite included polygon review and adoption against a candidate fixture. Live PostgreSQL migration and persistence were unavailable in this checkout.

@@ -170,7 +170,7 @@ test("Chrome presents, edits and recovers a separate candidate at desktop and mo
   await connect(page);
   await page.setViewport({ width: 1440, height: 1000 });
   await page.goto(fixture.base + "/studio", { waitUntil: "domcontentloaded" });
-  await page.locator('::-p-aria([name="Generate floor plan"][role="link"])').click();
+  await page.locator('::-p-aria([name="Saved plans"][role="link"])').click();
   await page.locator('a[href="/plans?project=' + projectId + '"]').click();
   const planLink = 'a[href="/plans?plan=' + planId + '"]';
   await page.waitForSelector(planLink);

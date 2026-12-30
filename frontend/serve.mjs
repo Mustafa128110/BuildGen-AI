@@ -34,7 +34,7 @@ app.use((request, response, next) => {
     if (response.headersSent) return response.destroy();
     response.set("Cache-Control", "no-store").status(502).json({ success: false, error: "The BuildGen API is unavailable." });
   });
-  upstream.setTimeout(25_000, () => upstream.destroy());
+  upstream.setTimeout(request.path === "/api/v1/design-chat" ? 245_000 : 25_000, () => upstream.destroy());
   response.on("close", () => upstream.destroy());
   request.pipe(upstream);
 });

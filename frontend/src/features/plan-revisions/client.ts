@@ -53,13 +53,14 @@ export class PlanRequestError extends Error {
   }
 }
 
-export async function planRequest<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function planRequest<T>(path: string, body?: unknown, signal?: AbortSignal, timeoutMs = 20_000): Promise<T> {
   let response: Response;
+  const timeout = AbortSignal.timeout(timeoutMs);
   try {
     response = await fetch(`/api/v1/${path}`, {
       cache: "no-store",
       credentials: "same-origin",
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       ...(body === undefined ? {} : {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       }),

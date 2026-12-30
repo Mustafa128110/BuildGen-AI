@@ -1,0 +1,3931 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Geometry": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "parent_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "units": {
+          "const": "mm"
+        },
+        "grid_mm": {
+          "const": 10
+        },
+        "coordinate_system": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "const": "plot_south_west"
+            },
+            "x": {
+              "const": "east"
+            },
+            "y": {
+              "const": "north"
+            }
+          },
+          "required": [
+            "origin",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "storey": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "const": 0
+            },
+            "elevation_mm": {
+              "const": 0
+            },
+            "height_mm": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 5000
+            },
+            "slab_thickness_mm": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 500
+            }
+          },
+          "required": [
+            "index",
+            "elevation_mm",
+            "height_mm",
+            "slab_thickness_mm"
+          ],
+          "additionalProperties": false
+        },
+        "plot": {
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              },
+              "minItems": 5,
+              "maxItems": 65
+            }
+          },
+          "required": [
+            "ring"
+          ],
+          "additionalProperties": false
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "requirement_room_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bedroom",
+                  "living",
+                  "kitchen",
+                  "bathroom",
+                  "corridor",
+                  "dining",
+                  "store",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "ring": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Point"
+                },
+                "minItems": 5,
+                "maxItems": 65
+              }
+            },
+            "required": [
+              "id",
+              "requirement_room_id",
+              "type",
+              "label",
+              "ring"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "start": {
+                "$ref": "#/$defs/Point"
+              },
+              "end": {
+                "$ref": "#/$defs/Point"
+              },
+              "thickness_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "id",
+              "start",
+              "end",
+              "thickness_mm"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "wall_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "window"
+                ]
+              },
+              "offset_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "width_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 5000
+              },
+              "sill_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4000
+              },
+              "height_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 4000
+              },
+              "connects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "id",
+              "wall_id",
+              "kind",
+              "offset_mm",
+              "width_mm",
+              "sill_mm",
+              "height_mm",
+              "connects"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "required_adjacencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "room_a": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "room_b": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "wall",
+                      "door"
+                    ]
+                  },
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "hard",
+                      "soft"
+                    ]
+                  }
+                },
+                "required": [
+                  "room_a",
+                  "room_b",
+                  "relation",
+                  "strength"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 200
+            },
+            "locked_element_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "minItems": 0,
+              "maxItems": 300
+            }
+          },
+          "required": [
+            "required_adjacencies",
+            "locked_element_ids"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "authored_fixture",
+                "manual",
+                "traced",
+                "retrieval",
+                "prompted",
+                "adapted",
+                "repair"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "dataset_release": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calibration": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "asset_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pixel_a": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "pixel_b": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "known_distance_mm": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 100000
+                    },
+                    "confirmed_by_user": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "asset_id",
+                    "pixel_a",
+                    "pixel_b",
+                    "known_distance_mm",
+                    "confirmed_by_user"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reference",
+            "dataset_release",
+            "model_id",
+            "model_version",
+            "seed",
+            "calibration"
+          ],
+          "additionalProperties": false
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_by": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "schema_version",
+        "revision_id",
+        "plan_id",
+        "parent_revision_id",
+        "requirements_version_id",
+        "units",
+        "grid_mm",
+        "coordinate_system",
+        "storey",
+        "plot",
+        "rooms",
+        "walls",
+        "openings",
+        "constraints",
+        "source",
+        "created_at",
+        "created_by"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": false
+    },
+    "RequirementsPayload": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "brief": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "plot": {
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              },
+              "minItems": 5,
+              "maxItems": 65
+            }
+          },
+          "required": [
+            "ring"
+          ],
+          "additionalProperties": false
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bedroom",
+                  "living",
+                  "kitchen",
+                  "bathroom",
+                  "corridor",
+                  "dining",
+                  "store",
+                  "other"
+                ]
+              },
+              "min_width_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "min_depth_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_width_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_depth_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "min_area_mm2": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 10000000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_area_mm2": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 10000,
+                    "maximum": 10000000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "min_width_mm",
+              "min_depth_mm",
+              "max_width_mm",
+              "max_depth_mm",
+              "min_area_mm2",
+              "max_area_mm2"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "adjacencies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "room_a": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "room_b": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "relation": {
+                "type": "string",
+                "enum": [
+                  "wall",
+                  "door"
+                ]
+              },
+              "strength": {
+                "type": "string",
+                "enum": [
+                  "hard",
+                  "soft"
+                ]
+              }
+            },
+            "required": [
+              "room_a",
+              "room_b",
+              "relation",
+              "strength"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "orientation_note": {
+              "type": "string",
+              "minLength": 0,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "orientation_note"
+          ],
+          "additionalProperties": false
+        },
+        "storeys": {
+          "const": 1
+        },
+        "jurisdiction": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plot_category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "brief",
+        "plot",
+        "rooms",
+        "adjacencies",
+        "preferences",
+        "storeys",
+        "jurisdiction",
+        "plot_category"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 200
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "path",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            "request_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "current_revision_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "details",
+            "request_id",
+            "retryable",
+            "current_revision_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "professional_label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "display_name",
+        "professional_label",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "Register": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "password": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 128
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "email",
+        "password",
+        "display_name"
+      ],
+      "additionalProperties": false
+    },
+    "Login": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "email",
+        "password"
+      ],
+      "additionalProperties": false
+    },
+    "Session": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/User"
+        },
+        "csrf_token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 200
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "user",
+        "csrf_token",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
+    "ProfilePatch": {
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "professional_label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ProjectCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "ProjectPatch": {
+      "type": "object",
+      "properties": {
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "expected_version"
+      ],
+      "additionalProperties": false
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "version",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false
+    },
+    "RequirementsCreate": {
+      "type": "object",
+      "properties": {
+        "expected_previous_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payload": {
+          "$ref": "#/$defs/RequirementsPayload"
+        }
+      },
+      "required": [
+        "expected_previous_id",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    "RequirementsVersion": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "payload": {
+          "$ref": "#/$defs/RequirementsPayload"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "version",
+        "payload",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "PlanCreate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Plan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "current_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "name",
+        "current_revision_id",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "GeometryInput": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "units": {
+          "const": "mm"
+        },
+        "grid_mm": {
+          "const": 10
+        },
+        "coordinate_system": {
+          "type": "object",
+          "properties": {
+            "origin": {
+              "const": "plot_south_west"
+            },
+            "x": {
+              "const": "east"
+            },
+            "y": {
+              "const": "north"
+            }
+          },
+          "required": [
+            "origin",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "storey": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "const": 0
+            },
+            "elevation_mm": {
+              "const": 0
+            },
+            "height_mm": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 5000
+            },
+            "slab_thickness_mm": {
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 500
+            }
+          },
+          "required": [
+            "index",
+            "elevation_mm",
+            "height_mm",
+            "slab_thickness_mm"
+          ],
+          "additionalProperties": false
+        },
+        "plot": {
+          "type": "object",
+          "properties": {
+            "ring": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              },
+              "minItems": 5,
+              "maxItems": 65
+            }
+          },
+          "required": [
+            "ring"
+          ],
+          "additionalProperties": false
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "requirement_room_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "bedroom",
+                  "living",
+                  "kitchen",
+                  "bathroom",
+                  "corridor",
+                  "dining",
+                  "store",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "ring": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Point"
+                },
+                "minItems": 5,
+                "maxItems": 65
+              }
+            },
+            "required": [
+              "id",
+              "requirement_room_id",
+              "type",
+              "label",
+              "ring"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "walls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "start": {
+                "$ref": "#/$defs/Point"
+              },
+              "end": {
+                "$ref": "#/$defs/Point"
+              },
+              "thickness_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 600
+              }
+            },
+            "required": [
+              "id",
+              "start",
+              "end",
+              "thickness_mm"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "wall_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "door",
+                  "window"
+                ]
+              },
+              "offset_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              },
+              "width_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 5000
+              },
+              "sill_mm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4000
+              },
+              "height_mm": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 4000
+              },
+              "connects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "id",
+              "wall_id",
+              "kind",
+              "offset_mm",
+              "width_mm",
+              "sill_mm",
+              "height_mm",
+              "connects"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 120
+        },
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "required_adjacencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "room_a": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "room_b": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "relation": {
+                    "type": "string",
+                    "enum": [
+                      "wall",
+                      "door"
+                    ]
+                  },
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "hard",
+                      "soft"
+                    ]
+                  }
+                },
+                "required": [
+                  "room_a",
+                  "room_b",
+                  "relation",
+                  "strength"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 200
+            },
+            "locked_element_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "minItems": 0,
+              "maxItems": 300
+            }
+          },
+          "required": [
+            "required_adjacencies",
+            "locked_element_ids"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "authored_fixture",
+                "manual",
+                "traced",
+                "retrieval",
+                "prompted",
+                "adapted",
+                "repair"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "dataset_release": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_version": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calibration": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "asset_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pixel_a": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "pixel_b": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": false
+                    },
+                    "known_distance_mm": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 100000
+                    },
+                    "confirmed_by_user": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "asset_id",
+                    "pixel_a",
+                    "pixel_b",
+                    "known_distance_mm",
+                    "confirmed_by_user"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "reference",
+            "dataset_release",
+            "model_id",
+            "model_version",
+            "seed",
+            "calibration"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "requirements_version_id",
+        "units",
+        "grid_mm",
+        "coordinate_system",
+        "storey",
+        "plot",
+        "rooms",
+        "walls",
+        "openings",
+        "constraints",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "RevisionCreate": {
+      "type": "object",
+      "properties": {
+        "expected_current_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "geometry": {
+          "$ref": "#/$defs/GeometryInput"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "expected_current_revision_id",
+        "geometry",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "RevisionSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "parent_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "geometry_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "id",
+        "plan_id",
+        "sequence",
+        "parent_revision_id",
+        "requirements_version_id",
+        "geometry_hash",
+        "created_at",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "Revision": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/RevisionSummary"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        }
+      },
+      "required": [
+        "summary",
+        "geometry"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateCreate": {
+      "type": "object",
+      "properties": {
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "retrieval",
+            "prompted",
+            "adapted"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "requirements_version_id",
+        "base_revision_id",
+        "mode",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "Check": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable"
+          ]
+        },
+        "element_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "code",
+        "status",
+        "element_ids",
+        "message",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "Validation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "validator_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "overall": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "validator_version",
+        "overall",
+        "checks",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "Candidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "retrieval",
+            "prompted",
+            "adapted",
+            "repair"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeometryInput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "provider_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "validator_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "plan_id",
+        "requirements_version_id",
+        "base_revision_id",
+        "mode",
+        "seed",
+        "geometry",
+        "schema_valid",
+        "provider_version",
+        "validator_version",
+        "checks",
+        "source_reference",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "Adopt": {
+      "type": "object",
+      "properties": {
+        "expected_current_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acknowledge_failed_checks": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "expected_current_revision_id",
+        "acknowledge_failed_checks",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "ValidateRequest": {
+      "type": "object",
+      "properties": {
+        "validator_version": {
+          "const": "geom-v1"
+        }
+      },
+      "required": [
+        "validator_version"
+      ],
+      "additionalProperties": false
+    },
+    "RepairRequest": {
+      "type": "object",
+      "properties": {
+        "locked_element_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "max_displacement_mm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "time_limit_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "locked_element_ids",
+        "max_displacement_mm",
+        "time_limit_ms"
+      ],
+      "additionalProperties": false
+    },
+    "Repair": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "candidate_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "feasible",
+            "optimal",
+            "infeasible_model",
+            "unknown",
+            "unsupported",
+            "model_invalid"
+          ]
+        },
+        "solver_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grid_mm": {
+          "const": 10
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "element_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "element_kind": {
+                "type": "string",
+                "enum": [
+                  "room",
+                  "wall",
+                  "opening"
+                ]
+              },
+              "change_type": {
+                "type": "string",
+                "enum": [
+                  "translate",
+                  "resize",
+                  "wall_shift",
+                  "opening_update"
+                ]
+              },
+              "dx_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dy_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "before": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "requirement_room_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "bedroom",
+                          "living",
+                          "kitchen",
+                          "bathroom",
+                          "corridor",
+                          "dining",
+                          "store",
+                          "other"
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "ring": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/Point"
+                        },
+                        "minItems": 5,
+                        "maxItems": 65
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "requirement_room_id",
+                      "type",
+                      "label",
+                      "ring"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "start": {
+                        "$ref": "#/$defs/Point"
+                      },
+                      "end": {
+                        "$ref": "#/$defs/Point"
+                      },
+                      "thickness_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 600
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "start",
+                      "end",
+                      "thickness_mm"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "wall_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "door",
+                          "window"
+                        ]
+                      },
+                      "offset_mm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "width_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 5000
+                      },
+                      "sill_mm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4000
+                      },
+                      "height_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 4000
+                      },
+                      "connects": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "wall_id",
+                      "kind",
+                      "offset_mm",
+                      "width_mm",
+                      "sill_mm",
+                      "height_mm",
+                      "connects"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "after": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "requirement_room_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "bedroom",
+                          "living",
+                          "kitchen",
+                          "bathroom",
+                          "corridor",
+                          "dining",
+                          "store",
+                          "other"
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "ring": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/$defs/Point"
+                        },
+                        "minItems": 5,
+                        "maxItems": 65
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "requirement_room_id",
+                      "type",
+                      "label",
+                      "ring"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "start": {
+                        "$ref": "#/$defs/Point"
+                      },
+                      "end": {
+                        "$ref": "#/$defs/Point"
+                      },
+                      "thickness_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 600
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "start",
+                      "end",
+                      "thickness_mm"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "wall_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "door",
+                          "window"
+                        ]
+                      },
+                      "offset_mm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      "width_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 5000
+                      },
+                      "sill_mm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4000
+                      },
+                      "height_mm": {
+                        "type": "integer",
+                        "minimum": 100,
+                        "maximum": 4000
+                      },
+                      "connects": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "wall_id",
+                      "kind",
+                      "offset_mm",
+                      "width_mm",
+                      "sill_mm",
+                      "height_mm",
+                      "connects"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
+            "required": [
+              "element_id",
+              "element_kind",
+              "change_type",
+              "dx_mm",
+              "dy_mm",
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 300
+        },
+        "checks_before": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        "checks_after": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60000
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "candidate_id",
+        "outcome",
+        "solver_version",
+        "grid_mm",
+        "changes",
+        "checks_before",
+        "checks_after",
+        "elapsed_ms"
+      ],
+      "additionalProperties": false
+    },
+    "Measurement": {
+      "type": "object",
+      "properties": {
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "geometry_hash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "method_version": {
+          "const": "measure-v1"
+        },
+        "plot_area_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "room_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "area_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "perimeter_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "width_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "depth_mm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "dimension_kind": {
+                "type": "string",
+                "enum": [
+                  "rectangle_clear",
+                  "not_rectangular"
+                ]
+              }
+            },
+            "required": [
+              "room_id",
+              "area_m2",
+              "perimeter_m",
+              "width_mm",
+              "depth_mm",
+              "dimension_kind"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        }
+      },
+      "required": [
+        "revision_id",
+        "geometry_hash",
+        "method_version",
+        "plot_area_m2",
+        "rooms"
+      ],
+      "additionalProperties": false
+    },
+    "Scene": {
+      "type": "object",
+      "properties": {
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "geometry_hash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "scene_version": {
+          "const": "scene-v1"
+        },
+        "units": {
+          "const": "mm"
+        },
+        "render_units": {
+          "const": "m"
+        },
+        "geometry": {
+          "$ref": "#/$defs/Geometry"
+        }
+      },
+      "required": [
+        "revision_id",
+        "geometry_hash",
+        "scene_version",
+        "units",
+        "render_units",
+        "geometry"
+      ],
+      "additionalProperties": false
+    },
+    "IfcRequest": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "IFC4"
+        },
+        "exporter_version": {
+          "const": "ifc-v1"
+        }
+      },
+      "required": [
+        "format",
+        "exporter_version"
+      ],
+      "additionalProperties": false
+    },
+    "Artifact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ifc",
+            "quantity_json",
+            "trace_image"
+          ]
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "download_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "producer_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "kind",
+        "media_type",
+        "byte_size",
+        "sha256",
+        "download_path",
+        "producer_version"
+      ],
+      "additionalProperties": false
+    },
+    "RateItem": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "m2",
+            "m3",
+            "each"
+          ]
+        },
+        "specification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "unit_rate": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]{1,4})?$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "code",
+        "description",
+        "unit",
+        "specification",
+        "unit_rate",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "RateSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "currency": {
+          "const": "PKR"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "effective_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RateItem"
+          },
+          "minItems": 0,
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "currency",
+        "location",
+        "effective_date",
+        "status",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "QuantityRequest": {
+      "type": "object",
+      "properties": {
+        "rate_set_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method_version": {
+          "const": "qty-v1"
+        }
+      },
+      "required": [
+        "rate_set_id",
+        "method_version"
+      ],
+      "additionalProperties": false
+    },
+    "QuantityReport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rate_set_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method_version": {
+          "const": "qty-v1"
+        },
+        "currency": {
+          "const": "PKR"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "quantity": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "m2",
+                  "m3",
+                  "each"
+                ]
+              },
+              "rate": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "amount": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "minItems": 0,
+                "maxItems": 20
+              }
+            },
+            "required": [
+              "code",
+              "quantity",
+              "unit",
+              "rate",
+              "amount",
+              "assumptions"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "partial_total": {
+          "type": "string"
+        },
+        "unpriced_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "minItems": 0,
+          "maxItems": 200
+        },
+        "excluded_work": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "rate_set_id",
+        "method_version",
+        "currency",
+        "items",
+        "partial_total",
+        "unpriced_codes",
+        "excluded_work",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "RulePack": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "plot_category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "regulation_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "verified"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "minItems": 1,
+          "maxItems": 50
+        },
+        "review_reference": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleDefinition"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "version",
+        "jurisdiction",
+        "plot_category",
+        "regulation_version",
+        "status",
+        "sources",
+        "review_reference",
+        "rules"
+      ],
+      "additionalProperties": false
+    },
+    "ComplianceRequest": {
+      "type": "object",
+      "properties": {
+        "rule_pack_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "rule_pack_id"
+      ],
+      "additionalProperties": false
+    },
+    "Compliance": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rule_pack_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "overall": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "minItems": 1,
+          "maxItems": 500
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "rule_pack_id",
+        "overall",
+        "checks",
+        "disclaimer"
+      ],
+      "additionalProperties": false
+    },
+    "AlternativeRequest": {
+      "type": "object",
+      "properties": {
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "base_revision_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "retrieval",
+              "prompted",
+              "adapted"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 3
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      },
+      "required": [
+        "requirements_version_id",
+        "base_revision_id",
+        "modes",
+        "count",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "AlternativeSet": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "requirements_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "candidate_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "hard_pass_rate": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mean_area_error": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "adjacency_satisfaction": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "candidate_id",
+              "hard_pass_rate",
+              "mean_area_error",
+              "adjacency_satisfaction"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "ranking_method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "plan_id",
+        "requirements_version_id",
+        "candidate_ids",
+        "metrics",
+        "failures",
+        "ranking_method"
+      ],
+      "additionalProperties": false
+    },
+    "Health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "unavailable"
+          ]
+        },
+        "database": {
+          "type": "string",
+          "enum": [
+            "connected",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "database"
+      ],
+      "additionalProperties": false
+    },
+    "InterpretRequest": {
+      "type": "object",
+      "properties": {
+        "brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "plot": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ring": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Point"
+                  },
+                  "minItems": 5,
+                  "maxItems": 65
+                }
+              },
+              "required": [
+                "ring"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "brief",
+        "plot"
+      ],
+      "additionalProperties": false
+    },
+    "RequirementsDraft": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RequirementsPayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unresolved_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "prompted",
+            "deterministic_form_assist"
+          ]
+        },
+        "source_brief": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      },
+      "required": [
+        "payload",
+        "unresolved_fields",
+        "method",
+        "source_brief"
+      ],
+      "additionalProperties": false
+    },
+    "ResultSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "result_type": {
+          "type": "string",
+          "enum": [
+            "validation",
+            "repair",
+            "quantity",
+            "compliance",
+            "artifact"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "detail_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "artifact_metadata": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Artifact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "revision_id",
+        "result_type",
+        "created_at",
+        "producer_version",
+        "detail_path",
+        "artifact_metadata"
+      ],
+      "additionalProperties": false
+    },
+    "RevisionResultPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResultSummary"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "TraceUpload": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": false
+    },
+    "TraceAsset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "media_type": {
+          "type": "string",
+          "enum": [
+            "image/png",
+            "image/jpeg"
+          ]
+        },
+        "byte_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000000
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "project_id",
+        "media_type",
+        "byte_size",
+        "sha256",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "RuleDefinition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "clause_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source_reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "applicability": {
+          "type": "object",
+          "properties": {
+            "jurisdiction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "plot_category": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "min_plot_area_mm2": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_plot_area_mm2": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "jurisdiction",
+            "plot_category",
+            "min_plot_area_mm2",
+            "max_plot_area_mm2"
+          ],
+          "additionalProperties": false
+        },
+        "test": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "predicate": {
+                  "const": "min_clear_width"
+                },
+                "room_type": {
+                  "type": "string",
+                  "enum": [
+                    "bedroom",
+                    "living",
+                    "kitchen",
+                    "bathroom",
+                    "corridor",
+                    "dining",
+                    "store",
+                    "other"
+                  ]
+                },
+                "value_mm": {
+                  "type": "integer",
+                  "minimum": 100,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "predicate",
+                "room_type",
+                "value_mm"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "predicate": {
+                  "const": "min_room_area"
+                },
+                "room_type": {
+                  "type": "string",
+                  "enum": [
+                    "bedroom",
+                    "living",
+                    "kitchen",
+                    "bathroom",
+                    "corridor",
+                    "dining",
+                    "store",
+                    "other"
+                  ]
+                },
+                "value_mm2": {
+                  "type": "integer",
+                  "minimum": 10000,
+                  "maximum": 10000000000
+                }
+              },
+              "required": [
+                "predicate",
+                "room_type",
+                "value_mm2"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "predicate": {
+                  "const": "max_coverage"
+                },
+                "basis": {
+                  "const": "building_outer_envelope"
+                },
+                "max_basis_points": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              },
+              "required": [
+                "predicate",
+                "basis",
+                "max_basis_points"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "predicate": {
+                  "const": "min_setback"
+                },
+                "plot_edge": {
+                  "type": "string",
+                  "enum": [
+                    "north",
+                    "south",
+                    "east",
+                    "west"
+                  ]
+                },
+                "value_mm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              },
+              "required": [
+                "predicate",
+                "plot_edge",
+                "value_mm"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "required_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "room_geometry",
+              "wall_envelope",
+              "plot_geometry",
+              "verified_pack_applicability",
+              "manual_exception_review"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 5
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "clause_reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "requires_manual_review": {
+                "const": true
+              }
+            },
+            "required": [
+              "id",
+              "clause_reference",
+              "description",
+              "requires_manual_review"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause_reference",
+        "source_reference",
+        "applicability",
+        "test",
+        "required_inputs",
+        "exceptions"
+      ],
+      "additionalProperties": false
+    },
+    "ProjectPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Project"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RequirementsVersionPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequirementsVersion"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "PlanPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Plan"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RevisionSummaryPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RevisionSummary"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "CandidatePage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RulePackPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RulePack"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "RateSetPage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RateSet"
+          },
+          "minItems": 0,
+          "maxItems": 50
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

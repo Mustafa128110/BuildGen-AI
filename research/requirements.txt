@@ -1,0 +1,8 @@
+# Reuse the source dataset's preprocessing dependencies.
+-r ../dataset/ResPlan/requirements.txt
+
+# PyTorch Geometric 2.8.1 still uses the TorchScript API removed by 2.16.
+torch<2.16
+
+# Qwen tokenizer for supervised fine-tuning dataset preparation.
+transformers>=4.37,<6

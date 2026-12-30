@@ -1,0 +1,90 @@
+@startuml S04-validate-propose-repair-and-adopt
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S04  Validate, propose repair and adopt
+caption Planned design: FYP-I one-case preview; full repair FYP-II
+
+actor Designer as U
+boundary "Validation / repair UI" as UI
+control "FastAPI API" as API
+control "Validation / repair service" as S
+control "Validator + bounded CP-SAT" as V
+control "Revision writer" as R
+database PostgreSQL as DB
+U -> UI : Validate selected saved revision
+UI -> API : E25 POST .../revisions/{r}/validations
+API -> S : Authorize and load exact snapshot
+S -> DB : Read geometry and bound requirements
+DB --> S : Immutable inputs
+S -> V : Run common check registry
+V --> S : Checks + pass / fail / unknown
+S -> DB : Reauthorize; persist report + receipt
+DB --> S : Validation report
+S --> API : Report
+API --> UI : 201; display element evidence
+opt Designer requests repair
+  U -> UI : Set locks, displacement and time limit
+  UI -> API : E27 POST .../revisions/{r}/repairs
+  API -> S : Load owned base revision and immutable requirements
+  S -> V : Solve supported model within deadline; revalidate result
+  V --> S : Outcome + diff; candidate only if usable
+  S -> DB : Reauthorize; persist run and optional candidate + receipt
+  DB --> S : Repair result; no head change
+  S --> API : Repair / busy / unavailable
+  API --> UI : 201 outcome OR 409 / 503
+  alt Usable feasible / optimal candidate
+    U -> UI : Review diff; explicitly accept
+    UI -> API : E24 POST .../candidates/{c}/adopt + expected head
+    API -> R : Authorize; replay receipt or begin adoption
+    R -> DB : Lock plan; compare expected head AND repair base
+    DB --> R : Locked head and candidate inputs
+    alt Stale base / expected head mismatch
+      R --> API : 409 REVISION_CONFLICT
+      API --> UI : Recompute repair from current head
+    else Same base and head
+      R -> V : Recheck requirements, original locks and all hard checks
+      V --> R : All pass / unusable
+      alt All hard checks pass
+        R -> DB : Insert revision; move head; receipt; COMMIT
+        DB --> R : New immutable revision
+        R --> API : Revision
+        API --> UI : 201; select accepted revision
+      else Candidate unusable
+        R --> API : 422 CANDIDATE_UNUSABLE
+        API --> UI : Keep original revision
+      end
+    end
+  else No usable result / cancelled
+    UI -> UI : Distinguish unsupported, infeasible_model, unknown,\nmodel_invalid or provider error; retain original
+  end
+end
+
+@enduml

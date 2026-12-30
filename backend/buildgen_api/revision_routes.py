@@ -12,6 +12,7 @@ from .json_request import JsonRequestError, json_body
 from .floor_plan_validation import revision_warnings
 from .plan_geometry import PlanGeometry
 from .brief_contracts import ConfirmStructuredBrief, GenerationBriefError
+from .design_chat import DesignChatUnavailable, DesignTurn, design_chat
 from .generation import GenerateCandidate, GenerationError, generate_candidate, reopen_candidate
 from .revision_contracts import LegacyBrief, NamedResource, SaveRevision
 from .validation_contracts import CandidateSubject, DraftSubject, DraftValidation, RevisionSubject, ValidationReport
@@ -51,7 +52,7 @@ def validation_issues(error, *, stored_geometry=False):
     return issues
 
 
-def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
+def revision_router(origin: str, accounts: AuthService | None, chat=design_chat) -> APIRouter:
     router = APIRouter(prefix="/api/v1")
 
     async def owner(request: Request) -> UUID:
@@ -77,6 +78,16 @@ def revision_router(origin: str, accounts: AuthService | None) -> APIRouter:
         except ValidationError as error:
             raise RevisionHTTPError(422, "invalid_input", "Check the request fields.",
                                     issues=validation_issues(error)) from error
+
+    @router.post("/design-chat")
+    async def reply_to_design_chat(request: Request, _account_id: Annotated[UUID, Depends(owner)]):
+        turn = await parse(request, DesignTurn.model_validate, max_bytes=262_144)
+        try:
+            reply = await chat(turn)
+        except DesignChatUnavailable as error:
+            raise RevisionHTTPError(503, "design_chat_unavailable",
+                                    "The design assistant is unavailable right now. Try sending your message again.") from error
+        return private_response(reply.model_dump(mode="json", exclude_none=True))
 
     @router.get("/projects")
     async def list_projects(account_id: Annotated[UUID, Depends(owner)]):

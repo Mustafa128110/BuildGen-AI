@@ -1,0 +1,2340 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document C Technical Contract Reference</title><style>body{font:16px/1.6 Georgia,serif;color:#18212b;background:#fafafa;margin:0}main{max-width:1140px;margin:0 auto;padding:48px 48px 100px;background:white}h1,h2,h3,h4{font-family:Arial,sans-serif;color:#142a42;line-height:1.25}h1{font-size:34px}h2{font-size:25px;margin-top:48px;border-bottom:1px solid #d9e1e8;padding-bottom:10px}h3{font-size:20px;margin-top:32px}h4{font-size:17px;margin-top:24px}table{border-collapse:collapse;width:100%;font:14px/1.45 Arial,sans-serif;margin:18px 0 28px;table-layout:auto}th,td{border:1px solid #cbd5df;padding:9px 11px;vertical-align:top;overflow-wrap:anywhere}th{background:#e9eff5;text-align:left}tr:nth-child(even){background:#f7f9fb}pre{background:#f2f5f7;border:1px solid #d9e1e8;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace}code{font:13px Consolas,monospace;background:#f2f5f7}img{max-width:100%;height:auto}figure{margin:30px 0;text-align:center}figure img{max-height:1150px}.toc{font:14px/1.6 Arial,sans-serif;columns:1;max-height:350px;overflow:auto;overflow-wrap:anywhere;background:#f4f7f9;padding:20px 35px}a{color:#135b9a}nav{font:14px Arial,sans-serif;padding:15px 20px;background:#e9eff5;position:sticky;top:0;z-index:4}nav a{margin-right:25px}@media print{nav,.toc{display:none}main{padding:0;max-width:none}body{background:white;font-size:10pt}table{font-size:8pt}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}pre{font-size:8pt}figure img{max-height:8in}}</style><nav><a href="index.html">Package home</a><a href="Document_A_SRS_Ready_Specification.html">A SRS</a><a href="Document_B_Final_Implementation_Blueprint.html">B Blueprint</a><a href="Document_C_Technical_Contract_Reference.html">C Contracts</a><a href="Validation_Log.html">Review log</a></nav><main><details><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#document-c-technical-contract-reference">Document C Technical Contract Reference</a><ul>
+<li><a href="#c1-shared-transport-and-revision-conventions">C1 Shared transport and revision conventions</a></li>
+<li><a href="#c2-canonical-geometry-and-requirements">C2 Canonical geometry and requirements</a></li>
+<li><a href="#c3-postgresql-table-hierarchy-and-integrity">C3 PostgreSQL table hierarchy and integrity</a></li>
+<li><a href="#c4-endpoint-register-and-complete-operation-cards">C4 Endpoint register and complete operation cards</a><ul>
+<li><a href="#e01-post-apiv1authregister">E01 POST /api/v1/auth/register</a></li>
+<li><a href="#e02-post-apiv1authlogin">E02 POST /api/v1/auth/login</a></li>
+<li><a href="#e03-get-apiv1authsession">E03 GET /api/v1/auth/session</a></li>
+<li><a href="#e04-post-apiv1authlogout">E04 POST /api/v1/auth/logout</a></li>
+<li><a href="#e05-get-apiv1usersme">E05 GET /api/v1/users/me</a></li>
+<li><a href="#e06-patch-apiv1usersme">E06 PATCH /api/v1/users/me</a></li>
+<li><a href="#e07-post-apiv1projects">E07 POST /api/v1/projects</a></li>
+<li><a href="#e08-get-apiv1projects">E08 GET /api/v1/projects</a></li>
+<li><a href="#e09-get-apiv1projectsproject_id">E09 GET /api/v1/projects/{project_id}</a></li>
+<li><a href="#e10-patch-apiv1projectsproject_id">E10 PATCH /api/v1/projects/{project_id}</a></li>
+<li><a href="#e11-delete-apiv1projectsproject_id">E11 DELETE /api/v1/projects/{project_id}</a></li>
+<li><a href="#e12-post-apiv1projectsproject_idrequirements">E12 POST /api/v1/projects/{project_id}/requirements</a></li>
+<li><a href="#e13-get-apiv1projectsproject_idrequirements">E13 GET /api/v1/projects/{project_id}/requirements</a></li>
+<li><a href="#e14-get-apiv1projectsproject_idrequirementsrequirements_id">E14 GET /api/v1/projects/{project_id}/requirements/{requirements_id}</a></li>
+<li><a href="#e15-post-apiv1projectsproject_idplans">E15 POST /api/v1/projects/{project_id}/plans</a></li>
+<li><a href="#e16-get-apiv1projectsproject_idplans">E16 GET /api/v1/projects/{project_id}/plans</a></li>
+<li><a href="#e17-get-apiv1projectsproject_idplansplan_id">E17 GET /api/v1/projects/{project_id}/plans/{plan_id}</a></li>
+<li><a href="#e18-post-apiv1projectsproject_idplansplan_idrevisions">E18 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions</a></li>
+<li><a href="#e19-get-apiv1projectsproject_idplansplan_idrevisions">E19 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions</a></li>
+<li><a href="#e20-get-apiv1projectsproject_idplansplan_idrevisionsrevision_id">E20 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}</a></li>
+<li><a href="#e21-post-apiv1projectsproject_idplansplan_idcandidates">E21 POST /api/v1/projects/{project_id}/plans/{plan_id}/candidates</a></li>
+<li><a href="#e22-get-apiv1projectsproject_idplansplan_idcandidates">E22 GET /api/v1/projects/{project_id}/plans/{plan_id}/candidates</a></li>
+<li><a href="#e23-get-apiv1projectsproject_idplansplan_idcandidatescandidate_id">E23 GET /api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}</a></li>
+<li><a href="#e24-post-apiv1projectsproject_idplansplan_idcandidatescandidate_idadopt">E24 POST /api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}/adopt</a></li>
+<li><a href="#e25-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idvalidations">E25 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations</a></li>
+<li><a href="#e26-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idvalidationsvalidation_id">E26 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations/{validation_id}</a></li>
+<li><a href="#e27-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idrepairs">E27 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs</a></li>
+<li><a href="#e28-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idrepairsrepair_id">E28 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs/{repair_id}</a></li>
+<li><a href="#e29-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idmeasurements">E29 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/measurements</a></li>
+<li><a href="#e30-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idscene">E30 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/scene</a></li>
+<li><a href="#e31-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idexportsifc">E31 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/exports/ifc</a></li>
+<li><a href="#e32-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idquantity-reports">E32 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports</a></li>
+<li><a href="#e33-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idquantity-reportsreport_id">E33 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports/{report_id}</a></li>
+<li><a href="#e34-get-apiv1artifactsartifact_idcontent">E34 GET /api/v1/artifacts/{artifact_id}/content</a></li>
+<li><a href="#e35-get-apiv1rule-packs">E35 GET /api/v1/rule-packs</a></li>
+<li><a href="#e36-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idcompliance-reports">E36 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports</a></li>
+<li><a href="#e37-post-apiv1projectsproject_idplansplan_idalternatives">E37 POST /api/v1/projects/{project_id}/plans/{plan_id}/alternatives</a></li>
+<li><a href="#e38-get-apiv1projectsproject_idplansplan_idalternativesalternative_id">E38 GET /api/v1/projects/{project_id}/plans/{plan_id}/alternatives/{alternative_id}</a></li>
+<li><a href="#e39-get-apiv1rate-sets">E39 GET /api/v1/rate-sets</a></li>
+<li><a href="#e40-get-apiv1healthready">E40 GET /api/v1/health/ready</a></li>
+<li><a href="#e41-post-apiv1projectsproject_idtrace-assets">E41 POST /api/v1/projects/{project_id}/trace-assets</a></li>
+<li><a href="#e42-get-apiv1projectsproject_idtrace-assetsasset_idcontent">E42 GET /api/v1/projects/{project_id}/trace-assets/{asset_id}/content</a></li>
+<li><a href="#e43-post-apiv1projectsproject_idrequirementsinterpret">E43 POST /api/v1/projects/{project_id}/requirements/interpret</a></li>
+<li><a href="#e44-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idresults">E44 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/results</a></li>
+<li><a href="#e45-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idcompliance-reportsreport_id">E45 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports/{report_id}</a></li>
+</ul>
+</li>
+<li><a href="#c5-component-and-module-interfaces">C5 Component and module interfaces</a></li>
+<li><a href="#c6-fixtures-and-independent-module-work">C6 Fixtures and independent module work</a></li>
+<li><a href="#c7-deterministic-retrieval-rule-and-repair-contracts">C7 Deterministic retrieval rule and repair contracts</a><ul>
+<li><a href="#retrieval-v1">Retrieval v1</a></li>
+<li><a href="#rule-definition-v1">Rule definition v1</a></li>
+<li><a href="#wall-and-opening-aware-repair-v1-continuation">Wall and opening aware repair v1 continuation</a></li>
+<li><a href="#shared-check-registry-and-derived-output-preconditions">Shared check registry and derived output preconditions</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</details><h1 id="document-c-technical-contract-reference">Document C Technical Contract Reference</h1>
+<p>Version 1.0 review candidate, 25 October 2026. All API operations, migrations and modules below are <strong>planned</strong>. JSON examples are authored contract fixtures, not observed server responses. The machine-readable companions are <code>openapi.planned.json</code>, <code>contract-dtos.json</code>, <code>geometry.schema.json</code>, <code>geometry.example.json</code>, <code>requirements.example.json</code>, <code>api.examples.json</code> and <code>database.schema.sql</code>. SQL is a design artifact; it has not been applied.</p>
+<h2 id="c1-shared-transport-and-revision-conventions">C1 Shared transport and revision conventions</h2>
+<p>Base path <code>/api/v1</code>. JSON uses UTF-8, snake_case and explicit null where a required nullable field is unknown. Identifiers are UUIDv4 strings. Times are UTC RFC3339; display dates use Asia/Karachi. Dates without a time are ISO dates. No client-provided owner, creator or timestamp is trusted. Extra request fields are rejected. Strings are trimmed except passwords and original briefs. Email is trimmed/lowercased; password whitespace is preserved. IDs in examples are placeholders with valid UUID syntax; geometry hashes and artifact sizes/checksums in API examples are illustrative. Actual servers compute hashes.</p>
+<p>All paths with a project require owner resolution first, then a single query/service assertion that each nested plan, revision, candidate/report or asset belongs to that project. Return 404 for missing or foreign records. Public operations are E01, E02 and E40; every other endpoint requires a valid session. All authenticated POST/PATCH/DELETE operations also require <code>X-CSRF-Token</code> and exact allowed Origin. Requests with a Cookie from another origin are rejected. Registration/login enforce allowed Origin and JSON content type; they do not require a pre-login CSRF token. Login rotates sessions. The cookie is <code>buildgen_session</code>, HttpOnly, SameSite=Lax, Path=/api; Secure outside loopback development. No token is stored in browser localStorage.</p>
+<p>Session token: 32 random bytes, base64url encoded; store SHA-256 only. Session lifetime: 8 hours, absolute, no automatic extension. CSRF token is derived as HMAC(server CSRF secret, raw session token) and verified against the stored hash; E03 can therefore reproduce it after reload without storing plaintext. On logout delete the session and clear the cookie with matching attributes. Passwords use Argon2id via pwdlib; never reversible encryption. Password policy is 12–128 characters; no forced symbol recipe or confirmation email workflow is introduced. Login returns the same 401 for nonexistent email and wrong password; registration may return EMAIL_EXISTS. A single-process limiter permits 5 failed logins per email/IP in 5 minutes and 20 registrations/IP/hour; these are design abuse limits, not measured throughput. Expired limiter entries are purged. No public hosting is part of the midterm requirement.</p>
+<p>All POST resource-creation operations except login/logout require an <code>Idempotency-Key: &lt;UUID&gt;</code>; registration scopes deduplication by normalized email plus key until account creation, then writes its receipt under the new account. Reusing a key for a different canonical request body returns 409 IDEMPOTENCY_CONFLICT. Compute request_hash with keyed HMAC-SHA256 using a dedicated REQUEST_HASH_SECRET, including method, normalized resource path and canonical body; never store an unkeyed fast password/body digest. This protects registration bodies containing passwords from offline guessing via receipts. Successful receipts are retained for 24 hours. Under a transaction advisory lock keyed by operation/resource/user/key, re-check ownership, replay an existing matching receipt before any head/version comparison, otherwise create records and receipt atomically, then commit. Expensive pure computation happens outside the transaction, followed by a fresh ownership/head check; a duplicate calculation may be discarded, but cannot create a second record. GET is safe to retry once; POST/PATCH/DELETE never auto-retry. If a response is lost, retry the same POST with the same key. PATCH uses the same value until success and reloads on conflict; DELETE after confirmed success can return 404. Clients must never automatically switch to a new idempotency key to escape an uncertain result. Receipts are internal and never provide access after project deletion; authorization runs before receipt replay. Registration replay must verify the supplied password against the created account before returning its public user record.</p>
+<p>Pagination on all list DTOs: <code>limit=20</code> default, 1–50; <code>cursor</code> is opaque base64url of the last <code>(created_at,id)</code> pair, validated and owner-scoped. Stable order descending timestamp then UUID; revisions use descending <code>(sequence,id)</code> with cursor encoding that pair. Requirements use descending <code>(version,id)</code>. These two specialized lists override the generic timestamp ordering. Rule/rate lists use <code>(created_at,id)</code> internally. Bad cursor returns 400 INVALID_CURSOR. Lists return <code>{items:[],next_cursor:null}</code>; no totals scan.</p>
+<p>Revision save is a transaction: authorize → lock/check successful idempotency receipt and replay if matching → lock floor_plans row → compare <code>expected_current_revision_id</code> (null only for an empty plan) → verify referenced immutable requirements → validate DTO/reference integrity → assign server IDs/time/parent/next sequence → hash → insert revision → move plan head → write receipt → commit. A comparison mismatch is 409 REVISION_CONFLICT with current_revision_id. Never merge edits automatically. A client may reload current geometry and reapply its draft, or save an explicit reviewed copy using the new head as parent. Requirements changes similarly lock the project and compare <code>expected_previous_id</code> against its latest version. Old revisions retain old requirements. A new geometry revision can reference newer requirements only after explicit confirmation. Geometry.plot must equal the referenced RequirementsPayload.plot exactly after canonical ring normalization; constraints.required_adjacencies must equal its adjacencies. Candidate geometry.requirements_version_id must equal its relational requirements_version_id. Before E24 repair adoption, candidate.base_revision_id must equal the locked current head independently of the client expected head; a client cannot bypass stale-repair protection by submitting a newer expected ID. Non-repair candidate adoption may occur against a newer head only through an explicit reviewed copy with current expected head, using its original confirmed requirements version; source/base provenance remains intact. Undo/redo is local until Save.</p>
+<p>Canonical hash: SHA-256 of UTF-8 JSON with sorted object keys, no insignificant whitespace, integers unchanged; omit revision_id, parent_revision_id, created_at, created_by and plan_id, but include requirements_version_id, source and schema_version. Arrays keep their documented order. Normalize ring winding/start and sort element arrays by ID before hashing. Python and TypeScript must agree on the same fixture hashes. No NaN, Infinity or floating-point coordinates. Head-dependent UI caches use <code>(project_id,plan_id,revision_id,geometry_hash,producer_version,rate_set_id/rule_pack_id)</code>; a response may populate history but may replace the current panel only if its revision matches the selected saved revision. Abort obsolete requests on navigation. Unsaved edits use a separate local draft key and an “unsaved” banner.</p>
+<p>Resource limits chosen for prototype feasibility: 1 MiB JSON body; 30 rooms, 120 walls/openings each; 64 distinct vertices per ring; 100 m coordinate bound; one storey. These are engineering design limits, not an approved Karachi plot category. FastAPI runs one worker for the demo. CRUD DB statement timeout 3 seconds, connection timeout 3 seconds, request budget 10 seconds; validation/measurement 5 seconds; repair solver maximum 5 seconds plus 2 seconds overhead; generation maximum 60 seconds; IFC/quantity maximum 15 seconds; alternatives maximum 60 seconds total. Browser timeout is server budget plus 5 seconds. CPU/GPU long operations run in a bounded child process, terminated at deadline; cancellation must not leave a writer running. One heavy operation at a time per process; busy returns 409 PROVIDER_BUSY. This is local concurrency isolation, not a queue. No task is acknowledged as background-completed. No external model service call is required. Optional remote compute is an offline experiment with separate recorded consent/configuration, not an implicit public API dependency.</p>
+<p>Error response example:</p>
+<pre><code class="language-json">{&quot;error&quot;:{&quot;code&quot;:&quot;REVISION_CONFLICT&quot;,&quot;message&quot;:&quot;The saved plan changed. Reload before saving.&quot;,&quot;details&quot;:[],&quot;request_id&quot;:&quot;00000000-0000-4000-8000-000000000099&quot;,&quot;retryable&quot;:false,&quot;current_revision_id&quot;:&quot;00000000-0000-4000-8000-000000000002&quot;}}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Stable meaning</th>
+<th>Client behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td>Malformed JSON/cursor or missing required conditional header</td>
+<td>Correct request.</td>
+</tr>
+<tr>
+<td>401</td>
+<td>Missing/expired session or invalid credentials</td>
+<td>Clear auth state; show login; preserve unsaved local draft with warning.</td>
+</tr>
+<tr>
+<td>403</td>
+<td>CSRF/Origin failure</td>
+<td>Stop mutation; restore session once; no repeated retry.</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Missing or foreign resource</td>
+<td>Leave current route; do not expose another owner’s data.</td>
+</tr>
+<tr>
+<td>409</td>
+<td>Head/version/idempotency conflict or heavy provider busy</td>
+<td>Show conflict; reload or explicitly retry later.</td>
+</tr>
+<tr>
+<td>413 / 415</td>
+<td>Body/file too large or unsupported media</td>
+<td>Show allowed size/type.</td>
+</tr>
+<tr>
+<td>422</td>
+<td>DTO/reference/domain invalid or unsupported requested conversion</td>
+<td>Highlight field/element; retain draft. Geometric validation failures are check results, not 422, when structurally processable.</td>
+</tr>
+<tr>
+<td>429</td>
+<td>Rate limit</td>
+<td>Respect Retry-After seconds.</td>
+</tr>
+<tr>
+<td>500</td>
+<td>Unexpected internal error</td>
+<td>Show request ID; no stack trace or SQL in response.</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Database/model/exporter/file dependency unavailable</td>
+<td>Show unavailable state; preserve data.</td>
+</tr>
+<tr>
+<td>504</td>
+<td>Enforced compute deadline exceeded</td>
+<td>Show timeout as unknown, not infeasible; no head mutation.</td>
+</tr>
+</tbody>
+</table>
+<p>Pydantic validation errors are mapped to the same error envelope with JSON-pointer <code>details.path</code>, e.g. <code>/geometry/rooms/0/ring</code>. Every response includes <code>X-Request-ID</code>; use a server-generated UUID and never log unvalidated inbound headers. Structured logs include operation_id, status, duration_ms, user ID where authenticated and revision ID. Exclude passwords, cookies, CSRF tokens, briefs, uploaded content, full geometry and database URLs. Log controlled error codes and exception type server-side. No distributed tracing or monitoring service is required.</p>
+<h2 id="c2-canonical-geometry-and-requirements">C2 Canonical geometry and requirements</h2>
+<p>The authoritative record is <code>plan_revisions.geometry</code>. Candidates contain the same <code>GeometryInput</code> payload, without server revision envelope fields. The JSON Schema companion defines exact property names/types/required fields/ranges; the invariants below are equally normative and require service tests because JSON Schema cannot enforce geometric or cross-record relations.</p>
+<table>
+<thead>
+<tr>
+<th>Field group</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Envelope</td>
+<td>schema_version="1.0"; UUID revision_id/plan_id/requirements_version_id; nullable parent_revision_id; server creator/time. Geometry JSON and relational columns must agree.</td>
+</tr>
+<tr>
+<td>Coordinates</td>
+<td>Integer millimetres; 10 mm grid, all lengths and coordinates divisible by 10. Cartesian x east/y north; southwest plot origin. SVG alone inverts y with a view transform. No pixel coordinates become lengths.</td>
+</tr>
+<tr>
+<td>Plot/room rings</td>
+<td>Closed simple axis-aligned polygons with no holes; at least four distinct corners. Counterclockwise; lexicographically smallest point starts ring, then repeat first at end. No zero-length/diagonal edges, self-intersections or duplicate adjacent points. Collinear redundant vertices are removed only during an explicit previewed normalization, never by changing a saved revision.</td>
+</tr>
+<tr>
+<td>Rooms</td>
+<td>Stable string IDs 1–40 chars, unique within element namespace; type vocabulary in schema; label 1–80 chars; requirement_room_id references one requested room instance. Ring denotes finished clear interior, excluding walls. Missing/extra room instances are validation failures, not silently invented rooms.</td>
+</tr>
+<tr>
+<td>Dimensions</td>
+<td>Width/depth are derived from the clear rectangle and are not redundantly stored. Nonrectangular rectilinear polygons have area/perimeter but width/depth null; bounding-box dimensions may be a separate labelled UI aid. Room dimensions satisfy either orientation if the requirement does not constrain orientation.</td>
+</tr>
+<tr>
+<td>Walls</td>
+<td>Authoritative axis start/end, positive thickness, storey height inherited. Axis must be horizontal/vertical and nonzero. Footprint is square-capped buffer: extend half-thickness at both ends and each side. Individual footprints may overlap only at valid joints; union once for material volumes. All wall material must remain inside plot. Walls must bound represented room faces; gaps are failures/unknowns, not imaginary walls.</td>
+</tr>
+<tr>
+<td>Openings</td>
+<td>Stable ID; wall_id; door/window; offset measured from that wall’s start along its axis, width, sill and height. 0&lt;=offset; offset+width&lt;=axis length; sill+height&lt;=storey height. Door sill=0. connects has two distinct IDs from room IDs plus exterior. Window connects a room to exterior; doors may connect two rooms or room/exterior. Cut spans full wall thickness. Overlapping openings on a wall are invalid. Shared/corner voids are unioned before subtraction.</td>
+</tr>
+<tr>
+<td>Adjacency</td>
+<td><code>constraints.required_adjacencies</code> copies the referenced requirements adjacency array exactly. Each room_a/room_b refers to requirement room IDs. relation wall means opposite room faces share a wall segment of positive length; relation door means a valid connecting door. Room-polygon boundary contact alone is not accessibility. Derived connectivity graph comes from verified door cuts and connects metadata, which must agree geometrically.</td>
+</tr>
+<tr>
+<td>Source</td>
+<td>kind/reference always present; dataset_release/model_id/model_version/seed/calibration nullable. Trace source requires asset ID, two distinct pixel points, known distance and user confirmation. Plot scale cannot be inferred from an uncalibrated image. Generation source is server-assigned, never trusted from editor metadata.</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td>Hard/soft adjacency plus locked element IDs; dimension/area/count bounds are in immutable RequirementsPayload referenced by UUID. Saved copies cannot contradict the referenced version. Soft preferences never silently replace hard requirements.</td>
+</tr>
+</tbody>
+</table>
+<p>Structural schema validity is distinct from geometric usability. A revision can preserve an overlapping draft so that the validator/repair can diagnose it; it cannot contain unknown IDs, non-grid values, invalid type fields or spoofed envelope metadata. The save pipeline records known geometry defects and shows the revision as “needs validation/correction”. Measurements, 3D, IFC and quantity modules refuse geometry for which their own preconditions fail. Self-intersecting rings may be retained only as a structurally valid draft revision; no area or export is produced until fixed. No call to Shapely make_valid/set_precision is allowed to silently replace the user's geometry.</p>
+<p>Deterministic geometry tests use exact integer topology where possible; Shapely uses the same millimetre coordinates. A positive intersection area is overlap; boundary touch is allowed. Because input is on a 10 mm grid, no area-based tolerance may excuse an overlap. IFC re-import comparison tolerance is &lt;=1 mm on selected dimensions and &lt;=0.01 m2 on selected areas; these are proposed acceptance tolerances, not observed results. Editor snap is 10 mm. Report decimal m2/m3 to six places internally; display m2 to two places without using display rounding for validation.</p>
+<p>Representative complete revision:</p>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: &quot;1.0&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;plan_id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+  &quot;parent_revision_id&quot;: null,
+  &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;units&quot;: &quot;mm&quot;,
+  &quot;grid_mm&quot;: 10,
+  &quot;coordinate_system&quot;: {
+    &quot;origin&quot;: &quot;plot_south_west&quot;,
+    &quot;x&quot;: &quot;east&quot;,
+    &quot;y&quot;: &quot;north&quot;
+  },
+  &quot;storey&quot;: {
+    &quot;index&quot;: 0,
+    &quot;elevation_mm&quot;: 0,
+    &quot;height_mm&quot;: 3000,
+    &quot;slab_thickness_mm&quot;: 150
+  },
+  &quot;plot&quot;: {
+    &quot;ring&quot;: [
+      [
+        0,
+        0
+      ],
+      [
+        10000,
+        0
+      ],
+      [
+        10000,
+        8000
+      ],
+      [
+        0,
+        8000
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  &quot;rooms&quot;: [
+    {
+      &quot;id&quot;: &quot;r1&quot;,
+      &quot;requirement_room_id&quot;: &quot;need1&quot;,
+      &quot;type&quot;: &quot;living&quot;,
+      &quot;label&quot;: &quot;Living&quot;,
+      &quot;ring&quot;: [
+        [
+          200,
+          200
+        ],
+        [
+          4800,
+          200
+        ],
+        [
+          4800,
+          7800
+        ],
+        [
+          200,
+          7800
+        ],
+        [
+          200,
+          200
+        ]
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;r2&quot;,
+      &quot;requirement_room_id&quot;: &quot;need2&quot;,
+      &quot;type&quot;: &quot;bedroom&quot;,
+      &quot;label&quot;: &quot;Bedroom&quot;,
+      &quot;ring&quot;: [
+        [
+          5000,
+          200
+        ],
+        [
+          9800,
+          200
+        ],
+        [
+          9800,
+          7800
+        ],
+        [
+          5000,
+          7800
+        ],
+        [
+          5000,
+          200
+        ]
+      ]
+    }
+  ],
+  &quot;walls&quot;: [
+    {
+      &quot;id&quot;: &quot;w1&quot;,
+      &quot;start&quot;: [
+        100,
+        100
+      ],
+      &quot;end&quot;: [
+        9900,
+        100
+      ],
+      &quot;thickness_mm&quot;: 200
+    },
+    {
+      &quot;id&quot;: &quot;w2&quot;,
+      &quot;start&quot;: [
+        9900,
+        100
+      ],
+      &quot;end&quot;: [
+        9900,
+        7900
+      ],
+      &quot;thickness_mm&quot;: 200
+    },
+    {
+      &quot;id&quot;: &quot;w3&quot;,
+      &quot;start&quot;: [
+        9900,
+        7900
+      ],
+      &quot;end&quot;: [
+        100,
+        7900
+      ],
+      &quot;thickness_mm&quot;: 200
+    },
+    {
+      &quot;id&quot;: &quot;w4&quot;,
+      &quot;start&quot;: [
+        100,
+        7900
+      ],
+      &quot;end&quot;: [
+        100,
+        100
+      ],
+      &quot;thickness_mm&quot;: 200
+    },
+    {
+      &quot;id&quot;: &quot;w5&quot;,
+      &quot;start&quot;: [
+        4900,
+        100
+      ],
+      &quot;end&quot;: [
+        4900,
+        7900
+      ],
+      &quot;thickness_mm&quot;: 200
+    }
+  ],
+  &quot;openings&quot;: [
+    {
+      &quot;id&quot;: &quot;o1&quot;,
+      &quot;wall_id&quot;: &quot;w1&quot;,
+      &quot;kind&quot;: &quot;door&quot;,
+      &quot;offset_mm&quot;: 1000,
+      &quot;width_mm&quot;: 900,
+      &quot;sill_mm&quot;: 0,
+      &quot;height_mm&quot;: 2100,
+      &quot;connects&quot;: [
+        &quot;exterior&quot;,
+        &quot;r1&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;o2&quot;,
+      &quot;wall_id&quot;: &quot;w5&quot;,
+      &quot;kind&quot;: &quot;door&quot;,
+      &quot;offset_mm&quot;: 2000,
+      &quot;width_mm&quot;: 900,
+      &quot;sill_mm&quot;: 0,
+      &quot;height_mm&quot;: 2100,
+      &quot;connects&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ]
+    }
+  ],
+  &quot;constraints&quot;: {
+    &quot;required_adjacencies&quot;: [
+      {
+        &quot;room_a&quot;: &quot;need1&quot;,
+        &quot;room_b&quot;: &quot;need2&quot;,
+        &quot;relation&quot;: &quot;door&quot;,
+        &quot;strength&quot;: &quot;hard&quot;
+      }
+    ],
+    &quot;locked_element_ids&quot;: []
+  },
+  &quot;source&quot;: {
+    &quot;kind&quot;: &quot;authored_fixture&quot;,
+    &quot;reference&quot;: &quot;fixture-two-room-v1&quot;,
+    &quot;dataset_release&quot;: null,
+    &quot;model_id&quot;: null,
+    &quot;model_version&quot;: null,
+    &quot;seed&quot;: null,
+    &quot;calibration&quot;: null
+  },
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+  &quot;created_by&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;
+}
+</code></pre>
+<p>Representative confirmed requirements are in <code>requirements.example.json</code>. Input form rectangle width/depth is converted once to a plot ring; the polygon is stored, not competing width/depth fields. Requirement room instances have unique IDs and nullable bounds; min_width&lt;=max_width, min_depth&lt;=max_depth and min_area&lt;=max_area when both bounds are set; at least one explicit geometric bound per room is required before generation. Count is the number of room instances, not a second independent count field. Prompt extraction yields a proposed RequirementsPayload for user confirmation; it never saves requirements without review. Confirmed requirements create E12; F1 uses E21 with that exact version. Unmet hard constraints stay visible.</p>
+<p>Pipeline: confirmed RequirementsPayload → provider GeometryInput → structural validation → geometric check results → candidate preview → user adoption → immutable Geometry revision. Repair consumes one immutable revision and returns a candidate; editor consumes/saves GeometryInput; 3D converts mm to m once at its boundary; IFC converts mm to m once and records units; quantities derive from the same wall/opening/room geometry. Every saved edit restarts this revision-specific chain. There is no second editable 3D model or editable IFC authority.</p>
+<h2 id="c3-postgresql-table-hierarchy-and-integrity">C3 PostgreSQL table hierarchy and integrity</h2>
+<p>All column definitions, nullability, primary/foreign keys, defaults, checks, unique constraints and indexes are specified in <code>database.schema.sql</code>. A column without NOT NULL is optional; all IDs are server-assigned UUIDs. Tables are ordinary PostgreSQL tables; JSONB stores complete versioned domain documents, not uploaded files. No PostGIS, Redis or object-store dependency is needed.</p>
+<figure><img src="diagrams/diagram-09.svg" alt="BuildGen diagram-09"></figure>
+
+<table>
+<thead>
+<tr>
+<th>Parent</th>
+<th>Children and cardinality</th>
+<th>Ownership/deletion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accounts</td>
+<td>exactly one profile; zero or more sessions/projects/receipts</td>
+<td>Profile created in registration transaction; creator references remain in owned scope. Account purge first deletes owned projects, then account. No self-service account-deletion API in baseline.</td>
+</tr>
+<tr>
+<td>projects</td>
+<td>zero or more requirements versions, plans and trace assets</td>
+<td>Owner is the account; project DELETE removes all children after UI confirmation/version check. No cross-project sharing.</td>
+</tr>
+<tr>
+<td>floor_plans</td>
+<td>zero or more immutable revisions and candidates; zero or one current head</td>
+<td>Composite current-head FK prevents pointing to another plan/project. Parent/requirements references retain history.</td>
+</tr>
+<tr>
+<td>plan_revisions</td>
+<td>zero or more validation/repair/export/quantity/compliance records</td>
+<td>Composite foreign keys force exact same project and plan. Never delete individual revisions; project purge removes the aggregate.</td>
+</tr>
+<tr>
+<td>repair_runs</td>
+<td>zero or one proposed candidate</td>
+<td>Feasible/optimal requires a candidate; unsupported/unknown/infeasible produces no candidate. Adoption uses E24.</td>
+</tr>
+<tr>
+<td>alternative_sets</td>
+<td>zero to three members, each one candidate</td>
+<td>Unique ordinal and candidate membership; candidate must match set plan/project and, in service, requirements/base version.</td>
+</tr>
+<tr>
+<td>rate_sets/rule_packs</td>
+<td>zero or more reports referencing immutable versions</td>
+<td>System-curated append-only records. Referenced records cannot be deleted; review evidence required for reviewed/verified status. User APIs are read-only.</td>
+</tr>
+</tbody>
+</table>
+<p>Application invariants beyond DDL: maintain exactly one profile per account; match JSON revision IDs to columns; parent must equal the locked old head and sequence=old sequence+1; creator must be owner; candidate requirements/base must match requested project/plan; candidate DTO/records must state provider_version and validator_version explicitly; <code>schema_valid</code> requires DTO-valid geometry; report revision must match URL; rule/rate item JSON must satisfy versioned DTOs and unique codes. Run these assertions inside the owning service. No database CHECK may query another table. Cross-project FKs are database-enforced even if authorization has a defect. JSON schema/ring checks remain application-enforced and covered by negative tests.</p>
+<p>Migration sequence: M001 accounts/profiles/sessions/projects/request_receipts (W7); M002 requirements/plans/revisions and deferred head FK (W10); M003 candidates/validation (W11–12); M004 repair/artifacts/rates/quantities (W12–13); M005 rule packs/compliance/alternatives/trace (FYP-II). Create tables only when consumed; the reference schema describes the final compatible structure. Apply with Alembic from an empty database in tests; back up before each later migration. Add nullable columns first, backfill/check, then add NOT NULL. Rollback local code only when the prior schema is compatible; otherwise restore a verified database backup. Do not drop historical geometry to satisfy a new schema; implement an explicit version converter and preserve original payload/hash.</p>
+<p>Index policy: unique/PK indexes are automatic; supplied indexes cover owner lists and report lookups. The SQL specification includes dedicated indexes for referencing lookups not already covered by leading keys: requirements creator, revision requirements/parent, candidate requirements/base, repair candidate, quantity rate, compliance pack and alternative requirements/base. W7-scale absence of unused future tables is intentional. No speculative GIN index on full geometry JSONB. Table comments/migration docs should name the domain schema version. Timestamps come from the database/server, never the browser.</p>
+<p>File storage: private <code>var/artifacts/&lt;opaque UUID&gt;</code> and <code>var/trace/&lt;opaque UUID&gt;</code> under a configured absolute data directory outside the web root. Store storage_key, MIME, bytes, checksum and ownership references in PostgreSQL; never accept a caller path or serve a static directory. Write file to a same-filesystem temporary path → checksum/re-open and verify → atomic rename → transaction insert metadata. On DB failure, remove unreferenced staged file; on crash, maintenance sweep deletes files with no metadata after 24 hours. Project deletion cascades metadata; sweep removes orphan bytes. Missing file returns 503 ARTIFACT_MISSING and is logged. Demo backup includes pg_dump plus the matching artifact directory and manifest/checksums; restore to a separate test database and verify a known revision and artifact before acceptance. No permissioned datasets or model weights are embedded in ordinary project exports.</p>
+<h2 id="c4-endpoint-register-and-complete-operation-cards">C4 Endpoint register and complete operation cards</h2>
+<p>All endpoints inherit C1 input validation, ownership, transport, timeouts, error envelope and applicable common errors. POST creation returns 201 and Location; successful reads/patch/login return 200; logout/delete return 204 with no body. E40 returns 503 if the database is unavailable. E01/E02 responses set/omit cookie as specified: register does not log in; login sets cookie. E03 returns the CSRF token; E04 clears cookie. The generic OpenAPI error list is a shared envelope superset; operation-specific errors below identify domain failures.</p>
+<p>Each operation's request/response schema is exact in the machine-readable DTO/OpenAPI files. <code>{project_id}</code>, <code>{plan_id}</code>, <code>{revision_id}</code> and all other path IDs are required UUIDs. All examples below substitute the IDs shown in C2 where applicable. No request body means no JSON object is required; 204 means no response body. Every item is PLANNED, including the Week 7 baseline.</p>
+<h3 id="e01-post-apiv1authregister">E01 POST /api/v1/auth/register</h3>
+<p>Create account. <strong>Planned: W7</strong>. Frontend: <code>RegisterForm</code>. Dependency: T03. Backend: <code>identity</code>.</p>
+<p>Public; exact allowed Origin required for browser mutations. DB effect: insert accounts + profiles atomically. Success: 201. Specific errors: 409 EMAIL_EXISTS. Request DTO: Register. Response DTO: User.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;designer@example.test&quot;,
+  &quot;password&quot;: &quot;DemonstrationOnly42&quot;,
+  &quot;display_name&quot;: &quot;Demo Designer&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;,
+  &quot;email&quot;: &quot;designer@example.test&quot;,
+  &quot;display_name&quot;: &quot;Demo Designer&quot;,
+  &quot;professional_label&quot;: null,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e02-post-apiv1authlogin">E02 POST /api/v1/auth/login</h3>
+<p>Start opaque session. <strong>Planned: W7</strong>. Frontend: <code>LoginForm</code>. Dependency: T03. Backend: <code>identity</code>.</p>
+<p>Public; exact allowed Origin required for browser mutations. DB effect: insert session; rotate any supplied session. Success: 200. Specific errors: 401 INVALID_CREDENTIALS; 429 RATE_LIMITED. Request DTO: Login. Response DTO: Session.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;email&quot;: &quot;designer@example.test&quot;,
+  &quot;password&quot;: &quot;DemonstrationOnly42&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;,
+    &quot;email&quot;: &quot;designer@example.test&quot;,
+    &quot;display_name&quot;: &quot;Demo Designer&quot;,
+    &quot;professional_label&quot;: null,
+    &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+  },
+  &quot;csrf_token&quot;: &quot;example-token-not-a-real-secret-000000&quot;,
+  &quot;expires_at&quot;: &quot;2026-10-26T02:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e03-get-apiv1authsession">E03 GET /api/v1/auth/session</h3>
+<p>Restore session and CSRF token. <strong>Planned: W7</strong>. Frontend: <code>AuthProvider</code>. Dependency: T03. Backend: <code>identity</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read valid session/profile. Success: 200. Specific errors: 401 SESSION_EXPIRED. Request DTO: none. Response DTO: Session.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;user&quot;: {
+    &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;,
+    &quot;email&quot;: &quot;designer@example.test&quot;,
+    &quot;display_name&quot;: &quot;Demo Designer&quot;,
+    &quot;professional_label&quot;: null,
+    &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+  },
+  &quot;csrf_token&quot;: &quot;example-token-not-a-real-secret-000000&quot;,
+  &quot;expires_at&quot;: &quot;2026-10-26T02:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e04-post-apiv1authlogout">E04 POST /api/v1/auth/logout</h3>
+<p>Revoke session. <strong>Planned: W7</strong>. Frontend: <code>AccountMenu</code>. Dependency: T03. Backend: <code>identity</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: delete current session; expire cookie. Success: 204. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: none.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>No body.</p>
+<h3 id="e05-get-apiv1usersme">E05 GET /api/v1/users/me</h3>
+<p>Read own profile. <strong>Planned: W7</strong>. Frontend: <code>ProfilePage</code>. Dependency: T03. Backend: <code>identity</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read accounts/profiles. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: User.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;,
+  &quot;email&quot;: &quot;designer@example.test&quot;,
+  &quot;display_name&quot;: &quot;Demo Designer&quot;,
+  &quot;professional_label&quot;: null,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e06-patch-apiv1usersme">E06 PATCH /api/v1/users/me</h3>
+<p>Edit profile. <strong>Planned: W7</strong>. Frontend: <code>ProfileForm</code>. Dependency: T04. Backend: <code>identity</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: update profiles. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: ProfilePatch. Response DTO: User.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;Updated Designer&quot;,
+  &quot;professional_label&quot;: &quot;Student&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000011&quot;,
+  &quot;email&quot;: &quot;designer@example.test&quot;,
+  &quot;display_name&quot;: &quot;Updated Designer&quot;,
+  &quot;professional_label&quot;: &quot;Student&quot;,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e07-post-apiv1projects">E07 POST /api/v1/projects</h3>
+<p>Create owned project. <strong>Planned: W7</strong>. Frontend: <code>NewProjectDialog</code>. Dependency: T05. Backend: <code>projects</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert projects owner=session user. Success: 201. Specific errors: none beyond applicable common errors. Request DTO: ProjectCreate. Response DTO: Project.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Karachi Concept&quot;,
+  &quot;description&quot;: &quot;Academic demonstration&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;name&quot;: &quot;Karachi Concept&quot;,
+  &quot;description&quot;: &quot;Academic demonstration&quot;,
+  &quot;version&quot;: 1,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e08-get-apiv1projects">E08 GET /api/v1/projects</h3>
+<p>List own projects. <strong>Planned: W7</strong>. Frontend: <code>Dashboard</code>. Dependency: T05. Backend: <code>projects</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read projects by owner. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: ProjectPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+      &quot;name&quot;: &quot;Karachi Concept&quot;,
+      &quot;description&quot;: &quot;Academic demonstration&quot;,
+      &quot;version&quot;: 1,
+      &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+      &quot;updated_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e09-get-apiv1projectsproject_id">E09 GET /api/v1/projects/{project_id}</h3>
+<p>Open project. <strong>Planned: W7</strong>. Frontend: <code>ProjectPage</code>. Dependency: T05. Backend: <code>projects</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read owned project. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Project.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;name&quot;: &quot;Karachi Concept&quot;,
+  &quot;description&quot;: &quot;Academic demonstration&quot;,
+  &quot;version&quot;: 1,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e10-patch-apiv1projectsproject_id">E10 PATCH /api/v1/projects/{project_id}</h3>
+<p>Rename or edit project. <strong>Planned: W7</strong>. Frontend: <code>ProjectSettings</code>. Dependency: T05. Backend: <code>projects</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: CAS update projects.version. Success: 200. Specific errors: 409 VERSION_CONFLICT. Request DTO: ProjectPatch. Response DTO: Project.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;expected_version&quot;: 1,
+  &quot;name&quot;: &quot;Revised concept&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;name&quot;: &quot;Revised concept&quot;,
+  &quot;description&quot;: &quot;Academic demonstration&quot;,
+  &quot;version&quot;: 2,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+  &quot;updated_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e11-delete-apiv1projectsproject_id">E11 DELETE /api/v1/projects/{project_id}</h3>
+<p>Delete owned project and children. <strong>Planned: W7</strong>. Frontend: <code>ProjectSettings</code>. Dependency: T05. Backend: <code>projects</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: delete project cascade; artifacts become GC candidates. Success: 204. Specific errors: 409 VERSION_CONFLICT; requires If-Match project version. Request DTO: none. Response DTO: none.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>No body.</p>
+<h3 id="e12-post-apiv1projectsproject_idrequirements">E12 POST /api/v1/projects/{project_id}/requirements</h3>
+<p>Create immutable confirmed requirements. <strong>Planned: W10</strong>. Frontend: <code>RequirementsForm</code>. Dependency: T10. Backend: <code>requirements</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: lock project; insert next requirements version. Success: 201. Specific errors: 409 REQUIREMENTS_CONFLICT. Request DTO: RequirementsCreate. Response DTO: RequirementsVersion.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;expected_previous_id&quot;: null,
+  &quot;payload&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+    &quot;plot&quot;: {
+      &quot;ring&quot;: [
+        [
+          0,
+          0
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          8000
+        ],
+        [
+          0,
+          8000
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    &quot;rooms&quot;: [
+      {
+        &quot;id&quot;: &quot;need1&quot;,
+        &quot;type&quot;: &quot;living&quot;,
+        &quot;min_width_mm&quot;: 4000,
+        &quot;min_depth_mm&quot;: 4000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 16000000,
+        &quot;max_area_mm2&quot;: null
+      },
+      {
+        &quot;id&quot;: &quot;need2&quot;,
+        &quot;type&quot;: &quot;bedroom&quot;,
+        &quot;min_width_mm&quot;: 3000,
+        &quot;min_depth_mm&quot;: 3000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 9000000,
+        &quot;max_area_mm2&quot;: null
+      }
+    ],
+    &quot;adjacencies&quot;: [
+      {
+        &quot;room_a&quot;: &quot;need1&quot;,
+        &quot;room_b&quot;: &quot;need2&quot;,
+        &quot;relation&quot;: &quot;door&quot;,
+        &quot;strength&quot;: &quot;hard&quot;
+      }
+    ],
+    &quot;preferences&quot;: {
+      &quot;orientation_note&quot;: &quot;No additional preference&quot;
+    },
+    &quot;storeys&quot;: 1,
+    &quot;jurisdiction&quot;: null,
+    &quot;plot_category&quot;: null
+  }
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;version&quot;: 1,
+  &quot;payload&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+    &quot;plot&quot;: {
+      &quot;ring&quot;: [
+        [
+          0,
+          0
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          8000
+        ],
+        [
+          0,
+          8000
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    &quot;rooms&quot;: [
+      {
+        &quot;id&quot;: &quot;need1&quot;,
+        &quot;type&quot;: &quot;living&quot;,
+        &quot;min_width_mm&quot;: 4000,
+        &quot;min_depth_mm&quot;: 4000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 16000000,
+        &quot;max_area_mm2&quot;: null
+      },
+      {
+        &quot;id&quot;: &quot;need2&quot;,
+        &quot;type&quot;: &quot;bedroom&quot;,
+        &quot;min_width_mm&quot;: 3000,
+        &quot;min_depth_mm&quot;: 3000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 9000000,
+        &quot;max_area_mm2&quot;: null
+      }
+    ],
+    &quot;adjacencies&quot;: [
+      {
+        &quot;room_a&quot;: &quot;need1&quot;,
+        &quot;room_b&quot;: &quot;need2&quot;,
+        &quot;relation&quot;: &quot;door&quot;,
+        &quot;strength&quot;: &quot;hard&quot;
+      }
+    ],
+    &quot;preferences&quot;: {
+      &quot;orientation_note&quot;: &quot;No additional preference&quot;
+    },
+    &quot;storeys&quot;: 1,
+    &quot;jurisdiction&quot;: null,
+    &quot;plot_category&quot;: null
+  },
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e13-get-apiv1projectsproject_idrequirements">E13 GET /api/v1/projects/{project_id}/requirements</h3>
+<p>List requirement versions. <strong>Planned: W10</strong>. Frontend: <code>RequirementsHistory</code>. Dependency: T10. Backend: <code>requirements</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read requirements_versions. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RequirementsVersionPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+      &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+      &quot;version&quot;: 1,
+      &quot;payload&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;,
+        &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+        &quot;plot&quot;: {
+          &quot;ring&quot;: [
+            [
+              0,
+              0
+            ],
+            [
+              10000,
+              0
+            ],
+            [
+              10000,
+              8000
+            ],
+            [
+              0,
+              8000
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        &quot;rooms&quot;: [
+          {
+            &quot;id&quot;: &quot;need1&quot;,
+            &quot;type&quot;: &quot;living&quot;,
+            &quot;min_width_mm&quot;: 4000,
+            &quot;min_depth_mm&quot;: 4000,
+            &quot;max_width_mm&quot;: null,
+            &quot;max_depth_mm&quot;: null,
+            &quot;min_area_mm2&quot;: 16000000,
+            &quot;max_area_mm2&quot;: null
+          },
+          {
+            &quot;id&quot;: &quot;need2&quot;,
+            &quot;type&quot;: &quot;bedroom&quot;,
+            &quot;min_width_mm&quot;: 3000,
+            &quot;min_depth_mm&quot;: 3000,
+            &quot;max_width_mm&quot;: null,
+            &quot;max_depth_mm&quot;: null,
+            &quot;min_area_mm2&quot;: 9000000,
+            &quot;max_area_mm2&quot;: null
+          }
+        ],
+        &quot;adjacencies&quot;: [
+          {
+            &quot;room_a&quot;: &quot;need1&quot;,
+            &quot;room_b&quot;: &quot;need2&quot;,
+            &quot;relation&quot;: &quot;door&quot;,
+            &quot;strength&quot;: &quot;hard&quot;
+          }
+        ],
+        &quot;preferences&quot;: {
+          &quot;orientation_note&quot;: &quot;No additional preference&quot;
+        },
+        &quot;storeys&quot;: 1,
+        &quot;jurisdiction&quot;: null,
+        &quot;plot_category&quot;: null
+      },
+      &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e14-get-apiv1projectsproject_idrequirementsrequirements_id">E14 GET /api/v1/projects/{project_id}/requirements/{requirements_id}</h3>
+<p>Read exact requirements version. <strong>Planned: W10</strong>. Frontend: <code>RequirementsForm</code>. Dependency: T10. Backend: <code>requirements</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read requirements_versions. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RequirementsVersion.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;version&quot;: 1,
+  &quot;payload&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+    &quot;plot&quot;: {
+      &quot;ring&quot;: [
+        [
+          0,
+          0
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          8000
+        ],
+        [
+          0,
+          8000
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    &quot;rooms&quot;: [
+      {
+        &quot;id&quot;: &quot;need1&quot;,
+        &quot;type&quot;: &quot;living&quot;,
+        &quot;min_width_mm&quot;: 4000,
+        &quot;min_depth_mm&quot;: 4000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 16000000,
+        &quot;max_area_mm2&quot;: null
+      },
+      {
+        &quot;id&quot;: &quot;need2&quot;,
+        &quot;type&quot;: &quot;bedroom&quot;,
+        &quot;min_width_mm&quot;: 3000,
+        &quot;min_depth_mm&quot;: 3000,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: 9000000,
+        &quot;max_area_mm2&quot;: null
+      }
+    ],
+    &quot;adjacencies&quot;: [
+      {
+        &quot;room_a&quot;: &quot;need1&quot;,
+        &quot;room_b&quot;: &quot;need2&quot;,
+        &quot;relation&quot;: &quot;door&quot;,
+        &quot;strength&quot;: &quot;hard&quot;
+      }
+    ],
+    &quot;preferences&quot;: {
+      &quot;orientation_note&quot;: &quot;No additional preference&quot;
+    },
+    &quot;storeys&quot;: 1,
+    &quot;jurisdiction&quot;: null,
+    &quot;plot_category&quot;: null
+  },
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e15-post-apiv1projectsproject_idplans">E15 POST /api/v1/projects/{project_id}/plans</h3>
+<p>Create empty plan. <strong>Planned: W10</strong>. Frontend: <code>ProjectPage</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert floor_plans with null head. Success: 201. Specific errors: none beyond applicable common errors. Request DTO: PlanCreate. Response DTO: Plan.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Ground floor&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+  &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;name&quot;: &quot;Ground floor&quot;,
+  &quot;current_revision_id&quot;: null,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e16-get-apiv1projectsproject_idplans">E16 GET /api/v1/projects/{project_id}/plans</h3>
+<p>List plans. <strong>Planned: W10</strong>. Frontend: <code>ProjectPage</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read floor_plans. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: PlanPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+      &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+      &quot;name&quot;: &quot;Ground floor&quot;,
+      &quot;current_revision_id&quot;: null,
+      &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e17-get-apiv1projectsproject_idplansplan_id">E17 GET /api/v1/projects/{project_id}/plans/{plan_id}</h3>
+<p>Read plan head pointer. <strong>Planned: W10</strong>. Frontend: <code>EditorShell</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read floor_plans. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Plan.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+  &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;name&quot;: &quot;Ground floor&quot;,
+  &quot;current_revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e18-post-apiv1projectsproject_idplansplan_idrevisions">E18 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions</h3>
+<p>Save authored or edited revision. <strong>Planned: W10</strong>. Frontend: <code>SaveButton</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: lock plan; insert plan_revisions; update head; immutable content. Success: 201. Specific errors: 409 REVISION_CONFLICT; 422 SCHEMA_INVALID. Request DTO: RevisionCreate. Response DTO: Revision.</p>
+<p>Request example:</p>
+<p>Complete request JSON is the E18 record in <code>api.examples.json</code>: expected_current_revision_id=null, geometry=the complete C2 payload without server envelope fields, note="Initial authored concept".</p>
+<p>Response example:</p>
+<p>Complete <code>Revision</code> response JSON is the E18 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e19-get-apiv1projectsproject_idplansplan_idrevisions">E19 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions</h3>
+<p>List revision summaries. <strong>Planned: W10</strong>. Frontend: <code>RevisionHistory</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read plan_revisions. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RevisionSummaryPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+      &quot;plan_id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+      &quot;sequence&quot;: 1,
+      &quot;parent_revision_id&quot;: null,
+      &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+      &quot;geometry_hash&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+      &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+      &quot;note&quot;: &quot;Initial authored concept&quot;
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e20-get-apiv1projectsproject_idplansplan_idrevisionsrevision_id">E20 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}</h3>
+<p>Load exact revision. <strong>Planned: W10</strong>. Frontend: <code>EditorShell</code>. Dependency: T11. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read immutable plan_revisions. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Revision.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Complete <code>Revision</code> response JSON is the E20 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e21-post-apiv1projectsproject_idplansplan_idcandidates">E21 POST /api/v1/projects/{project_id}/plans/{plan_id}/candidates</h3>
+<p>Retrieve or generate one candidate. <strong>Planned: retrieval W12; prompted W13 gate; adapted FYP-II</strong>. Frontend: <code>GeneratePanel</code>. Dependency: T18. Backend: <code>generation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert candidate on structurally valid output including check snapshot; 422 invalid output makes no domain write; head unchanged. Success: 201. Specific errors: 409 PROVIDER_BUSY; 422 MODEL_OUTPUT_INVALID; 503 MODEL_UNAVAILABLE; 504 GENERATION_TIMEOUT. Request DTO: CandidateCreate. Response DTO: Candidate.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;base_revision_id&quot;: null,
+  &quot;mode&quot;: &quot;retrieval&quot;,
+  &quot;seed&quot;: 1
+}
+</code></pre>
+<p>Response example:</p>
+<p>Complete <code>Candidate</code> response JSON is the E21 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e22-get-apiv1projectsproject_idplansplan_idcandidates">E22 GET /api/v1/projects/{project_id}/plans/{plan_id}/candidates</h3>
+<p>List candidates. <strong>Planned: W12</strong>. Frontend: <code>CandidatePanel</code>. Dependency: T18. Backend: <code>generation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read candidates. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: CandidatePage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Complete <code>CandidatePage</code> response JSON is the E22 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e23-get-apiv1projectsproject_idplansplan_idcandidatescandidate_id">E23 GET /api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}</h3>
+<p>Read one candidate. <strong>Planned: W12</strong>. Frontend: <code>CandidatePreview</code>. Dependency: T18. Backend: <code>generation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read candidate. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Candidate.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Complete <code>Candidate</code> response JSON is the E23 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e24-post-apiv1projectsproject_idplansplan_idcandidatescandidate_idadopt">E24 POST /api/v1/projects/{project_id}/plans/{plan_id}/candidates/{candidate_id}/adopt</h3>
+<p>Approve candidate as new revision. <strong>Planned: W12</strong>. Frontend: <code>CandidatePreview</code>. Dependency: T19. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: lock plan; insert revision; move head; retain candidate. Success: 201. Specific errors: 409 REVISION_CONFLICT; 422 CANDIDATE_UNUSABLE. Request DTO: Adopt. Response DTO: Revision.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;expected_current_revision_id&quot;: null,
+  &quot;acknowledge_failed_checks&quot;: false,
+  &quot;note&quot;: &quot;Adopt retrieved concept&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<p>Complete <code>Revision</code> response JSON is the E24 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e25-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idvalidations">E25 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations</h3>
+<p>Validate saved geometry. <strong>Planned: W11</strong>. Frontend: <code>ValidationPanel</code>. Dependency: T15. Backend: <code>validation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert validation_reports. Success: 201. Specific errors: 422 INVALID_GEOMETRY_INPUT. Request DTO: ValidateRequest. Response DTO: Validation.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;validator_version&quot;: &quot;geom-v1&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000006&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;validator_version&quot;: &quot;geom-v1&quot;,
+  &quot;overall&quot;: &quot;pass&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;code&quot;: &quot;schema_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Schema and reference integrity match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;
+      }
+    },
+    {
+      &quot;code&quot;: &quot;polygon_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Plot and room rings are simple.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;rectilinear&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;All ring edges are axis-aligned.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;plot_containment&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Rooms and wall material lie in plot.&quot;,
+      &quot;evidence&quot;: {
+        &quot;outside_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_overlap&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Room interiors do not overlap.&quot;,
+      &quot;evidence&quot;: {
+        &quot;overlap_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_requirements&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Count and room types match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_count&quot;: 2
+      }
+    },
+    {
+      &quot;code&quot;: &quot;dimension_bounds&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Confirmed clear bounds are met.&quot;,
+      &quot;evidence&quot;: {
+        &quot;area_mm2&quot;: [
+          34960000,
+          36480000
+        ]
+      }
+    },
+    {
+      &quot;code&quot;: &quot;wall_consistency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;w1&quot;,
+        &quot;w2&quot;,
+        &quot;w3&quot;,
+        &quot;w4&quot;,
+        &quot;w5&quot;
+      ],
+      &quot;message&quot;: &quot;Room clear faces align with wall faces.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;opening_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;o1&quot;,
+        &quot;o2&quot;
+      ],
+      &quot;message&quot;: &quot;Door cuts and connects agree with geometry.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;required_adjacency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Required door relation is represented.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;connectivity&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Both rooms reachable from exterior.&quot;,
+      &quot;evidence&quot;: {
+        &quot;reachable_room_ids&quot;: [
+          &quot;r1&quot;,
+          &quot;r2&quot;
+        ]
+      }
+    }
+  ],
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e26-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idvalidationsvalidation_id">E26 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/validations/{validation_id}</h3>
+<p>Read stored validation report. <strong>Planned: W11</strong>. Frontend: <code>ValidationPanel</code>. Dependency: T15. Backend: <code>validation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read validation_reports. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Validation.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000006&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;validator_version&quot;: &quot;geom-v1&quot;,
+  &quot;overall&quot;: &quot;pass&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;code&quot;: &quot;schema_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Schema and reference integrity match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;
+      }
+    },
+    {
+      &quot;code&quot;: &quot;polygon_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Plot and room rings are simple.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;rectilinear&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;All ring edges are axis-aligned.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;plot_containment&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Rooms and wall material lie in plot.&quot;,
+      &quot;evidence&quot;: {
+        &quot;outside_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_overlap&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Room interiors do not overlap.&quot;,
+      &quot;evidence&quot;: {
+        &quot;overlap_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_requirements&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Count and room types match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_count&quot;: 2
+      }
+    },
+    {
+      &quot;code&quot;: &quot;dimension_bounds&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Confirmed clear bounds are met.&quot;,
+      &quot;evidence&quot;: {
+        &quot;area_mm2&quot;: [
+          34960000,
+          36480000
+        ]
+      }
+    },
+    {
+      &quot;code&quot;: &quot;wall_consistency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;w1&quot;,
+        &quot;w2&quot;,
+        &quot;w3&quot;,
+        &quot;w4&quot;,
+        &quot;w5&quot;
+      ],
+      &quot;message&quot;: &quot;Room clear faces align with wall faces.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;opening_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;o1&quot;,
+        &quot;o2&quot;
+      ],
+      &quot;message&quot;: &quot;Door cuts and connects agree with geometry.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;required_adjacency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Required door relation is represented.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;connectivity&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Both rooms reachable from exterior.&quot;,
+      &quot;evidence&quot;: {
+        &quot;reachable_room_ids&quot;: [
+          &quot;r1&quot;,
+          &quot;r2&quot;
+        ]
+      }
+    }
+  ],
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e27-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idrepairs">E27 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs</h3>
+<p>Propose bounded repair. <strong>Planned: W13 gate</strong>. Frontend: <code>RepairPanel</code>. Dependency: T24. Backend: <code>repair</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert repair_runs; insert candidate only on usable solution. Success: 201. Specific errors: 409 PROVIDER_BUSY; 503 SOLVER_UNAVAILABLE. Request DTO: RepairRequest. Response DTO: Repair.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;locked_element_ids&quot;: [],
+  &quot;max_displacement_mm&quot;: 500,
+  &quot;time_limit_ms&quot;: 3000
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000007&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;candidate_id&quot;: null,
+  &quot;outcome&quot;: &quot;unsupported&quot;,
+  &quot;solver_version&quot;: &quot;repair-v1&quot;,
+  &quot;grid_mm&quot;: 10,
+  &quot;changes&quot;: [],
+  &quot;checks_before&quot;: [
+    {
+      &quot;code&quot;: &quot;schema_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Schema and reference integrity match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;
+      }
+    },
+    {
+      &quot;code&quot;: &quot;polygon_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Plot and room rings are simple.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;rectilinear&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;All ring edges are axis-aligned.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;plot_containment&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Rooms and wall material lie in plot.&quot;,
+      &quot;evidence&quot;: {
+        &quot;outside_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_overlap&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Room interiors do not overlap.&quot;,
+      &quot;evidence&quot;: {
+        &quot;overlap_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_requirements&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Count and room types match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_count&quot;: 2
+      }
+    },
+    {
+      &quot;code&quot;: &quot;dimension_bounds&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Confirmed clear bounds are met.&quot;,
+      &quot;evidence&quot;: {
+        &quot;area_mm2&quot;: [
+          34960000,
+          36480000
+        ]
+      }
+    },
+    {
+      &quot;code&quot;: &quot;wall_consistency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;w1&quot;,
+        &quot;w2&quot;,
+        &quot;w3&quot;,
+        &quot;w4&quot;,
+        &quot;w5&quot;
+      ],
+      &quot;message&quot;: &quot;Room clear faces align with wall faces.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;opening_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;o1&quot;,
+        &quot;o2&quot;
+      ],
+      &quot;message&quot;: &quot;Door cuts and connects agree with geometry.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;required_adjacency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Required door relation is represented.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;connectivity&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Both rooms reachable from exterior.&quot;,
+      &quot;evidence&quot;: {
+        &quot;reachable_room_ids&quot;: [
+          &quot;r1&quot;,
+          &quot;r2&quot;
+        ]
+      }
+    }
+  ],
+  &quot;checks_after&quot;: [],
+  &quot;elapsed_ms&quot;: 1
+}
+</code></pre>
+<h3 id="e28-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idrepairsrepair_id">E28 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/repairs/{repair_id}</h3>
+<p>Read repair result. <strong>Planned: W13 gate</strong>. Frontend: <code>RepairPanel</code>. Dependency: T24. Backend: <code>repair</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read repair_runs. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Repair.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000007&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;candidate_id&quot;: null,
+  &quot;outcome&quot;: &quot;unsupported&quot;,
+  &quot;solver_version&quot;: &quot;repair-v1&quot;,
+  &quot;grid_mm&quot;: 10,
+  &quot;changes&quot;: [],
+  &quot;checks_before&quot;: [
+    {
+      &quot;code&quot;: &quot;schema_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Schema and reference integrity match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;schema_version&quot;: &quot;1.0&quot;
+      }
+    },
+    {
+      &quot;code&quot;: &quot;polygon_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Plot and room rings are simple.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;rectilinear&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;All ring edges are axis-aligned.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;plot_containment&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Rooms and wall material lie in plot.&quot;,
+      &quot;evidence&quot;: {
+        &quot;outside_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_overlap&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Room interiors do not overlap.&quot;,
+      &quot;evidence&quot;: {
+        &quot;overlap_area_mm2&quot;: 0
+      }
+    },
+    {
+      &quot;code&quot;: &quot;room_requirements&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Count and room types match.&quot;,
+      &quot;evidence&quot;: {
+        &quot;matched_count&quot;: 2
+      }
+    },
+    {
+      &quot;code&quot;: &quot;dimension_bounds&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Confirmed clear bounds are met.&quot;,
+      &quot;evidence&quot;: {
+        &quot;area_mm2&quot;: [
+          34960000,
+          36480000
+        ]
+      }
+    },
+    {
+      &quot;code&quot;: &quot;wall_consistency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;w1&quot;,
+        &quot;w2&quot;,
+        &quot;w3&quot;,
+        &quot;w4&quot;,
+        &quot;w5&quot;
+      ],
+      &quot;message&quot;: &quot;Room clear faces align with wall faces.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;opening_valid&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;o1&quot;,
+        &quot;o2&quot;
+      ],
+      &quot;message&quot;: &quot;Door cuts and connects agree with geometry.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;required_adjacency&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Required door relation is represented.&quot;,
+      &quot;evidence&quot;: {}
+    },
+    {
+      &quot;code&quot;: &quot;connectivity&quot;,
+      &quot;status&quot;: &quot;pass&quot;,
+      &quot;element_ids&quot;: [
+        &quot;r1&quot;,
+        &quot;r2&quot;
+      ],
+      &quot;message&quot;: &quot;Both rooms reachable from exterior.&quot;,
+      &quot;evidence&quot;: {
+        &quot;reachable_room_ids&quot;: [
+          &quot;r1&quot;,
+          &quot;r2&quot;
+        ]
+      }
+    }
+  ],
+  &quot;checks_after&quot;: [],
+  &quot;elapsed_ms&quot;: 1
+}
+</code></pre>
+<h3 id="e29-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idmeasurements">E29 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/measurements</h3>
+<p>Get authoritative clear measurements. <strong>Planned: W11</strong>. Frontend: <code>MeasurementPanel</code>. Dependency: T16. Backend: <code>measurements</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read revision; compute no DB write. Success: 200. Specific errors: 422 GEOMETRY_NOT_MEASURABLE. Request DTO: none. Response DTO: Measurement.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;geometry_hash&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+  &quot;method_version&quot;: &quot;measure-v1&quot;,
+  &quot;plot_area_m2&quot;: 80,
+  &quot;rooms&quot;: [
+    {
+      &quot;room_id&quot;: &quot;r1&quot;,
+      &quot;area_m2&quot;: 34.96,
+      &quot;perimeter_m&quot;: 24.4,
+      &quot;width_mm&quot;: 4600,
+      &quot;depth_mm&quot;: 7600,
+      &quot;dimension_kind&quot;: &quot;rectangle_clear&quot;
+    },
+    {
+      &quot;room_id&quot;: &quot;r2&quot;,
+      &quot;area_m2&quot;: 36.48,
+      &quot;perimeter_m&quot;: 24.8,
+      &quot;width_mm&quot;: 4800,
+      &quot;depth_mm&quot;: 7600,
+      &quot;dimension_kind&quot;: &quot;rectangle_clear&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="e30-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idscene">E30 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/scene</h3>
+<p>Get revision-bound scene source. <strong>Planned: W13 gate</strong>. Frontend: <code>ThreeDViewport</code>. Dependency: T23. Backend: <code>visualization</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read revision; compute no DB write. Success: 200. Specific errors: 422 GEOMETRY_NOT_RENDERABLE. Request DTO: none. Response DTO: Scene.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Complete <code>Scene</code> response JSON is the E30 record in <code>api.examples.json</code>; geometry fields exactly match C2 (GeometryInput omits server envelope). This is a normative full example, not an unspecified payload.</p>
+<h3 id="e31-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idexportsifc">E31 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/exports/ifc</h3>
+<p>Create bounded IFC artifact. <strong>Planned: W13 gate</strong>. Frontend: <code>ExportMenu</code>. Dependency: T25. Backend: <code>ifc</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: write staged artifact; insert artifacts after verification. Success: 201. Specific errors: 422 IFC_UNSUPPORTED; 503 EXPORTER_UNAVAILABLE; 504 EXPORT_TIMEOUT. Request DTO: IfcRequest. Response DTO: Artifact.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;IFC4&quot;,
+  &quot;exporter_version&quot;: &quot;ifc-v1&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000008&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;kind&quot;: &quot;ifc&quot;,
+  &quot;media_type&quot;: &quot;application/x-step&quot;,
+  &quot;byte_size&quot;: 2048,
+  &quot;sha256&quot;: &quot;bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&quot;,
+  &quot;download_path&quot;: &quot;/api/v1/artifacts/00000000-0000-4000-8000-000000000008/content&quot;,
+  &quot;producer_version&quot;: &quot;ifc-v1&quot;
+}
+</code></pre>
+<h3 id="e32-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idquantity-reports">E32 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports</h3>
+<p>Create preliminary quantities and optional priced report. <strong>Planned: W12–13</strong>. Frontend: <code>QuantityPanel</code>. Dependency: T21. Backend: <code>quantities</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert quantity_reports snapshot; selected immutable rate set. Success: 201. Specific errors: 422 RATE_UNIT_MISMATCH; 422 GEOMETRY_NOT_MEASURABLE. Request DTO: QuantityRequest. Response DTO: QuantityReport.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;rate_set_id&quot;: null,
+  &quot;method_version&quot;: &quot;qty-v1&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000012&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;rate_set_id&quot;: null,
+  &quot;method_version&quot;: &quot;qty-v1&quot;,
+  &quot;currency&quot;: &quot;PKR&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;code&quot;: &quot;floor_finish&quot;,
+      &quot;quantity&quot;: &quot;71.440000&quot;,
+      &quot;unit&quot;: &quot;m2&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Sum of room clear areas; no waste allowance; finish specification unknown.&quot;
+      ]
+    },
+    {
+      &quot;code&quot;: &quot;wall_volume_200mm&quot;,
+      &quot;quantity&quot;: &quot;24.924000&quot;,
+      &quot;unit&quot;: &quot;m3&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Union wall volume 25.68 m3 minus two disjoint door voids totalling 0.756 m3; masonry specification unknown.&quot;
+      ]
+    },
+    {
+      &quot;code&quot;: &quot;door_900x2100&quot;,
+      &quot;quantity&quot;: &quot;2.000000&quot;,
+      &quot;unit&quot;: &quot;each&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Two 900x2100 mm door openings; door material/specification unknown.&quot;
+      ]
+    }
+  ],
+  &quot;partial_total&quot;: &quot;0.00&quot;,
+  &quot;unpriced_codes&quot;: [
+    &quot;floor_finish&quot;,
+    &quot;wall_volume_200mm&quot;,
+    &quot;door_900x2100&quot;
+  ],
+  &quot;excluded_work&quot;: [
+    &quot;MEP&quot;,
+    &quot;structure design&quot;,
+    &quot;labour unless rate explicitly includes it&quot;
+  ],
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e33-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idquantity-reportsreport_id">E33 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/quantity-reports/{report_id}</h3>
+<p>Read historical quantity report. <strong>Planned: W12–13</strong>. Frontend: <code>QuantityHistory</code>. Dependency: T21. Backend: <code>quantities</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read quantity_reports. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: QuantityReport.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000012&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;rate_set_id&quot;: null,
+  &quot;method_version&quot;: &quot;qty-v1&quot;,
+  &quot;currency&quot;: &quot;PKR&quot;,
+  &quot;items&quot;: [
+    {
+      &quot;code&quot;: &quot;floor_finish&quot;,
+      &quot;quantity&quot;: &quot;71.440000&quot;,
+      &quot;unit&quot;: &quot;m2&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Sum of room clear areas; no waste allowance; finish specification unknown.&quot;
+      ]
+    },
+    {
+      &quot;code&quot;: &quot;wall_volume_200mm&quot;,
+      &quot;quantity&quot;: &quot;24.924000&quot;,
+      &quot;unit&quot;: &quot;m3&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Union wall volume 25.68 m3 minus two disjoint door voids totalling 0.756 m3; masonry specification unknown.&quot;
+      ]
+    },
+    {
+      &quot;code&quot;: &quot;door_900x2100&quot;,
+      &quot;quantity&quot;: &quot;2.000000&quot;,
+      &quot;unit&quot;: &quot;each&quot;,
+      &quot;rate&quot;: null,
+      &quot;amount&quot;: null,
+      &quot;assumptions&quot;: [
+        &quot;Two 900x2100 mm door openings; door material/specification unknown.&quot;
+      ]
+    }
+  ],
+  &quot;partial_total&quot;: &quot;0.00&quot;,
+  &quot;unpriced_codes&quot;: [
+    &quot;floor_finish&quot;,
+    &quot;wall_volume_200mm&quot;,
+    &quot;door_900x2100&quot;
+  ],
+  &quot;excluded_work&quot;: [
+    &quot;MEP&quot;,
+    &quot;structure design&quot;,
+    &quot;labour unless rate explicitly includes it&quot;
+  ],
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e34-get-apiv1artifactsartifact_idcontent">E34 GET /api/v1/artifacts/{artifact_id}/content</h3>
+<p>Download authorized artifact bytes. <strong>Planned: W13 gate</strong>. Frontend: <code>ExportMenu</code>. Dependency: T25. Backend: <code>artifacts</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: join artifact to project owner; read private file. Success: 200. Specific errors: 404 ARTIFACT_NOT_FOUND; 503 ARTIFACT_MISSING. Request DTO: none. Response DTO: Binary.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Binary response; <code>Content-Disposition: attachment</code> for IFC, inline private image for trace; <code>X-Content-Type-Options: nosniff</code>. No JSON success envelope.</p>
+<h3 id="e35-get-apiv1rule-packs">E35 GET /api/v1/rule-packs</h3>
+<p>List rule pack applicability metadata. <strong>Planned: FYP-II</strong>. Frontend: <code>CompliancePanel</code>. Dependency: T33. Backend: <code>compliance</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read rule_packs metadata; no activation by end user. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RulePackPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000009&quot;,
+      &quot;name&quot;: &quot;Unverified example pack&quot;,
+      &quot;version&quot;: &quot;draft-1&quot;,
+      &quot;jurisdiction&quot;: &quot;TBD Karachi jurisdiction&quot;,
+      &quot;plot_category&quot;: &quot;TBD&quot;,
+      &quot;regulation_version&quot;: &quot;TBD&quot;,
+      &quot;status&quot;: &quot;draft&quot;,
+      &quot;sources&quot;: [
+        &quot;Source applicability unresolved&quot;
+      ],
+      &quot;review_reference&quot;: null,
+      &quot;rules&quot;: []
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e36-post-apiv1projectsproject_idplansplan_idrevisionsrevision_idcompliance-reports">E36 POST /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports</h3>
+<p>Run applicable building-rule pack. <strong>Planned: FYP-II</strong>. Frontend: <code>CompliancePanel</code>. Dependency: T34. Backend: <code>compliance</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert compliance_reports snapshot even if applicability unknown. Success: 201. Specific errors: 422 RULE_PACK_MISMATCH. Request DTO: ComplianceRequest. Response DTO: Compliance.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;rule_pack_id&quot;: &quot;00000000-0000-4000-8000-000000000009&quot;
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000013&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;rule_pack_id&quot;: &quot;00000000-0000-4000-8000-000000000009&quot;,
+  &quot;overall&quot;: &quot;unknown&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;code&quot;: &quot;pack_applicability&quot;,
+      &quot;status&quot;: &quot;unknown&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Pack is unverified; legal checks not executed.&quot;,
+      &quot;evidence&quot;: {}
+    }
+  ],
+  &quot;disclaimer&quot;: &quot;Concept-design check only; no permit approval.&quot;
+}
+</code></pre>
+<h3 id="e37-post-apiv1projectsproject_idplansplan_idalternatives">E37 POST /api/v1/projects/{project_id}/plans/{plan_id}/alternatives</h3>
+<p>Generate and compare bounded alternatives. <strong>Planned: FYP-II</strong>. Frontend: <code>AlternativesPanel</code>. Dependency: T36. Backend: <code>alternatives</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: insert alternative_sets, candidates, alternative_members. Success: 201. Specific errors: 503 PROVIDER_UNAVAILABLE; 504 GENERATION_TIMEOUT. Request DTO: AlternativeRequest. Response DTO: AlternativeSet.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;base_revision_id&quot;: null,
+  &quot;modes&quot;: [
+    &quot;retrieval&quot;
+  ],
+  &quot;count&quot;: 2,
+  &quot;seed&quot;: 1
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000014&quot;,
+  &quot;plan_id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+  &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;candidate_ids&quot;: [
+    &quot;00000000-0000-4000-8000-000000000005&quot;
+  ],
+  &quot;metrics&quot;: [
+    {
+      &quot;candidate_id&quot;: &quot;00000000-0000-4000-8000-000000000005&quot;,
+      &quot;hard_pass_rate&quot;: 1,
+      &quot;mean_area_error&quot;: null,
+      &quot;adjacency_satisfaction&quot;: 1
+    }
+  ],
+  &quot;failures&quot;: [
+    &quot;Second distinct compatible candidate unavailable.&quot;
+  ],
+  &quot;ranking_method&quot;: &quot;hard validity first; soft preference score disclosed&quot;
+}
+</code></pre>
+<h3 id="e38-get-apiv1projectsproject_idplansplan_idalternativesalternative_id">E38 GET /api/v1/projects/{project_id}/plans/{plan_id}/alternatives/{alternative_id}</h3>
+<p>Read comparison and candidate references. <strong>Planned: FYP-II</strong>. Frontend: <code>AlternativesPanel</code>. Dependency: T36. Backend: <code>alternatives</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read alternative_sets/members/candidates. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: AlternativeSet.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000014&quot;,
+  &quot;plan_id&quot;: &quot;00000000-0000-4000-8000-000000000004&quot;,
+  &quot;requirements_version_id&quot;: &quot;00000000-0000-4000-8000-000000000003&quot;,
+  &quot;candidate_ids&quot;: [
+    &quot;00000000-0000-4000-8000-000000000005&quot;
+  ],
+  &quot;metrics&quot;: [
+    {
+      &quot;candidate_id&quot;: &quot;00000000-0000-4000-8000-000000000005&quot;,
+      &quot;hard_pass_rate&quot;: 1,
+      &quot;mean_area_error&quot;: null,
+      &quot;adjacency_satisfaction&quot;: 1
+    }
+  ],
+  &quot;failures&quot;: [
+    &quot;Second distinct compatible candidate unavailable.&quot;
+  ],
+  &quot;ranking_method&quot;: &quot;hard validity first; soft preference score disclosed&quot;
+}
+</code></pre>
+<h3 id="e39-get-apiv1rate-sets">E39 GET /api/v1/rate-sets</h3>
+<p>List rate-set metadata and items. <strong>Planned: W12 contract; FYP-II reviewed rates</strong>. Frontend: <code>QuantityPanel</code>. Dependency: T21. Backend: <code>quantities</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read immutable rate_sets. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RateSetPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000010&quot;,
+      &quot;name&quot;: &quot;Illustrative rates only&quot;,
+      &quot;version&quot;: 1,
+      &quot;currency&quot;: &quot;PKR&quot;,
+      &quot;location&quot;: &quot;Karachi example only&quot;,
+      &quot;effective_date&quot;: &quot;2026-10-25&quot;,
+      &quot;status&quot;: &quot;draft&quot;,
+      &quot;items&quot;: []
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e40-get-apiv1healthready">E40 GET /api/v1/health/ready</h3>
+<p>Report API and database readiness. <strong>Planned: W7</strong>. Frontend: <code>Demo readiness script</code>. Dependency: T01. Backend: <code>core</code>.</p>
+<p>Public minimal readiness; no credentials/configuration disclosure. DB effect: SELECT 1 only. Success: 200. Specific errors: 503 DATABASE_UNAVAILABLE. Request DTO: none. Response DTO: Health.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: &quot;ok&quot;,
+  &quot;database&quot;: &quot;connected&quot;
+}
+</code></pre>
+<h3 id="e41-post-apiv1projectsproject_idtrace-assets">E41 POST /api/v1/projects/{project_id}/trace-assets</h3>
+<p>Store calibrated sketch reference. <strong>Planned: FYP-II; manual canvas W12</strong>. Frontend: <code>TraceImportDialog</code>. Dependency: T44. Backend: <code>artifacts</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: store private trace file; insert trace_assets. Success: 201. Specific errors: 413 FILE_TOO_LARGE; 415 UNSUPPORTED_MEDIA. Request DTO: TraceUpload. Response DTO: TraceAsset.</p>
+<p>Request example:</p>
+<p>Multipart file field, PNG/JPEG only; &lt;=5,000,000 bytes; decode dimensions &lt;=10,000 by 10,000 and &lt;=25 million pixels; reject malformed files, strip EXIF and use a generated filename.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000015&quot;,
+  &quot;project_id&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
+  &quot;media_type&quot;: &quot;image/png&quot;,
+  &quot;byte_size&quot;: 4096,
+  &quot;sha256&quot;: &quot;cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc&quot;,
+  &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;
+}
+</code></pre>
+<h3 id="e42-get-apiv1projectsproject_idtrace-assetsasset_idcontent">E42 GET /api/v1/projects/{project_id}/trace-assets/{asset_id}/content</h3>
+<p>Load private trace background. <strong>Planned: FYP-II</strong>. Frontend: <code>TraceCanvas</code>. Dependency: T44. Backend: <code>artifacts</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read authorized trace file. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Binary.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<p>Binary response; <code>Content-Disposition: attachment</code> for IFC, inline private image for trace; <code>X-Content-Type-Options: nosniff</code>. No JSON success envelope.</p>
+<h3 id="e43-post-apiv1projectsproject_idrequirementsinterpret">E43 POST /api/v1/projects/{project_id}/requirements/interpret</h3>
+<p>Suggest requirements for confirmation. <strong>Planned: W12 form assist; prompted W13 gate</strong>. Frontend: <code>BriefPanel</code>. Dependency: T18. Backend: <code>generation</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: no domain write; success receipt only; E12 confirms. Success: 200. Specific errors: 503 MODEL_UNAVAILABLE; 504 GENERATION_TIMEOUT. Request DTO: InterpretRequest. Response DTO: RequirementsDraft.</p>
+<p>Request example:</p>
+<pre><code class="language-json">{
+  &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+  &quot;plot&quot;: {
+    &quot;ring&quot;: [
+      [
+        0,
+        0
+      ],
+      [
+        10000,
+        0
+      ],
+      [
+        10000,
+        8000
+      ],
+      [
+        0,
+        8000
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  }
+}
+</code></pre>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;payload&quot;: {
+    &quot;schema_version&quot;: &quot;1.0&quot;,
+    &quot;brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;,
+    &quot;plot&quot;: {
+      &quot;ring&quot;: [
+        [
+          0,
+          0
+        ],
+        [
+          10000,
+          0
+        ],
+        [
+          10000,
+          8000
+        ],
+        [
+          0,
+          8000
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    &quot;rooms&quot;: [
+      {
+        &quot;id&quot;: &quot;need1&quot;,
+        &quot;type&quot;: &quot;living&quot;,
+        &quot;min_width_mm&quot;: null,
+        &quot;min_depth_mm&quot;: null,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: null,
+        &quot;max_area_mm2&quot;: null
+      },
+      {
+        &quot;id&quot;: &quot;need2&quot;,
+        &quot;type&quot;: &quot;bedroom&quot;,
+        &quot;min_width_mm&quot;: null,
+        &quot;min_depth_mm&quot;: null,
+        &quot;max_width_mm&quot;: null,
+        &quot;max_depth_mm&quot;: null,
+        &quot;min_area_mm2&quot;: null,
+        &quot;max_area_mm2&quot;: null
+      }
+    ],
+    &quot;adjacencies&quot;: [
+      {
+        &quot;room_a&quot;: &quot;need1&quot;,
+        &quot;room_b&quot;: &quot;need2&quot;,
+        &quot;relation&quot;: &quot;door&quot;,
+        &quot;strength&quot;: &quot;hard&quot;
+      }
+    ],
+    &quot;preferences&quot;: {
+      &quot;orientation_note&quot;: &quot;No additional preference&quot;
+    },
+    &quot;storeys&quot;: 1,
+    &quot;jurisdiction&quot;: null,
+    &quot;plot_category&quot;: null
+  },
+  &quot;unresolved_fields&quot;: [
+    &quot;rooms/need1/geometric_bounds&quot;,
+    &quot;rooms/need2/geometric_bounds&quot;
+  ],
+  &quot;method&quot;: &quot;deterministic_form_assist&quot;,
+  &quot;source_brief&quot;: &quot;A one-bedroom concept with living room and a connecting door.&quot;
+}
+</code></pre>
+<h3 id="e44-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idresults">E44 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/results</h3>
+<p>Discover stored results; required query kind=validation|repair|quantity|compliance|artifact. <strong>Planned: W11 reports; other kinds as their modules land</strong>. Frontend: <code>RevisionHistory/ResultHistory</code>. Dependency: T15. Backend: <code>revisions</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read authorized revision results by kind, stable pagination; absent future table returns empty list. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: RevisionResultPage.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;items&quot;: [
+    {
+      &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000006&quot;,
+      &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+      &quot;result_type&quot;: &quot;validation&quot;,
+      &quot;created_at&quot;: &quot;2026-10-25T18:00:00Z&quot;,
+      &quot;producer_version&quot;: &quot;geom-v1&quot;,
+      &quot;detail_path&quot;: &quot;/api/v1/projects/00000000-0000-4000-8000-000000000001/plans/00000000-0000-4000-8000-000000000004/revisions/00000000-0000-4000-8000-000000000002/validations/00000000-0000-4000-8000-000000000006&quot;,
+      &quot;artifact_metadata&quot;: null
+    }
+  ],
+  &quot;next_cursor&quot;: null
+}
+</code></pre>
+<h3 id="e45-get-apiv1projectsproject_idplansplan_idrevisionsrevision_idcompliance-reportsreport_id">E45 GET /api/v1/projects/{project_id}/plans/{plan_id}/revisions/{revision_id}/compliance-reports/{report_id}</h3>
+<p>Read historical compliance report. <strong>Planned: FYP-II</strong>. Frontend: <code>ComplianceHistory</code>. Dependency: T34. Backend: <code>compliance</code>.</p>
+<p>Session required; owner-only for project data; authenticated mutations require CSRF/Origin. DB effect: read compliance_reports and exact rule pack. Success: 200. Specific errors: none beyond applicable common errors. Request DTO: none. Response DTO: Compliance.</p>
+<p>Request example:</p>
+<p>No body.</p>
+<p>Response example:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000013&quot;,
+  &quot;revision_id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
+  &quot;rule_pack_id&quot;: &quot;00000000-0000-4000-8000-000000000009&quot;,
+  &quot;overall&quot;: &quot;unknown&quot;,
+  &quot;checks&quot;: [
+    {
+      &quot;code&quot;: &quot;pack_applicability&quot;,
+      &quot;status&quot;: &quot;unknown&quot;,
+      &quot;element_ids&quot;: [],
+      &quot;message&quot;: &quot;Pack is unverified; legal checks not executed.&quot;,
+      &quot;evidence&quot;: {}
+    }
+  ],
+  &quot;disclaimer&quot;: &quot;Concept-design check only; no permit approval.&quot;
+}
+</code></pre>
+<h2 id="c5-component-and-module-interfaces">C5 Component and module interfaces</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Input → output</th>
+<th>Allowed dependencies and responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>core</td>
+<td>settings/request context → validated settings/error envelope</td>
+<td>No feature imports; DB engine, logging, limits and errors only.</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>credentials/session → User/Session</td>
+<td>accounts/profiles/sessions; never exposes hashes.</td>
+</tr>
+<tr>
+<td>projects</td>
+<td>owner + CRUD DTO → Project</td>
+<td>owner filtering and aggregate deletion.</td>
+</tr>
+<tr>
+<td>requirements</td>
+<td>owner + RequirementsCreate → RequirementsVersion</td>
+<td>validates vocabulary/references; owns confirmed-version creation.</td>
+</tr>
+<tr>
+<td>geometry</td>
+<td>GeometryInput + RequirementsPayload → normalized copy/checks/measurements</td>
+<td>Pure functions; no database, filesystem, FastAPI, model or UI imports. Normalization returns preview/diff; cannot mutate saved geometry.</td>
+</tr>
+<tr>
+<td>revisions</td>
+<td>owner + expected head + GeometryInput → Revision</td>
+<td>sole revision writer; calls pure schema checks; owns head CAS transaction.</td>
+</tr>
+<tr>
+<td>generation</td>
+<td>requirements + base geometry? + mode/seed → CandidateDraft</td>
+<td>provider interface <code>produce(requirements,base,seed,deadline)-&gt;{geometry_input?,source,checks,failure_code?}</code>; retrieval/prompted/adapted implementations; no head writes.</td>
+</tr>
+<tr>
+<td>validation</td>
+<td>Geometry + RequirementsPayload + version → checks/overall</td>
+<td>pure checks, then validation service persists report; no legal claims.</td>
+</tr>
+<tr>
+<td>repair</td>
+<td>Geometry + RequirementsPayload + locks/bounds/deadline → RepairDraft</td>
+<td>CP-SAT rectangular subset, invokes same validator; no head write.</td>
+</tr>
+<tr>
+<td>measurements</td>
+<td>Geometry → Measurement</td>
+<td>shared pure geometry functions; no duplicate UI business formulas.</td>
+</tr>
+<tr>
+<td>visualization</td>
+<td>Geometry → Scene</td>
+<td>scene-v1 carries canonical Geometry and units=mm; render_units=m explicitly names the Three.js output unit. The adapter divides coordinates and lengths exactly once. No second editable geometry.</td>
+</tr>
+<tr>
+<td>ifc</td>
+<td>validated Geometry + exporter version → verified artifact bytes/manifest</td>
+<td>IfcOpenShell adapter only; cannot write revisions.</td>
+</tr>
+<tr>
+<td>quantities</td>
+<td>Geometry + optional immutable RateSet → QuantityReport</td>
+<td>deterministic measurement rules; decimal arithmetic, explicit missing rates.</td>
+</tr>
+<tr>
+<td>compliance</td>
+<td>Geometry + RequirementsPayload + RulePack → Compliance</td>
+<td>applicability first; unverified/missing pack produces unknown; no geometry changes.</td>
+</tr>
+<tr>
+<td>alternatives</td>
+<td>requirements/base + modes/count → CandidateDraft[]/metrics</td>
+<td>composes existing providers/validator; no separate geometry format.</td>
+</tr>
+<tr>
+<td>artifacts</td>
+<td>owner + artifact ID → metadata/stream</td>
+<td>generated keys, ownership, staged writes, integrity and GC.</td>
+</tr>
+</tbody>
+</table>
+<p>Modules communicate by Python typed DTOs and explicit service calls inside one FastAPI process. HTTP is the frontend boundary, not an internal service mesh. Routers call services; services control transactions; repositories only read/write their own tables through an injected SQLAlchemy Session. Other modules never update floor_plans.current_revision_id. Providers receive data, not unrestricted tool permissions. Uploaded text/JSON and model output are untrusted content and cannot select SQL, file paths, shell commands or tools.</p>
+<p>Frontend stable interfaces: <code>ApiClient.request&lt;T&gt;(method,path,body?,context)</code> maps one envelope to <code>ApiError</code>; AuthProvider holds Session state in memory; ProjectPage loads E09/E16; EditorStore holds selected saved Revision plus a separate local GeometryInput draft and undo stack; RevisionService saves E18 then invalidates exact dependent keys. CanvasRenderer consumes GeometryInput only, no API access. ThreeAdapter consumes Scene plus revision selection. Candidate/Repair/Compliance panels consume typed DTOs, never parse ad hoc strings. Form field errors use error.details.path. Unsaved draft navigation prompts before discarding.</p>
+<h2 id="c6-fixtures-and-independent-module-work">C6 Fixtures and independent module work</h2>
+<table>
+<thead>
+<tr>
+<th>Fixture</th>
+<th>Exact purpose and expected facts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FX-01 <code>geometry.example.json</code> + <code>requirements.example.json</code></td>
+<td>Authored synthetic two-room 10 m × 8 m plot; living 34.96 m2, bedroom 36.48 m2, total room finish 71.44 m2. Two verified doors provide exterior→living→bedroom connectivity. No dataset permission implied.</td>
+</tr>
+<tr>
+<td>FX-02 overlap</td>
+<td>Copy FX-01, move r2 west by 400 mm; validator fails overlap and wall/room consistency; measurements may show room area but reports requiring material consistency are blocked.</td>
+</tr>
+<tr>
+<td>FX-03 outside</td>
+<td>Copy FX-01, translate r1 north 1000 mm; containment fails and no export.</td>
+</tr>
+<tr>
+<td>FX-04 stale save</td>
+<td>Two clients load R; first saves R2; second E18 with expected R gets 409 and preserves local draft.</td>
+</tr>
+<tr>
+<td>FX-05 missing door</td>
+<td>Delete o2; door adjacency and connectivity fail, not pass from proximity.</td>
+</tr>
+<tr>
+<td>FX-06 unknown rule/rate</td>
+<td>No verified jurisdiction pack, no rates; compliance unknown, quantity items unpriced, no legal pass/complete estimate.</td>
+</tr>
+<tr>
+<td>FX-07 unsupported repair</td>
+<td>Nonrectangular room or connected wall network outside repair pilot; outcome unsupported and no new revision.</td>
+</tr>
+<tr>
+<td>FX-08 malformed output</td>
+<td>Provider returns invalid JSON, unknown room ID or off-grid coordinate; no adoption, no head change.</td>
+</tr>
+<tr>
+<td>FX-09 repaired rectangle</td>
+<td>Isolated axis-aligned nonoverlapping wall-free room placement test; CP-SAT proposes bounded translations, check results visible; user approval still required. This is a solver fixture, not a complete house.</td>
+</tr>
+</tbody>
+</table>
+<p>Test doubles implement the same provider/renderer/export interfaces, return labelled fixture data and never count as completed F1/F4/F6/F9. Frontend may use MSW handlers generated from OpenAPI examples while backend proceeds independently. Backend uses typed fixtures with real PostgreSQL integration tests. Contract tests validate DTO examples, error shapes, ownership and optimistic concurrency; switch to real endpoints before ticket completion. A feature is connected only when its browser action persists/reads the real database and the corresponding acceptance test passes.</p>
+<h2 id="c7-deterministic-retrieval-rule-and-repair-contracts">C7 Deterministic retrieval rule and repair contracts</h2>
+<h3 id="retrieval-v1">Retrieval v1</h3>
+<p>Library records are canonical GeometryInput plus exact source release/permission status and stable library ID. Only authored fixtures or explicitly permissioned releases may be enabled. Hard filters: schema_version=1.0, same single storey/grid/units, exactly equal canonical plot ring and orientation, exact room-type multiset/count and supported coordinate limits. No automatic scaling, rotation, mirroring or wall-thickness change is permitted. Map library rooms to requirement room instances by type then lexicographically sorted stable IDs; if multiple assignments exist, choose the lexicographically smallest assignment that satisfies all hard per-instance bounds and required adjacency. Cap assignment search at 1,000 permutations; exceeding the cap yields no-compatible-match for that source, not a random mapping. Preserve source room IDs as a lineage map in source.reference/manifest; output room IDs may remain source IDs with requirement_room_id updated. Rewrite required_adjacencies from the confirmed requirements, then run the same full validator. Only candidates with all requested hard checks pass and no required unknown are eligible for v1 retrieval. Soft preferences do not change geometry.</p>
+<p>Rank eligible candidates by (soft adjacency failures ascending, sum of absolute room-area error divided by target area ascending where a target exists, stable library ID ascending). A target area exists only when min=max; otherwise area error is null and excluded from ranking, not assumed zero quality. All missing soft metrics are shown as unknown; ties fall to library ID. Return one candidate for E21; F10 reuses ranked distinct geometry hashes. Empty library/no eligible candidate returns 422 NO_COMPATIBLE_LAYOUT with no domain write. Retrieval is a tested baseline, not a promise that every brief has a match. Synthetic fixtures and actual research data have separate manifests. T18 must implement these rules rather than redesign compatibility.</p>
+<h3 id="rule-definition-v1">Rule definition v1</h3>
+<p><code>RulePack.rules</code> is an array of exact <code>RuleDefinition</code> DTOs in contract-dtos/OpenAPI. Every record contains id, title, clause_reference, source_reference, applicability (jurisdiction, plot_category, optional min/max plot area), test, required_inputs and explicit manual-review exceptions. Supported discriminated test variants are min_clear_width(room_type,value_mm), min_room_area(room_type,value_mm2), max_coverage(basis=building_outer_envelope,max_basis_points) and min_setback(plot_edge,value_mm). These describe an engine vocabulary, not actual Karachi thresholds. No legal numeric values are invented by this package.</p>
+<p>A verified pack must have exact source/version/applicability review evidence; an exception record always requires manual review. If an exception is present and no applicable reviewed resolution is recorded in the pack version, that rule is unknown. A jurisdiction/category/plot-area rule outside applicability is not_applicable with reason; missing required input, unverified pack or unsupported geometry is unknown. Minimum clear width is min(rectangle width,depth) for the selected room type; nonrectangles are unknown in v1. Coverage=building outer-envelope area/plot area, reported in basis points; setbacks are axis distances to rectangle plot edges and are unknown for other plot shapes. Unknown predicate/version fails pack import, not a legal pass. All relevant matching rooms must satisfy a min predicate; no matching required room makes the rule not_applicable unless its reviewed clause explicitly requires existence. No expression eval, Python execution or model-interpreted legal text is allowed. Changing the predicate vocabulary requires a versioned contract extension and tests.</p>
+<h3 id="wall-and-opening-aware-repair-v1-continuation">Wall and opening aware repair v1 continuation</h3>
+<p>T24 is a geometry-only solver slice and earns no claim of complete house repair. T47/T48 add one precise supported house subset: an axis-aligned rectangular exterior envelope, exactly four exterior walls, exactly two rectangular clear rooms, one full-span straight interior partition, uniform known wall thickness, and existing valid door/window cuts. The partition may be vertical or horizontal, with its two room assignments explicit. All other topologies return unsupported. The plot must be a rectangle containing the fixed exterior envelope. Hard door relationships/count/types remain fixed. Existing invalid openings or ambiguous topology make the case unsupported rather than guessed.</p>
+<p>Model: one integer variable is the partition axis coordinate divided by 10. Exterior wall axes and openings remain fixed. Partition start/end retain their exterior-junction coordinates along the span; its perpendicular coordinate moves. Its openings translate with the partition, retaining wall_id, offset, width, sill, height and connects. Adjacent clear room faces are recomputed at partition axis +/- half-thickness; other room faces remain fixed. Enforce each room’s min/max width/depth/area (constant orthogonal span makes area bound linear), nonoverlap/containment, valid opening positions/connectivity, locked elements and requested max displacement for every affected vertex. A locked room/partition/attached opening fixes the relevant coordinate. Exterior openings may not cross a changed room ownership boundary; solver adds separation bounds and revalidates connects. Minimize absolute partition displacement, with smaller coordinate as deterministic tie break. No requirement is relaxed and all original hard checks must pass after reconstruction. Timeout remains unknown; infeasible_model means no solution in this bounded model only.</p>
+<p>Repair.changes contains element_id, element_kind, change_type, nullable dx_mm/dy_mm and exact before/after element snapshots. For resize, dx/dy may be null and rings are authoritative; partition/attached openings show their own snapshots even when their local offset values stay unchanged. GeometryInput candidate is the complete proposed geometry, never only a patch. E24 additionally enforces repair base=head, requirements_version=base requirements, original lock set preserved and all hard checks revalidated under the same validator version. A stale repair is recomputed; it cannot be reparented by changing expected head. Source metadata is server-assigned from the provider/repair record. For ordinary E18 edits, only manual/traced source is accepted; developer-authored fixture import is test/demo-only. Edited copies record original revision reference as lineage and are not labelled untouched prompted/adapted/repair output.</p>
+<p>Acceptance for T47/T48: vertical and horizontal two-room split fixtures, fixed exterior boundary, shifted partition and door voids consistent, all bounds met, locked partition unchanged, door crossing blocked, timeout distinct, stale repair blocked, old revision hash unchanged, and accepted revision measurements/IFC/quantities derived from changed geometry. General multi-room/fabric remodelling remains a documented future limitation until additional explicit subset tickets are scoped; the bounded committed repair capability is delivered by this supported subset.</p>
+<h3 id="shared-check-registry-and-derived-output-preconditions">Shared check registry and derived output preconditions</h3>
+<p>geom-v1 codes: schema_valid, polygon_valid, rectilinear, plot_containment, room_overlap, room_requirements, dimension_bounds, wall_consistency, opening_valid, required_adjacency, connectivity. Evidence lengths/areas are integer mm/mm2; metric report conversions are labelled. Required hard check failure makes overall=fail; otherwise required unknown makes overall=unknown; otherwise overall=pass. Not_applicable is excluded with reason. Soft adjacency results are retained with evidence strength=soft and do not determine hard overall or its denominator. Hard pass rate = passed applicable hard checks / all applicable hard checks including unknown; if no applicable checks, metric=null. Failed or unknown prerequisite topology means dependent checks unknown rather than made-up measurements. Candidate provider output uses the same registry/version. API examples list the complete expected FX-01 check set; these remain expected fixture outputs, not executed results.</p>
+<p>3D/IFC/material quantities share one outer-envelope utility. Supported basic output: one connected exterior wall cycle with orthogonal joints, square-capped uniform-height wall union, no courtyard/hole in the enclosing footprint and valid interior wall/opening topology. Derive outer envelope as the exterior boundary polygon enclosed by that cycle using its outer wall faces, not plot area or a convex hull. Verify a single simple polygon containing wall material/room interiors and no unexplained gap; disconnected/open/ambiguous envelope returns 422 GEOMETRY_NOT_RENDERABLE/IFC_UNSUPPORTED/GEOMETRY_NOT_MEASURABLE as applicable. Scene slab footprint and IFC IfcSlab use that same envelope; floor finish still uses clear room areas. Union overlapping wall prisms once; union valid opening voids before subtraction. No silently filled hole/courtyard or missing opening is accepted.</p>
+<p>Rate application: quantity codes, units and dimensional category must match exactly; one rate item per code per immutable set. Choosing a reviewed set is explicit user confirmation of its listed specification assumptions, which are displayed before submission and copied into report assumptions. Material/finish specification is never inferred from geometry. If no confirmed compatible specification/rate exists, quantity remains unpriced; unit agreement alone is insufficient. Example fixture produces floor_finish 71.440000 m2, wall_volume_200mm 24.924000 m3 and door_900x2100 2 each. Rates remain null. Wall derivation: 8.56 m2 union footprint ×3 m height =25.68 m3, minus two disjoint 0.9×0.2×2.1 m voids =24.924 m3. Store price arithmetic in Decimal, round each line once to 0.01 PKR using ROUND_HALF_UP, sum rounded lines; retain quantity to six decimals and rate to four. Reject overflow beyond numeric(18,2) with 422 QUANTITY_RANGE. No waste/labour/tax inclusion unless explicit in the chosen specification. A zero partial total with unpriced items is never “free construction”.</p>
+<p>E44 query kind enumerates one result family per request; all stored history is accessible through stable cursor pagination. Returned detail_path resolves E26/E28/E33/E45, or E34 download for artifact entries whose artifact_metadata includes full metadata. Unknown kind returns 422; future disabled result kinds return an empty page without querying an uncreated table. This is a private owner-scoped manifest, never a public directory listing. AuthProvider clears per-user caches and local drafts on logout/account switch; only explicitly permitted local recovery while the same user remains signed in is retained. Demo backup freezes writes before pg_dump and artifact manifest copy; resume only after both complete, then restore to isolated test storage and compare checksums.</p></main></html>

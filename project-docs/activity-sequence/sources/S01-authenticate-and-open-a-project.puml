@@ -1,0 +1,95 @@
+@startuml S01-authenticate-and-open-a-project
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S01  Authenticate and open a project
+caption Planned design: Planned session-based architecture
+
+actor "Residential designer" as U
+boundary "React UI" as UI
+control "FastAPI API" as API
+control "Identity / project services" as S
+database PostgreSQL as DB
+opt New account
+  U -> UI : Enter registration details
+  UI -> API : E01 POST /auth/register
+  API -> S : Validate and normalize account details
+  S -> DB : Insert account, profile and receipt atomically
+  DB --> S : Created / email conflict
+  S --> API : User / error
+  API --> UI : 201 User / 409 EMAIL_EXISTS / 422
+end
+U -> UI : Log in
+UI -> API : E02 POST /auth/login
+API -> S : Check limit and verify password
+S -> DB : Read account and password hash
+DB --> S : Account or missing
+alt Invalid credentials / rate limit
+  S --> API : Generic 401 / 429
+  API --> UI : Display error; stop login flow
+else Accepted
+  S -> DB : Rotate session; store token hash
+  DB --> S : Committed session
+  S --> API : Session and CSRF token
+  API --> UI : 200 + HttpOnly session cookie
+  opt Browser reload
+    UI -> API : E03 GET /auth/session
+    API -> S : Restore valid session
+    S -> DB : Read session and profile
+    DB --> S : Session state
+    S --> API : Session / expired
+    API --> UI : 200 / 401; login required if expired
+  end
+  group With a valid session
+    UI -> API : E08 GET /projects
+    API -> S : List projects for session owner
+    S -> DB : Select owned projects
+    DB --> S : Project page
+    S --> API : Project page
+    API --> UI : 200 ProjectPage
+    U -> UI : Create or open a project
+    UI -> API : E07 POST /projects OR E09 GET /projects/{id}
+    API -> S : Authorize and create / load
+    S -> DB : Owner-scoped write / read
+    DB --> S : Project / missing
+    S --> API : Project / 404
+    API --> UI : 201 / 200 Project OR 404
+    opt Created project needs an empty plan
+      UI -> API : E15 POST .../plans
+      API -> S : Create owned plan
+      S -> DB : Insert floor_plan with null head
+      DB --> S : Plan
+      S --> API : Plan
+      API --> UI : 201 Plan
+    end
+  end
+end
+
+@enduml

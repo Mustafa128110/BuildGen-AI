@@ -1,0 +1,86 @@
+@startuml S08-evaluate-a-versioned-rule-pack
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S08  Evaluate a versioned rule pack
+caption Planned design: FYP-I sample preview; verified rules FYP-II
+
+actor Designer as U
+boundary "Rule review UI" as UI
+control "FastAPI API" as API
+control "Compliance service" as C
+control "Rule evaluator" as V
+database PostgreSQL as DB
+U -> UI : Select saved revision and assessment mode
+alt Labelled FYP-I sample demo
+  U -> UI : Review configurable sample threshold
+  ref over UI,API : Evaluate sample predicate on selected geometry (hosting / API TBD)
+  UI --> U : SAMPLE DEMO outcome / unknown + threshold
+  note over UI,API
+    Conceptual demo path from SRS UC15.
+    Hosting, API / DTO and persistence are not specified.
+    This frame assumes no new REST endpoint.
+    Sample results are separate from local compliance.
+  end note
+else Verified local assessment (full FYP-II)
+  UI -> API : E35 GET /rule-packs
+  API -> C : List available versioned packs
+  C -> DB : Read pack metadata
+  DB --> C : Pack provenance and applicability
+  C --> API : RulePackPage
+  API --> UI : 200 available packs
+  U -> UI : Select versioned pack
+  UI -> API : E36 POST .../revisions/{R}/compliance-reports
+  API -> C : Authorize revision; validate pack binding
+  C -> DB : Read geometry, requirements and immutable pack
+  DB --> C : Inputs and evidence
+  C -> V : Evaluate verification and applicability
+  loop Each rule
+    alt Unverified pack / missing input / unresolved exception
+      V -> V : Record unknown + reason
+    else Outside reviewed applicability
+      V -> V : Record not_applicable + reason
+    else Applicable supported predicate
+      V -> V : Evaluate geometry; record pass / fail + clause evidence
+    end
+  end
+  V --> C : Outcomes and manual-review reasons
+  C -> DB : Reauthorize; insert report with pack version + receipt
+  DB --> C : Stored compliance report
+  C --> API : Compliance
+  API --> UI : 201 report (may contain unknowns)
+  UI --> U : Revision-bound evidence; concept review only
+end
+note over API,C
+Invalid pack binding returns 422 RULE_PACK_MISMATCH.
+Missing verification is not a legal pass.
+end note
+
+@enduml

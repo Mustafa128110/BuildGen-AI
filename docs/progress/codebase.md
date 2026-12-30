@@ -21,6 +21,8 @@ Use the [feature index](../features/index.md) for paths and symbols inside each 
 
 ## F01 generation
 
+[Chat-first Studio](../../frontend/src/features/studio/design-studio.tsx) is the entry point from Generate floor plan and Blank canvas. It uses the [Qwen design chat](../../backend/buildgen_api/design_chat.py) on the member API to draft a structured brief, then reuses project confirmation, candidate generation and revision saving. Saved plans remains the workspace for detailed brief and candidate review.
+
 Studio's Copilot links to the [Saved plans entry](../../frontend/src/features/plan-revisions/page.tsx). [The F01 controller](../../frontend/src/features/plan-revisions/generation/use-generation.ts) and [client](../../frontend/src/features/plan-revisions/generation/client.ts) connect review and adoption to the versioned API via Express. [FastAPI candidate routes](../../backend/buildgen_api/revision_routes.py) dispatch to the [F01 use case](../../backend/buildgen_api/generation.py), provider and catalogue. [Migration 0005](../../backend/migrations/0005_floor_plan_candidates.sql) adds source storage and optional revision links. [F01 handoff](../features/F01-generation.md) records verification coverage.
 
 The optional [ResPlan worker](../../tooling/serve-resplan.py) serves the trained model archive over HTTP. The [ResPlan adapter](../../backend/buildgen_api/resplan_layout.py) translates confirmed briefs and validates metric polygon returns. [Migration 0006](../../backend/migrations/0006_resplan_candidate_method.sql) registers the provider's candidate method. [ResPlan run commands](../features/F01-generation.md#local-resplan-provider)

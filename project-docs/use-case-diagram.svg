@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1720" viewBox="0 0 1040 1720">
+<rect width="1040" height="1720" fill="white"/>
+<g font-family="Arial, sans-serif" fill="black" stroke="none">
+<text x="520" y="30" text-anchor="middle" font-size="23">BuildGen UML use case diagram</text>
+<rect x="230" y="55" width="790" height="1635" fill="none" stroke="black" stroke-width="1.5"/>
+<text x="625" y="80" text-anchor="middle" font-size="19">BuildGen</text>
+<circle cx="90" cy="775" r="18" fill="white" stroke="black" stroke-width="2"/>
+<path d="M90 793 L90 850 M52 815 L128 815 M90 850 L58 895 M90 850 L122 895" fill="none" stroke="black" stroke-width="2"/>
+<text x="90" y="925" text-anchor="middle" font-size="17">Residential designer</text>
+<line x1="145" y1="830" x2="335" y2="125" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="125" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="119" text-anchor="middle" font-size="14">UC01</text>
+<text x="650" y="140" text-anchor="middle" font-size="17">Register account</text>
+<line x1="145" y1="830" x2="335" y2="210" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="210" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="204" text-anchor="middle" font-size="14">UC02</text>
+<text x="650" y="225" text-anchor="middle" font-size="17">Log in restore session and log out</text>
+<line x1="145" y1="830" x2="335" y2="295" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="295" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="289" text-anchor="middle" font-size="14">UC03</text>
+<text x="650" y="310" text-anchor="middle" font-size="17">Manage own profile</text>
+<line x1="145" y1="830" x2="335" y2="380" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="380" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="374" text-anchor="middle" font-size="14">UC04</text>
+<text x="650" y="395" text-anchor="middle" font-size="17">Create open and update projects</text>
+<line x1="145" y1="830" x2="335" y2="465" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="465" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="459" text-anchor="middle" font-size="14">UC05</text>
+<text x="650" y="480" text-anchor="middle" font-size="17">Delete project</text>
+<line x1="145" y1="830" x2="335" y2="550" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="550" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="544" text-anchor="middle" font-size="14">UC06</text>
+<text x="650" y="565" text-anchor="middle" font-size="17">Confirm design requirements</text>
+<line x1="145" y1="830" x2="335" y2="635" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="635" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="629" text-anchor="middle" font-size="14">UC07</text>
+<text x="650" y="650" text-anchor="middle" font-size="17">Retrieve or generate and adopt layout</text>
+<line x1="145" y1="830" x2="335" y2="720" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="720" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="714" text-anchor="middle" font-size="14">UC08</text>
+<text x="650" y="735" text-anchor="middle" font-size="17">Edit and save a floor plan</text>
+<line x1="145" y1="830" x2="335" y2="805" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="805" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="799" text-anchor="middle" font-size="14">UC09</text>
+<text x="650" y="820" text-anchor="middle" font-size="17">Validate current plan</text>
+<line x1="145" y1="830" x2="335" y2="890" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="890" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="884" text-anchor="middle" font-size="14">UC10</text>
+<text x="650" y="905" text-anchor="middle" font-size="17">Propose and approve bounded repair</text>
+<line x1="145" y1="830" x2="335" y2="975" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="975" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="969" text-anchor="middle" font-size="14">UC11</text>
+<text x="650" y="990" text-anchor="middle" font-size="17">View synchronized 3D</text>
+<line x1="145" y1="830" x2="335" y2="1060" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1060" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1054" text-anchor="middle" font-size="14">UC12</text>
+<text x="650" y="1075" text-anchor="middle" font-size="17">Inspect measurements</text>
+<line x1="145" y1="830" x2="335" y2="1145" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1145" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1139" text-anchor="middle" font-size="14">UC13</text>
+<text x="650" y="1160" text-anchor="middle" font-size="17">Export IFC model</text>
+<line x1="145" y1="830" x2="335" y2="1230" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1230" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1224" text-anchor="middle" font-size="14">UC14</text>
+<text x="650" y="1245" text-anchor="middle" font-size="17">Create preliminary quantity and cost report</text>
+<line x1="145" y1="830" x2="335" y2="1315" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1315" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1309" text-anchor="middle" font-size="14">UC15</text>
+<text x="650" y="1330" text-anchor="middle" font-size="17">Check applicable building rules</text>
+<line x1="145" y1="830" x2="335" y2="1400" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1400" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1394" text-anchor="middle" font-size="14">UC16</text>
+<text x="650" y="1415" text-anchor="middle" font-size="17">Generate compare and choose alternatives</text>
+<line x1="145" y1="830" x2="335" y2="1485" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1485" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1479" text-anchor="middle" font-size="14">UC17</text>
+<text x="650" y="1500" text-anchor="middle" font-size="17">Inspect and reuse revision history</text>
+<line x1="145" y1="830" x2="335" y2="1570" stroke="#777" stroke-width="0.8"/>
+<ellipse cx="650" cy="1570" rx="315" ry="34" fill="white" stroke="black"/>
+<text x="650" y="1564" text-anchor="middle" font-size="14">UC18</text>
+<text x="650" y="1585" text-anchor="middle" font-size="17">Calibrate and trace visual input</text>
+</g></svg>

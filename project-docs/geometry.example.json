@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "revision_id": "00000000-0000-4000-8000-000000000002",
+  "plan_id": "00000000-0000-4000-8000-000000000004",
+  "parent_revision_id": null,
+  "requirements_version_id": "00000000-0000-4000-8000-000000000003",
+  "units": "mm",
+  "grid_mm": 10,
+  "coordinate_system": {
+    "origin": "plot_south_west",
+    "x": "east",
+    "y": "north"
+  },
+  "storey": {
+    "index": 0,
+    "elevation_mm": 0,
+    "height_mm": 3000,
+    "slab_thickness_mm": 150
+  },
+  "plot": {
+    "ring": [
+      [
+        0,
+        0
+      ],
+      [
+        10000,
+        0
+      ],
+      [
+        10000,
+        8000
+      ],
+      [
+        0,
+        8000
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "rooms": [
+    {
+      "id": "r1",
+      "requirement_room_id": "need1",
+      "type": "living",
+      "label": "Living",
+      "ring": [
+        [
+          200,
+          200
+        ],
+        [
+          4800,
+          200
+        ],
+        [
+          4800,
+          7800
+        ],
+        [
+          200,
+          7800
+        ],
+        [
+          200,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "r2",
+      "requirement_room_id": "need2",
+      "type": "bedroom",
+      "label": "Bedroom",
+      "ring": [
+        [
+          5000,
+          200
+        ],
+        [
+          9800,
+          200
+        ],
+        [
+          9800,
+          7800
+        ],
+        [
+          5000,
+          7800
+        ],
+        [
+          5000,
+          200
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        100,
+        100
+      ],
+      "end": [
+        9900,
+        100
+      ],
+      "thickness_mm": 200
+    },
+    {
+      "id": "w2",
+      "start": [
+        9900,
+        100
+      ],
+      "end": [
+        9900,
+        7900
+      ],
+      "thickness_mm": 200
+    },
+    {
+      "id": "w3",
+      "start": [
+        9900,
+        7900
+      ],
+      "end": [
+        100,
+        7900
+      ],
+      "thickness_mm": 200
+    },
+    {
+      "id": "w4",
+      "start": [
+        100,
+        7900
+      ],
+      "end": [
+        100,
+        100
+      ],
+      "thickness_mm": 200
+    },
+    {
+      "id": "w5",
+      "start": [
+        4900,
+        100
+      ],
+      "end": [
+        4900,
+        7900
+      ],
+      "thickness_mm": 200
+    }
+  ],
+  "openings": [
+    {
+      "id": "o1",
+      "wall_id": "w1",
+      "kind": "door",
+      "offset_mm": 1000,
+      "width_mm": 900,
+      "sill_mm": 0,
+      "height_mm": 2100,
+      "connects": [
+        "exterior",
+        "r1"
+      ]
+    },
+    {
+      "id": "o2",
+      "wall_id": "w5",
+      "kind": "door",
+      "offset_mm": 2000,
+      "width_mm": 900,
+      "sill_mm": 0,
+      "height_mm": 2100,
+      "connects": [
+        "r1",
+        "r2"
+      ]
+    }
+  ],
+  "constraints": {
+    "required_adjacencies": [
+      {
+        "room_a": "need1",
+        "room_b": "need2",
+        "relation": "door",
+        "strength": "hard"
+      }
+    ],
+    "locked_element_ids": []
+  },
+  "source": {
+    "kind": "authored_fixture",
+    "reference": "fixture-two-room-v1",
+    "dataset_release": null,
+    "model_id": null,
+    "model_version": null,
+    "seed": null,
+    "calibration": null
+  },
+  "created_at": "2026-10-25T18:00:00Z",
+  "created_by": "00000000-0000-4000-8000-000000000011"
+}

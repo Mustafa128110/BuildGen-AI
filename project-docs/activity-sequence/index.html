@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildGen activity and sequence diagrams</title><style>
+:root{font-family:Arial,sans-serif;color:#14283a;background:#edf2f6}body{margin:0}header,main{max-width:1440px;margin:auto;padding:32px}
+header{padding-bottom:0}h1{font-size:32px;margin:0 0 12px}p{line-height:1.55}a{color:#1c5485}nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+nav a,.links a{background:#e6edf4;border-radius:5px;padding:8px 12px;text-decoration:none;font-size:13px}.links{display:flex;gap:10px}
+article{background:white;padding:26px;margin-bottom:26px;border:1px solid #d1dce5;border-radius:8px;scroll-margin-top:18px}
+h2{font-size:22px;margin:0 0 10px}.meta{font-size:13px;color:#526579}article img{display:block;max-width:100%;height:auto;margin:24px auto 4px}
+button{font:inherit;border:1px solid #a9bac9;border-radius:5px;background:white;padding:9px 16px;cursor:pointer;margin-right:8px}
+button[aria-pressed=true]{color:white;background:#263c50} .note{background:white;border-left:4px solid #526579;padding:12px 18px}
+@media print{header nav,button,.links{display:none}body{background:white}article{break-before:page;border:0;padding:0}main{padding:0}article img{max-height:90vh}}
+</style><header><h1>BuildGen activity and sequence diagrams</h1>
+<p>11 activity diagrams and 10 sequence diagrams. Revised against the updated SRS and proposal on 4 December 2026.</p>
+<p class="note"><b>Documented target design.</b> Features are planned; FYP-I core / previews and FYP-II completion are labelled. The specifications use React / FastAPI / PostgreSQL.
+The current Next.js / Supabase UI is a different implementation baseline. Modules shown inside the backend are in-process calls.</p>
+<p><a href="BuildGen_Activity_and_Sequence_Diagrams.pdf">Download the complete PDF</a> &middot; <a href="README.md">Coverage, sources and editing notes</a> &middot; <a href="UPDATE_REVIEW.md">SRS and proposal update review</a></p>
+<p><a href="BuildGen_Activity_Diagrams.pdf">Activity diagrams PDF</a> &middot; <a href="BuildGen_Sequence_Diagrams.pdf">Sequence diagrams PDF</a></p>
+<p><a href="BuildGen_Activity_Diagrams.docx">Activity diagrams Word file</a> &middot; <a href="BuildGen_Sequence_Diagrams.docx">Sequence diagrams Word file</a></p>
+<button aria-pressed="true" data-filter="all">All diagrams</button><button aria-pressed="false" data-filter="A">Activity</button><button aria-pressed="false" data-filter="S">Sequence</button>
+<nav><a href="#A01">A01 Residential design workflow</a><a href="#A02">A02 Account access and project setup</a><a href="#A03">A03 Confirm requirements and adopt a layout</a><a href="#A04">A04 Edit, save and reuse revision history</a><a href="#A05">A05 Validate and approve bounded repair</a><a href="#A06">A06 Inspect synchronized 3D and measurements</a><a href="#A07">A07 Create and download an IFC model</a><a href="#A08">A08 Create preliminary quantities and costs</a><a href="#A09">A09 Evaluate applicable building rules</a><a href="#A10">A10 Generate, compare and choose alternatives</a><a href="#A11">A11 Calibrate and trace visual input</a><a href="#S01">S01 Authenticate and open a project</a><a href="#S02">S02 Requirements, generation and adoption</a><a href="#S03">S03 Save edits and reuse history safely</a><a href="#S04">S04 Validate, propose repair and adopt</a><a href="#S05">S05 Read synchronized 3D and measurements</a><a href="#S06">S06 Export and download verified IFC</a><a href="#S07">S07 Calculate quantities and partial costs</a><a href="#S08">S08 Evaluate a versioned rule pack</a><a href="#S09">S09 Compare alternatives and choose a candidate</a><a href="#S10">S10 Calibrate an image and save traced geometry</a></nav></header><main><article id="A01" data-kind="A">
+<h2>A01 Residential design workflow</h2>
+<p class="meta">UC01-UC18 &middot; Full planned system &middot; See detailed diagrams</p>
+<p>Overview of the design lifecycle. Each referenced sub-activity has a detailed diagram; outputs do not alter saved geometry.</p>
+<p class="links"><a href="svg/A01-residential-design-workflow.svg">Open SVG</a><a href="png/A01-residential-design-workflow.png">PNG</a><a href="sources/A01-residential-design-workflow.puml" download>Editable PlantUML</a></p>
+<a href="svg/A01-residential-design-workflow.svg"><img loading="lazy" src="svg/A01-residential-design-workflow.svg" alt="A01: Residential design workflow"></a></article>
+<article id="A02" data-kind="A">
+<h2>A02 Account access and project setup</h2>
+<p class="meta">UC01, UC02, UC04, UC05 &middot; Planned foundation &middot; E01-E04, E07-E11, E15</p>
+<p>Registration does not imply login. Project deletion requires explicit confirmation and the current project version.</p>
+<p class="links"><a href="svg/A02-account-access-and-project-setup.svg">Open SVG</a><a href="png/A02-account-access-and-project-setup.png">PNG</a><a href="sources/A02-account-access-and-project-setup.puml" download>Editable PlantUML</a></p>
+<a href="svg/A02-account-access-and-project-setup.svg"><img loading="lazy" src="svg/A02-account-access-and-project-setup.svg" alt="A02: Account access and project setup"></a></article>
+<article id="A03" data-kind="A">
+<h2>A03 Confirm requirements and adopt a layout</h2>
+<p class="meta">UC06, UC07 &middot; FYP-I prompted generation + retrieval fallback &middot; E12, E15, E21, E24, E43</p>
+<p>Interpretation proposes fields only. Candidate creation never changes the plan head; adoption requires explicit review.</p>
+<p class="links"><a href="svg/A03-confirm-requirements-and-adopt-a-layout.svg">Open SVG</a><a href="png/A03-confirm-requirements-and-adopt-a-layout.png">PNG</a><a href="sources/A03-confirm-requirements-and-adopt-a-layout.puml" download>Editable PlantUML</a></p>
+<a href="svg/A03-confirm-requirements-and-adopt-a-layout.svg"><img loading="lazy" src="svg/A03-confirm-requirements-and-adopt-a-layout.svg" alt="A03: Confirm requirements and adopt a layout"></a></article>
+<article id="A04" data-kind="A">
+<h2>A04 Edit, save and reuse revision history</h2>
+<p class="meta">UC08, UC17 &middot; Planned revision workflow &middot; E18-E20, E44</p>
+<p>Structural validity is required for saving. Geometric defects may be saved as needing correction; downstream outputs apply their own checks.</p>
+<p class="links"><a href="svg/A04-edit-save-and-reuse-revision-history.svg">Open SVG</a><a href="png/A04-edit-save-and-reuse-revision-history.png">PNG</a><a href="sources/A04-edit-save-and-reuse-revision-history.puml" download>Editable PlantUML</a></p>
+<a href="svg/A04-edit-save-and-reuse-revision-history.svg"><img loading="lazy" src="svg/A04-edit-save-and-reuse-revision-history.svg" alt="A04: Edit, save and reuse revision history"></a></article>
+<article id="A05" data-kind="A">
+<h2>A05 Validate and approve bounded repair</h2>
+<p class="meta">UC09, UC10 &middot; FYP-I one-case preview; full repair FYP-II &middot; E25-E28, E24</p>
+<p>Unknown is distinct from pass and infeasible_model. Repair adoption additionally requires its base revision to remain the current head.</p>
+<p class="links"><a href="svg/A05-validate-and-approve-bounded-repair.svg">Open SVG</a><a href="png/A05-validate-and-approve-bounded-repair.png">PNG</a><a href="sources/A05-validate-and-approve-bounded-repair.puml" download>Editable PlantUML</a></p>
+<a href="svg/A05-validate-and-approve-bounded-repair.svg"><img loading="lazy" src="svg/A05-validate-and-approve-bounded-repair.svg" alt="A05: Validate and approve bounded repair"></a></article>
+<article id="A06" data-kind="A">
+<h2>A06 Inspect synchronized 3D and measurements</h2>
+<p class="meta">UC11, UC12 &middot; FYP-I live draft and saved revision views &middot; E29, E30</p>
+<p>Applied 2D edits refresh labelled unsaved previews. Saved reads remain revision-bound; late responses cannot replace a different current context.</p>
+<p class="links"><a href="svg/A06-inspect-synchronized-3d-and-measurements.svg">Open SVG</a><a href="png/A06-inspect-synchronized-3d-and-measurements.png">PNG</a><a href="sources/A06-inspect-synchronized-3d-and-measurements.puml" download>Editable PlantUML</a></p>
+<a href="svg/A06-inspect-synchronized-3d-and-measurements.svg"><img loading="lazy" src="svg/A06-inspect-synchronized-3d-and-measurements.svg" alt="A06: Inspect synchronized 3D and measurements"></a></article>
+<article id="A07" data-kind="A">
+<h2>A07 Create and download an IFC model</h2>
+<p class="meta">UC13 &middot; FYP-I basic preview; full IFC FYP-II &middot; E31, E34</p>
+<p>Artifact metadata is published only after the staged IFC passes verification. A download rechecks ownership.</p>
+<p class="links"><a href="svg/A07-create-and-download-an-ifc-model.svg">Open SVG</a><a href="png/A07-create-and-download-an-ifc-model.png">PNG</a><a href="sources/A07-create-and-download-an-ifc-model.puml" download>Editable PlantUML</a></p>
+<a href="svg/A07-create-and-download-an-ifc-model.svg"><img loading="lazy" src="svg/A07-create-and-download-an-ifc-model.svg" alt="A07: Create and download an IFC model"></a></article>
+<article id="A08" data-kind="A">
+<h2>A08 Create preliminary quantities and costs</h2>
+<p class="meta">UC14 &middot; FYP-II quantities and preliminary costing &middot; E29, E32, E33, E39</p>
+<p>Unpriced items remain explicit. Compatible units alone do not establish matching material specifications.</p>
+<p class="links"><a href="svg/A08-create-preliminary-quantities-and-costs.svg">Open SVG</a><a href="png/A08-create-preliminary-quantities-and-costs.png">PNG</a><a href="sources/A08-create-preliminary-quantities-and-costs.puml" download>Editable PlantUML</a></p>
+<a href="svg/A08-create-preliminary-quantities-and-costs.svg"><img loading="lazy" src="svg/A08-create-preliminary-quantities-and-costs.svg" alt="A08: Create preliminary quantities and costs"></a></article>
+<article id="A09" data-kind="A">
+<h2>A09 Evaluate applicable building rules</h2>
+<p class="meta">UC15 &middot; FYP-I sample preview; verified rules FYP-II &middot; E35, E36, E45</p>
+<p>The labelled sample demo is separate from verified local assessment. No legal threshold or new sample API contract is invented.</p>
+<p class="links"><a href="svg/A09-evaluate-applicable-building-rules.svg">Open SVG</a><a href="png/A09-evaluate-applicable-building-rules.png">PNG</a><a href="sources/A09-evaluate-applicable-building-rules.puml" download>Editable PlantUML</a></p>
+<a href="svg/A09-evaluate-applicable-building-rules.svg"><img loading="lazy" src="svg/A09-evaluate-applicable-building-rules.svg" alt="A09: Evaluate applicable building rules"></a></article>
+<article id="A10" data-kind="A">
+<h2>A10 Generate, compare and choose alternatives</h2>
+<p class="meta">UC16 &middot; FYP-I two-candidate preview; full FYP-II &middot; E37, E38, E24</p>
+<p>Alternatives reuse the candidate and revision contracts. Missing candidates and unknown metrics remain visible.</p>
+<p class="links"><a href="svg/A10-generate-compare-and-choose-alternatives.svg">Open SVG</a><a href="png/A10-generate-compare-and-choose-alternatives.png">PNG</a><a href="sources/A10-generate-compare-and-choose-alternatives.puml" download>Editable PlantUML</a></p>
+<a href="svg/A10-generate-compare-and-choose-alternatives.svg"><img loading="lazy" src="svg/A10-generate-compare-and-choose-alternatives.svg" alt="A10: Generate, compare and choose alternatives"></a></article>
+<article id="A11" data-kind="A">
+<h2>A11 Calibrate and trace visual input</h2>
+<p class="meta">UC18 &middot; Trace primarily FYP-II; manual geometry supported &middot; E41, E42, E18</p>
+<p>Image calibration is explicit. Automatic sketch interpretation is optional and is not part of this workflow.</p>
+<p class="links"><a href="svg/A11-calibrate-and-trace-visual-input.svg">Open SVG</a><a href="png/A11-calibrate-and-trace-visual-input.png">PNG</a><a href="sources/A11-calibrate-and-trace-visual-input.puml" download>Editable PlantUML</a></p>
+<a href="svg/A11-calibrate-and-trace-visual-input.svg"><img loading="lazy" src="svg/A11-calibrate-and-trace-visual-input.svg" alt="A11: Calibrate and trace visual input"></a></article>
+<article id="S01" data-kind="S">
+<h2>S01 Authenticate and open a project</h2>
+<p class="meta">UC01, UC02, UC04 &middot; Planned session-based architecture &middot; E01-E03, E07-E09, E15</p>
+<p>Registration creates no logged-in session. Authenticated project mutations carry CSRF, Origin and an idempotency key.</p>
+<p class="links"><a href="svg/S01-authenticate-and-open-a-project.svg">Open SVG</a><a href="png/S01-authenticate-and-open-a-project.png">PNG</a><a href="sources/S01-authenticate-and-open-a-project.puml" download>Editable PlantUML</a></p>
+<a href="svg/S01-authenticate-and-open-a-project.svg"><img loading="lazy" src="svg/S01-authenticate-and-open-a-project.svg" alt="S01: Authenticate and open a project"></a></article>
+<article id="S02" data-kind="S">
+<h2>S02 Requirements, generation and adoption</h2>
+<p class="meta">UC06, UC07 &middot; FYP-I generation + explicit retrieval fallback &middot; E12, E21, E24, E43</p>
+<p>Adopt runs only after candidate creation succeeds. All stored candidates retain method and source; the revision writer alone changes head.</p>
+<p class="links"><a href="svg/S02-requirements-generation-and-adoption.svg">Open SVG</a><a href="png/S02-requirements-generation-and-adoption.png">PNG</a><a href="sources/S02-requirements-generation-and-adoption.puml" download>Editable PlantUML</a></p>
+<a href="svg/S02-requirements-generation-and-adoption.svg"><img loading="lazy" src="svg/S02-requirements-generation-and-adoption.svg" alt="S02: Requirements, generation and adoption"></a></article>
+<article id="S03" data-kind="S">
+<h2>S03 Save edits and reuse history safely</h2>
+<p class="meta">UC08, UC17 &middot; Single immutable revision writer &middot; E18-E20, E44</p>
+<p>Receipt replay occurs before head comparison. A history copy keeps the current head as expected parent and records source lineage.</p>
+<p class="links"><a href="svg/S03-save-edits-and-reuse-history-safely.svg">Open SVG</a><a href="png/S03-save-edits-and-reuse-history-safely.png">PNG</a><a href="sources/S03-save-edits-and-reuse-history-safely.puml" download>Editable PlantUML</a></p>
+<a href="svg/S03-save-edits-and-reuse-history-safely.svg"><img loading="lazy" src="svg/S03-save-edits-and-reuse-history-safely.svg" alt="S03: Save edits and reuse history safely"></a></article>
+<article id="S04" data-kind="S">
+<h2>S04 Validate, propose repair and adopt</h2>
+<p class="meta">UC09, UC10 &middot; FYP-I one-case preview; full repair FYP-II &middot; E25, E27, E24</p>
+<p>Solver work occurs outside a long database transaction. Adoption rechecks base=head, requirements, original locks and all hard checks.</p>
+<p class="links"><a href="svg/S04-validate-propose-repair-and-adopt.svg">Open SVG</a><a href="png/S04-validate-propose-repair-and-adopt.png">PNG</a><a href="sources/S04-validate-propose-repair-and-adopt.puml" download>Editable PlantUML</a></p>
+<a href="svg/S04-validate-propose-repair-and-adopt.svg"><img loading="lazy" src="svg/S04-validate-propose-repair-and-adopt.svg" alt="S04: Validate, propose repair and adopt"></a></article>
+<article id="S05" data-kind="S">
+<h2>S05 Read synchronized 3D and measurements</h2>
+<p class="meta">UC11, UC12 &middot; FYP-I live previews + authoritative saved reads &middot; E29, E30</p>
+<p>Local previews use the current draft; E29/E30 remain saved-revision reads. A late saved response cannot replace an active draft preview.</p>
+<p class="links"><a href="svg/S05-read-synchronized-3d-and-measurements.svg">Open SVG</a><a href="png/S05-read-synchronized-3d-and-measurements.png">PNG</a><a href="sources/S05-read-synchronized-3d-and-measurements.puml" download>Editable PlantUML</a></p>
+<a href="svg/S05-read-synchronized-3d-and-measurements.svg"><img loading="lazy" src="svg/S05-read-synchronized-3d-and-measurements.svg" alt="S05: Read synchronized 3D and measurements"></a></article>
+<article id="S06" data-kind="S">
+<h2>S06 Export and download verified IFC</h2>
+<p class="meta">UC13 &middot; FYP-I basic preview; full IFC FYP-II &middot; E31, E34</p>
+<p>The exporter uses the shared outer-envelope geometry. Verification precedes metadata publication and authorized download.</p>
+<p class="links"><a href="svg/S06-export-and-download-verified-ifc.svg">Open SVG</a><a href="png/S06-export-and-download-verified-ifc.png">PNG</a><a href="sources/S06-export-and-download-verified-ifc.puml" download>Editable PlantUML</a></p>
+<a href="svg/S06-export-and-download-verified-ifc.svg"><img loading="lazy" src="svg/S06-export-and-download-verified-ifc.svg" alt="S06: Export and download verified IFC"></a></article>
+<article id="S07" data-kind="S">
+<h2>S07 Calculate quantities and partial costs</h2>
+<p class="meta">UC14 &middot; FYP-II quantities; reviewed rates optional &middot; E32, E33, E39</p>
+<p>The rate set is immutable. Reports preserve unpriced items, explicit specification assumptions and the selected revision.</p>
+<p class="links"><a href="svg/S07-calculate-quantities-and-partial-costs.svg">Open SVG</a><a href="png/S07-calculate-quantities-and-partial-costs.png">PNG</a><a href="sources/S07-calculate-quantities-and-partial-costs.puml" download>Editable PlantUML</a></p>
+<a href="svg/S07-calculate-quantities-and-partial-costs.svg"><img loading="lazy" src="svg/S07-calculate-quantities-and-partial-costs.svg" alt="S07: Calculate quantities and partial costs"></a></article>
+<article id="S08" data-kind="S">
+<h2>S08 Evaluate a versioned rule pack</h2>
+<p class="meta">UC15 &middot; FYP-I sample preview; verified rules FYP-II &middot; E35, E36, E45</p>
+<p>UC15 now includes a separate sample-rule demo. Its hosting and API contract remain open; verified local assessment still requires reviewed packs.</p>
+<p class="links"><a href="svg/S08-evaluate-a-versioned-rule-pack.svg">Open SVG</a><a href="png/S08-evaluate-a-versioned-rule-pack.png">PNG</a><a href="sources/S08-evaluate-a-versioned-rule-pack.puml" download>Editable PlantUML</a></p>
+<a href="svg/S08-evaluate-a-versioned-rule-pack.svg"><img loading="lazy" src="svg/S08-evaluate-a-versioned-rule-pack.svg" alt="S08: Evaluate a versioned rule pack"></a></article>
+<article id="S09" data-kind="S">
+<h2>S09 Compare alternatives and choose a candidate</h2>
+<p class="meta">UC16 &middot; FYP-I two-candidate preview; full FYP-II &middot; E37, E38, E24</p>
+<p>All candidates use the existing provider, validator and adoption path. The set may contain fewer candidates than requested.</p>
+<p class="links"><a href="svg/S09-compare-alternatives-and-choose-a-candidate.svg">Open SVG</a><a href="png/S09-compare-alternatives-and-choose-a-candidate.png">PNG</a><a href="sources/S09-compare-alternatives-and-choose-a-candidate.puml" download>Editable PlantUML</a></p>
+<a href="svg/S09-compare-alternatives-and-choose-a-candidate.svg"><img loading="lazy" src="svg/S09-compare-alternatives-and-choose-a-candidate.svg" alt="S09: Compare alternatives and choose a candidate"></a></article>
+<article id="S10" data-kind="S">
+<h2>S10 Calibrate an image and save traced geometry</h2>
+<p class="meta">UC18 &middot; Private trace input; ordinary revision save &middot; E41, E42, E18</p>
+<p>Tracing is a deliberate user action. The backend checks submitted calibration metadata and geometry references before saving.</p>
+<p class="links"><a href="svg/S10-calibrate-an-image-and-save-traced-geometry.svg">Open SVG</a><a href="png/S10-calibrate-an-image-and-save-traced-geometry.png">PNG</a><a href="sources/S10-calibrate-an-image-and-save-traced-geometry.puml" download>Editable PlantUML</a></p>
+<a href="svg/S10-calibrate-an-image-and-save-traced-geometry.svg"><img loading="lazy" src="svg/S10-calibrate-an-image-and-save-traced-geometry.svg" alt="S10: Calibrate an image and save traced geometry"></a></article></main><script>
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('article').forEach(a=>a.hidden=b.dataset.filter!=='all'&&a.dataset.kind!==b.dataset.filter);});
+</script></html>

@@ -1,0 +1,76 @@
+@startuml S10-calibrate-an-image-and-save-traced-geometry
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S10  Calibrate an image and save traced geometry
+caption Planned design: Private trace input; ordinary revision save
+
+actor Designer as U
+boundary "Trace canvas UI" as UI
+control "FastAPI API" as API
+control "Trace asset service" as T
+control "Revision writer" as R
+database PostgreSQL as DB
+collections "Private artifact directory" as F
+U -> UI : Select permitted PNG / JPEG
+UI -> API : E41 POST .../trace-assets (multipart) + key
+API -> T : Authorize; validate type and size
+alt Invalid / too large
+  T --> API : 415 / 413
+  API --> UI : Reject upload; correct input
+else Accepted asset
+  T -> F : Store private image under server-generated key
+  T -> DB : Insert trace_asset metadata + receipt
+  DB --> T : TraceAsset
+  T --> API : TraceAsset
+  API --> UI : 201 asset ID
+  UI -> API : E42 GET .../trace-assets/{id}/content
+  API -> T : Resolve owner-scoped asset
+  T -> F : Read authorized image
+  F --> T : Bytes
+  T --> API : Image stream
+  API --> UI : 200 private image
+  U -> UI : Mark two points; supply known distance
+  alt Distinct points and valid known distance
+    UI -> UI : Calculate proposed scale
+    U -> UI : Confirm scale; trace rooms, walls and openings
+    UI -> UI : Convert pixels to mm; preview 10 mm snap
+    U -> UI : Review and Save
+    UI -> API : E18 POST .../revisions (traced geometry, calibration, expected head)
+    API -> R : Verify owner, asset, calibration and schema
+    ref over R,DB : S03 shared immutable revision transaction
+    R --> API : Revision / 409 conflict / 422 invalid
+    API --> UI : 201 clears draft; error preserves draft
+  else Missing distance / degenerate points / no confirmation
+    UI --> U : Background image only; no measured trace import
+  end
+end
+
+@enduml

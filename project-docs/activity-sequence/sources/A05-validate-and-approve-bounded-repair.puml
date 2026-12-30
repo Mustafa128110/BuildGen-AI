@@ -1,0 +1,80 @@
+@startuml A05-validate-and-approve-bounded-repair
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A05  Validate and approve bounded repair
+caption Planned design: FYP-I one-case preview; full repair FYP-II
+
+|Residential designer|
+start
+:Select saved revision and request validation;
+|BuildGen|
+:Load exact geometry and requirements;\nrun shared checks; persist report (E25);
+:Display pass / fail / unknown with element evidence;
+|Residential designer|
+if (Request bounded repair?) then (Yes)
+  :Set locks and displacement / time bounds;
+  |BuildGen|
+  if (Supported geometry and solver available?) then (Yes)
+    :Run bounded CP-SAT; preserve base revision (E27);
+    if (Feasible / optimal solution?) then (Yes)
+      :Reconstruct geometry and revalidate\nall original hard constraints and locks;
+      if (All required hard checks pass?) then (Yes)
+        :Persist repair run and usable candidate;
+      else (No)
+        :Persist unusable result; no candidate to adopt;
+        stop
+      endif
+    else (No)
+      :Record infeasible_model / unknown / model_invalid;\nshow outcome; do not change head;
+      stop
+    endif
+  else (No)
+    :Show unsupported / unavailable; no head change;
+    stop
+  endif
+  |Residential designer|
+  :Review full diff and before / after checks;
+  if (Accept proposal?) then (Yes)
+    |BuildGen|
+    if (Expected head AND repair base equal current head?) then (Yes)
+      :Recheck requirements, locks and hard checks;\nadopt via revision writer (E24);
+    else (No)
+      :Return 409; recompute stale repair;
+    endif
+  else (No)
+    :Retain original; no revision created;
+  endif
+else (No)
+  :Show findings for inspection or manual editing;
+endif
+stop
+
+@enduml

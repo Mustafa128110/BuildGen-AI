@@ -1,0 +1,191 @@
+[
+  {
+    "id": "A01",
+    "title": "Residential design workflow",
+    "ucs": "UC01-UC18",
+    "endpoints": "See detailed diagrams",
+    "scope": "Full planned system",
+    "caption": "Overview of the design lifecycle. Each referenced sub-activity has a detailed diagram; outputs do not alter saved geometry.",
+    "stem": "A01-residential-design-workflow"
+  },
+  {
+    "id": "A02",
+    "title": "Account access and project setup",
+    "ucs": "UC01, UC02, UC04, UC05",
+    "endpoints": "E01-E04, E07-E11, E15",
+    "scope": "Planned foundation",
+    "caption": "Registration does not imply login. Project deletion requires explicit confirmation and the current project version.",
+    "stem": "A02-account-access-and-project-setup"
+  },
+  {
+    "id": "A03",
+    "title": "Confirm requirements and adopt a layout",
+    "ucs": "UC06, UC07",
+    "endpoints": "E12, E15, E21, E24, E43",
+    "scope": "FYP-I prompted generation + retrieval fallback",
+    "caption": "Interpretation proposes fields only. Candidate creation never changes the plan head; adoption requires explicit review.",
+    "stem": "A03-confirm-requirements-and-adopt-a-layout"
+  },
+  {
+    "id": "A04",
+    "title": "Edit, save and reuse revision history",
+    "ucs": "UC08, UC17",
+    "endpoints": "E18-E20, E44",
+    "scope": "Planned revision workflow",
+    "caption": "Structural validity is required for saving. Geometric defects may be saved as needing correction; downstream outputs apply their own checks.",
+    "stem": "A04-edit-save-and-reuse-revision-history"
+  },
+  {
+    "id": "A05",
+    "title": "Validate and approve bounded repair",
+    "ucs": "UC09, UC10",
+    "endpoints": "E25-E28, E24",
+    "scope": "FYP-I one-case preview; full repair FYP-II",
+    "caption": "Unknown is distinct from pass and infeasible_model. Repair adoption additionally requires its base revision to remain the current head.",
+    "stem": "A05-validate-and-approve-bounded-repair"
+  },
+  {
+    "id": "A06",
+    "title": "Inspect synchronized 3D and measurements",
+    "ucs": "UC11, UC12",
+    "endpoints": "E29, E30",
+    "scope": "FYP-I live draft and saved revision views",
+    "caption": "Applied 2D edits refresh labelled unsaved previews. Saved reads remain revision-bound; late responses cannot replace a different current context.",
+    "stem": "A06-inspect-synchronized-3d-and-measurements"
+  },
+  {
+    "id": "A07",
+    "title": "Create and download an IFC model",
+    "ucs": "UC13",
+    "endpoints": "E31, E34",
+    "scope": "FYP-I basic preview; full IFC FYP-II",
+    "caption": "Artifact metadata is published only after the staged IFC passes verification. A download rechecks ownership.",
+    "stem": "A07-create-and-download-an-ifc-model"
+  },
+  {
+    "id": "A08",
+    "title": "Create preliminary quantities and costs",
+    "ucs": "UC14",
+    "endpoints": "E29, E32, E33, E39",
+    "scope": "FYP-II quantities and preliminary costing",
+    "caption": "Unpriced items remain explicit. Compatible units alone do not establish matching material specifications.",
+    "stem": "A08-create-preliminary-quantities-and-costs"
+  },
+  {
+    "id": "A09",
+    "title": "Evaluate applicable building rules",
+    "ucs": "UC15",
+    "endpoints": "E35, E36, E45",
+    "scope": "FYP-I sample preview; verified rules FYP-II",
+    "caption": "The labelled sample demo is separate from verified local assessment. No legal threshold or new sample API contract is invented.",
+    "stem": "A09-evaluate-applicable-building-rules"
+  },
+  {
+    "id": "A10",
+    "title": "Generate, compare and choose alternatives",
+    "ucs": "UC16",
+    "endpoints": "E37, E38, E24",
+    "scope": "FYP-I two-candidate preview; full FYP-II",
+    "caption": "Alternatives reuse the candidate and revision contracts. Missing candidates and unknown metrics remain visible.",
+    "stem": "A10-generate-compare-and-choose-alternatives"
+  },
+  {
+    "id": "A11",
+    "title": "Calibrate and trace visual input",
+    "ucs": "UC18",
+    "endpoints": "E41, E42, E18",
+    "scope": "Trace primarily FYP-II; manual geometry supported",
+    "caption": "Image calibration is explicit. Automatic sketch interpretation is optional and is not part of this workflow.",
+    "stem": "A11-calibrate-and-trace-visual-input"
+  },
+  {
+    "id": "S01",
+    "title": "Authenticate and open a project",
+    "ucs": "UC01, UC02, UC04",
+    "endpoints": "E01-E03, E07-E09, E15",
+    "scope": "Planned session-based architecture",
+    "caption": "Registration creates no logged-in session. Authenticated project mutations carry CSRF, Origin and an idempotency key.",
+    "stem": "S01-authenticate-and-open-a-project"
+  },
+  {
+    "id": "S02",
+    "title": "Requirements, generation and adoption",
+    "ucs": "UC06, UC07",
+    "endpoints": "E12, E21, E24, E43",
+    "scope": "FYP-I generation + explicit retrieval fallback",
+    "caption": "Adopt runs only after candidate creation succeeds. All stored candidates retain method and source; the revision writer alone changes head.",
+    "stem": "S02-requirements-generation-and-adoption"
+  },
+  {
+    "id": "S03",
+    "title": "Save edits and reuse history safely",
+    "ucs": "UC08, UC17",
+    "endpoints": "E18-E20, E44",
+    "scope": "Single immutable revision writer",
+    "caption": "Receipt replay occurs before head comparison. A history copy keeps the current head as expected parent and records source lineage.",
+    "stem": "S03-save-edits-and-reuse-history-safely"
+  },
+  {
+    "id": "S04",
+    "title": "Validate, propose repair and adopt",
+    "ucs": "UC09, UC10",
+    "endpoints": "E25, E27, E24",
+    "scope": "FYP-I one-case preview; full repair FYP-II",
+    "caption": "Solver work occurs outside a long database transaction. Adoption rechecks base=head, requirements, original locks and all hard checks.",
+    "stem": "S04-validate-propose-repair-and-adopt"
+  },
+  {
+    "id": "S05",
+    "title": "Read synchronized 3D and measurements",
+    "ucs": "UC11, UC12",
+    "endpoints": "E29, E30",
+    "scope": "FYP-I live previews + authoritative saved reads",
+    "caption": "Local previews use the current draft; E29/E30 remain saved-revision reads. A late saved response cannot replace an active draft preview.",
+    "stem": "S05-read-synchronized-3d-and-measurements"
+  },
+  {
+    "id": "S06",
+    "title": "Export and download verified IFC",
+    "ucs": "UC13",
+    "endpoints": "E31, E34",
+    "scope": "FYP-I basic preview; full IFC FYP-II",
+    "caption": "The exporter uses the shared outer-envelope geometry. Verification precedes metadata publication and authorized download.",
+    "stem": "S06-export-and-download-verified-ifc"
+  },
+  {
+    "id": "S07",
+    "title": "Calculate quantities and partial costs",
+    "ucs": "UC14",
+    "endpoints": "E32, E33, E39",
+    "scope": "FYP-II quantities; reviewed rates optional",
+    "caption": "The rate set is immutable. Reports preserve unpriced items, explicit specification assumptions and the selected revision.",
+    "stem": "S07-calculate-quantities-and-partial-costs"
+  },
+  {
+    "id": "S08",
+    "title": "Evaluate a versioned rule pack",
+    "ucs": "UC15",
+    "endpoints": "E35, E36, E45",
+    "scope": "FYP-I sample preview; verified rules FYP-II",
+    "caption": "UC15 now includes a separate sample-rule demo. Its hosting and API contract remain open; verified local assessment still requires reviewed packs.",
+    "stem": "S08-evaluate-a-versioned-rule-pack"
+  },
+  {
+    "id": "S09",
+    "title": "Compare alternatives and choose a candidate",
+    "ucs": "UC16",
+    "endpoints": "E37, E38, E24",
+    "scope": "FYP-I two-candidate preview; full FYP-II",
+    "caption": "All candidates use the existing provider, validator and adoption path. The set may contain fewer candidates than requested.",
+    "stem": "S09-compare-alternatives-and-choose-a-candidate"
+  },
+  {
+    "id": "S10",
+    "title": "Calibrate an image and save traced geometry",
+    "ucs": "UC18",
+    "endpoints": "E41, E42, E18",
+    "scope": "Private trace input; ordinary revision save",
+    "caption": "Tracing is a deliberate user action. The backend checks submitted calibration metadata and geometry references before saving.",
+    "stem": "S10-calibrate-an-image-and-save-traced-geometry"
+  }
+]

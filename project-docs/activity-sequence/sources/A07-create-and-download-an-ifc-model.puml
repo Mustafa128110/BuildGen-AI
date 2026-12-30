@@ -1,0 +1,64 @@
+@startuml A07-create-and-download-an-ifc-model
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A07  Create and download an IFC model
+caption Planned design: FYP-I basic preview; full IFC FYP-II
+
+|Residential designer|
+start
+:Select saved revision and request IFC4 export;
+|BuildGen|
+:Authorize revision; load canonical geometry;
+if (Geometry supported and exporter available?) then (Yes)
+  :Create staged private IFC file (E31);\nconvert units once;
+  :Re-open IFC and verify structure / selected geometry;
+  if (Verification succeeds within deadline?) then (Yes)
+    :Finalize artifact; persist revision-bound metadata\nand successful receipt;
+  else (No)
+    :Discard unpublished staged result;\nshow error / timeout; no artifact published;
+    stop
+  endif
+else (No)
+  :Show IFC_UNSUPPORTED / EXPORTER_UNAVAILABLE;
+  stop
+endif
+|Residential designer|
+:Request artifact download;
+|BuildGen|
+:Resolve artifact to owner and private file (E34);
+if (Authorized bytes available?) then (Yes)
+  :Stream IFC with safe download name;
+else (No)
+  :Return 404 / ARTIFACT_MISSING;
+endif
+stop
+
+@enduml

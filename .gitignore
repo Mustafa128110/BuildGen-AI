@@ -68,6 +68,20 @@ pgpass.conf
 /model-weights/
 /training/runs/
 
+# Large source datasets and generated preprocessing output
+/research/.cache/
+/research/data/**/*.jsonl
+/research/data/**/*.npz
+/dataset/**/*.pkl
+/dataset/**/*.mat
+/dataset/**/*.npy
+/dataset/RPlan/Interface/
+/dataset/RPlan/Network/
+/dataset/cubicasa5k/cubicasa5k/*/
+/dataset/cubicasa5k/cubicasa5k_coco/
+/archive/design-references/
+/archive/web-test-artifacts/
+
 # Local credentials, caches and workstation files
 /.aws/
 /.codex/

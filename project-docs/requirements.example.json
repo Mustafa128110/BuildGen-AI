@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "brief": "A one-bedroom concept with living room and a connecting door.",
+  "plot": {
+    "ring": [
+      [
+        0,
+        0
+      ],
+      [
+        10000,
+        0
+      ],
+      [
+        10000,
+        8000
+      ],
+      [
+        0,
+        8000
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "rooms": [
+    {
+      "id": "need1",
+      "type": "living",
+      "min_width_mm": 4000,
+      "min_depth_mm": 4000,
+      "max_width_mm": null,
+      "max_depth_mm": null,
+      "min_area_mm2": 16000000,
+      "max_area_mm2": null
+    },
+    {
+      "id": "need2",
+      "type": "bedroom",
+      "min_width_mm": 3000,
+      "min_depth_mm": 3000,
+      "max_width_mm": null,
+      "max_depth_mm": null,
+      "min_area_mm2": 9000000,
+      "max_area_mm2": null
+    }
+  ],
+  "adjacencies": [
+    {
+      "room_a": "need1",
+      "room_b": "need2",
+      "relation": "door",
+      "strength": "hard"
+    }
+  ],
+  "preferences": {
+    "orientation_note": "No additional preference"
+  },
+  "storeys": 1,
+  "jurisdiction": null,
+  "plot_category": null
+}

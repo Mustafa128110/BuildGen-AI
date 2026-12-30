@@ -1,0 +1,45 @@
+{
+  "source": "https://colab.research.google.com/drive/1YDMtYIdnAsjqiGn4UGE32k_abg6fXylg#scrollTo=n3OrR7YmQrPt",
+  "training_examples": 512,
+  "epochs": 2,
+  "optimizer_steps": 256,
+  "validation_examples": 16,
+  "validation_loss_before": 1.7036418914794922,
+  "validation_loss_after": 1.250069260597229,
+  "test_plans": [
+    2804,
+    11754,
+    12842,
+    3809,
+    1811,
+    14045,
+    15582,
+    13057
+  ],
+  "rooms": 47,
+  "entrances": 8,
+  "previous_workflow": {
+    "rooms_in_reference": 0,
+    "entrances_in_reference": 0,
+    "points_in_envelope": 12,
+    "mean_room_distance_to_reference_pct_diagonal": 50.08168018899725,
+    "hints_in_constructed_spaces": 3,
+    "spatial_checks_passed": 8
+  },
+  "same_prompt_before_training": {
+    "rooms_in_reference": 2,
+    "entrances_in_reference": 0,
+    "points_in_envelope": 36,
+    "mean_room_distance_to_reference_pct_diagonal": 24.77298770497693,
+    "hints_in_constructed_spaces": 8,
+    "spatial_checks_passed": 8
+  },
+  "after_placement_training": {
+    "rooms_in_reference": 4,
+    "entrances_in_reference": 0,
+    "points_in_envelope": 42,
+    "mean_room_distance_to_reference_pct_diagonal": 21.29760698679067,
+    "hints_in_constructed_spaces": 22,
+    "spatial_checks_passed": 8
+  }
+}

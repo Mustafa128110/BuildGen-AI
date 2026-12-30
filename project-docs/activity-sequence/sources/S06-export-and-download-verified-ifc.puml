@@ -1,0 +1,76 @@
+@startuml S06-export-and-download-verified-ifc
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S06  Export and download verified IFC
+caption Planned design: FYP-I basic preview; full IFC FYP-II
+
+actor Designer as U
+boundary "Export UI" as UI
+control "FastAPI API" as API
+control "IFC / artifact services" as S
+control "IfcOpenShell adapter" as X
+database PostgreSQL as DB
+collections "Private artifact directory" as F
+U -> UI : Export selected saved revision R
+UI -> API : E31 POST .../revisions/{R}/exports/ifc + key
+API -> S : Authorize; check receipt and exact revision
+S -> DB : Read owned revision and requirements
+DB --> S : Canonical inputs
+S -> X : Check support; build IFC4 within deadline
+opt Supported input and available exporter
+  X -> F : Write private staged IFC
+  X -> F : Re-open staged IFC
+  F --> X : IFC bytes
+  X -> X : Verify entities, dimensions / areas and units
+end
+X --> S : Verified manifest and staged path / controlled error
+alt Unsupported / unavailable / timeout / verification failure
+  S -> F : Remove unpublished staged bytes if present
+  S --> API : No artifact published
+  API --> UI : 422 / 503 / 504 / controlled verification error
+else Export verified
+  S -> F : Finalize server-generated private key
+  S -> DB : Reauthorize; insert artifact metadata + receipt; COMMIT
+  DB --> S : Artifact bound to R
+  S --> API : Artifact metadata
+  API --> UI : 201 Artifact + download_path
+  U -> UI : Download IFC
+  UI -> API : E34 GET /artifacts/{id}/content
+  API -> S : Recheck artifact-to-project owner
+  S -> DB : Read authorized artifact metadata
+  DB --> S : Private key / missing or foreign
+  S -> F : Open authorized file
+  F --> S : Bytes / file missing
+  S --> API : Stream / 404 / 503 ARTIFACT_MISSING
+  API --> UI : Safe binary download / error
+end
+
+@enduml

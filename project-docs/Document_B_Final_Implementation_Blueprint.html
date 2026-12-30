@@ -1,0 +1,3488 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document B Final Implementation Blueprint</title><style>body{font:16px/1.6 Georgia,serif;color:#18212b;background:#fafafa;margin:0}main{max-width:1140px;margin:0 auto;padding:48px 48px 100px;background:white}h1,h2,h3,h4{font-family:Arial,sans-serif;color:#142a42;line-height:1.25}h1{font-size:34px}h2{font-size:25px;margin-top:48px;border-bottom:1px solid #d9e1e8;padding-bottom:10px}h3{font-size:20px;margin-top:32px}h4{font-size:17px;margin-top:24px}table{border-collapse:collapse;width:100%;font:14px/1.45 Arial,sans-serif;margin:18px 0 28px;table-layout:auto}th,td{border:1px solid #cbd5df;padding:9px 11px;vertical-align:top;overflow-wrap:anywhere}th{background:#e9eff5;text-align:left}tr:nth-child(even){background:#f7f9fb}pre{background:#f2f5f7;border:1px solid #d9e1e8;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace}code{font:13px Consolas,monospace;background:#f2f5f7}img{max-width:100%;height:auto}figure{margin:30px 0;text-align:center}figure img{max-height:1150px}.toc{font:14px/1.6 Arial,sans-serif;columns:1;max-height:350px;overflow:auto;overflow-wrap:anywhere;background:#f4f7f9;padding:20px 35px}a{color:#135b9a}nav{font:14px Arial,sans-serif;padding:15px 20px;background:#e9eff5;position:sticky;top:0;z-index:4}nav a{margin-right:25px}@media print{nav,.toc{display:none}main{padding:0;max-width:none}body{background:white;font-size:10pt}table{font-size:8pt}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}pre{font-size:8pt}figure img{max-height:8in}}</style><nav><a href="index.html">Package home</a><a href="Document_A_SRS_Ready_Specification.html">A SRS</a><a href="Document_B_Final_Implementation_Blueprint.html">B Blueprint</a><a href="Document_C_Technical_Contract_Reference.html">C Contracts</a><a href="Validation_Log.html">Review log</a></nav><main><details><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#document-b-final-implementation-blueprint">Document B Final Implementation Blueprint</a><ul>
+<li><a href="#1-project-scope-and-decisions">1. Project scope and decisions</a></li>
+<li><a href="#2-system-architecture">2. System architecture</a></li>
+<li><a href="#3-development-environment-and-repository-structure">3. Development environment and repository structure</a></li>
+<li><a href="#4-canonical-geometry-schema">4. Canonical geometry schema</a></li>
+<li><a href="#5-database-hierarchy-and-erd">5. Database hierarchy and ERD</a></li>
+<li><a href="#6-api-contracts-and-frontend-consumption">6. API contracts and frontend consumption</a></li>
+<li><a href="#7-feature-implementation-specifications">7. Feature implementation specifications</a><ul>
+<li><a href="#base-accounts-profiles-and-projects">BASE Accounts profiles and projects</a></li>
+<li><a href="#f1-natural-language-floor-plan-generation">F1 Natural Language Floor Plan Generation</a></li>
+<li><a href="#f2-custom-design-requirements">F2 Custom Design Requirements</a></li>
+<li><a href="#f3-automatic-floor-plan-validation">F3 Automatic Floor Plan Validation</a></li>
+<li><a href="#f4-automatic-floor-plan-repair">F4 Automatic Floor Plan Repair</a></li>
+<li><a href="#f5-interactive-2d-floor-plan-editor">F5 Interactive 2D Floor Plan Editor</a></li>
+<li><a href="#f6-real-time-3d-visualization">F6 Real Time 3D Visualization</a></li>
+<li><a href="#f7-architectural-measurements-and-information">F7 Architectural Measurements and Information</a></li>
+<li><a href="#f8-building-rule-compliance-checking">F8 Building Rule Compliance Checking</a></li>
+<li><a href="#f9-ifc-bim-export">F9 IFC BIM Export</a></li>
+<li><a href="#f10-ai-assisted-design-alternatives">F10 AI Assisted Design Alternatives</a></li>
+<li><a href="#qty-preliminary-quantity-and-cost-reporting">QTY Preliminary Quantity and Cost Reporting</a></li>
+<li><a href="#rev-revision-tracking-and-consistency">REV Revision Tracking and Consistency</a></li>
+</ul>
+</li>
+<li><a href="#8-feature-dependency-graph">8. Feature dependency graph</a></li>
+<li><a href="#9-week-by-week-implementation-roadmap">9. Week by week implementation roadmap</a></li>
+<li><a href="#10-midterm-prototype-specification">10. Midterm prototype specification</a></li>
+<li><a href="#11-engineering-ticket-backlog">11. Engineering ticket backlog</a><ul>
+<li><a href="#t00-verify-historical-submission-status">T00 Verify historical submission status</a></li>
+<li><a href="#t01-inventory-compatible-runtimes-start-reactfastapi-with-same-origin-proxy-configured-postgresql-and-private-data-paths">T01 Inventory compatible runtimes, start React/FastAPI with same-origin proxy, configured PostgreSQL and private data paths</a></li>
+<li><a href="#t02-add-sqlalchemy-sessiontransaction-boundary-and-alembic-m001-tablesrolesindexes">T02 Add SQLAlchemy session/transaction boundary and Alembic M001 tables/roles/indexes</a></li>
+<li><a href="#t03-implement-registerloginsessionlogout-with-argon2id-opaque-session-hashes-expiry-csrforigin-and-login-limiter">T03 Implement register/login/session/logout with Argon2id, opaque session hashes, expiry, CSRF/Origin and login limiter</a></li>
+<li><a href="#t04-connect-auth-forms-and-profile-getupdate-with-labelled-errors-cookie-session-restoration-and-reload-persistence">T04 Connect auth forms and profile get/update with labelled errors, cookie session restoration and reload persistence.</a></li>
+<li><a href="#t05-implement-owner-scoped-project-createlistopenpatchdelete-version-checking-and-aggregate-deletion">T05 Implement owner-scoped project create/list/open/patch/delete, version checking and aggregate deletion.</a></li>
+<li><a href="#t06-connect-dashboard-crud-forms-emptybusyerror-states-and-delete-confirmation">T06 Connect dashboard CRUD forms, empty/busy/error states and delete confirmation</a></li>
+<li><a href="#t07-run-real-browserapipostgresql-authprofilecrud-flow-second-account-denial-and-restart-persistence">T07 Run real browser→API→PostgreSQL auth/profile/CRUD flow, second-account denial and restart persistence</a></li>
+<li><a href="#t08-rehearse-exact-midterm-sequence">T08 Rehearse exact midterm sequence</a></li>
+<li><a href="#t09-create-university-test-caseresults-register">T09 Create university test-case/results register</a></li>
+<li><a href="#t10-add-immutable-confirmed-requirements-versions-plot-rectangle-to-ring-conversion-room-instancesbounds-and-adjacency-validation">T10 Add immutable confirmed requirements versions, plot rectangle-to-ring conversion, room instances/bounds and adjacency validation.</a></li>
+<li><a href="#t11-implement-plansrevision-saveloadhistory-with-server-metadata-canonical-serializationhash-and-transactional-head-cas">T11 Implement plans/revision save/load/history with server metadata, canonical serialization/hash and transactional head CAS</a></li>
+<li><a href="#t12-render-canonical-plotroomswallsopeningslabels-with-selectionpanzoom-and-unit-transform-using-real-saved-fixture">T12 Render canonical plot/rooms/walls/openings/labels with selection/pan/zoom and unit transform, using real saved fixture.</a></li>
+<li><a href="#t13-implement-rectangle-moveresize-labels-local-undoredo-and-savereload-with-draft-statusconflict-recovery">T13 Implement rectangle move/resize, labels, local undo/redo and save/reload with draft status/conflict recovery.</a></li>
+<li><a href="#t14-add-explicit-wallopening-edits-and-validators">T14 Add explicit wall/opening edits and validators</a></li>
+<li><a href="#t15-implement-topologycountboundsoverlapcontainment-and-door-connectivity-checks">T15 Implement topology/count/bounds/overlap/containment and door-connectivity checks</a></li>
+<li><a href="#t16-implement-clear-areaperimeterrectangle-measurements-and-provisional-ui-helper-with-shared-fixtures">T16 Implement clear-area/perimeter/rectangle measurements and provisional UI helper with shared fixtures</a></li>
+<li><a href="#t17-draft-sds-architecturemoduledbinterface-sections-from-c">T17 Draft SDS architecture/module/DB/interface sections from C</a></li>
+<li><a href="#t18-implement-compatible-plan-retrieval-over-authoredpermissioned-canonical-fixtures-and-deterministic-form-assist">T18 Implement compatible-plan retrieval over authored/permissioned canonical fixtures and deterministic form assist</a></li>
+<li><a href="#t19-implement-explicit-candidate-adoption-with-failed-check-acknowledgement-schema-gate-and-head-cas">T19 Implement explicit candidate adoption with failed-check acknowledgement, schema gate and head CAS.</a></li>
+<li><a href="#t20-bind-every-panel-response-to-selected-revisionhash">T20 Bind every panel response to selected revision/hash</a></li>
+<li><a href="#t21-implement-selected-deterministic-quantity-formulas-and-unpriced-report-rate-set-dtoread-only-import-contract-and-immutable-report-history">T21 Implement selected deterministic quantity formulas and unpriced report, rate-set DTO/read-only import contract and immutable report history.</a></li>
+<li><a href="#t22-complete-sds-draft-for-submission-sequencecomponent-diagrams-and-interface-snapshots">T22 Complete SDS draft for submission, sequence/component diagrams and interface snapshots</a></li>
+<li><a href="#t23-implement-basic-extrusionflooropening-cuts-and-revision-selection-synchronization">T23 Implement basic extrusion/floor/opening cuts and revision selection synchronization</a></li>
+<li><a href="#t24-implement-bounded-translation-only-rectangular-wall-free-draft-solver-fixed-dimensionslocks-no-hard-requirement-relaxation-explicit-outcomesdiff-and-e24-adoption">T24 Implement bounded translation-only rectangular wall-free draft solver, fixed dimensions/locks, no hard-requirement relaxation, explicit outcomes/diff and E24 adoption.</a></li>
+<li><a href="#t25-map-supported-rectilinear-geometry-to-ifc4-spaceswallsslabopeningsvoid-relations-store-artifact-and-re-import-dimensional-tests">T25 Map supported rectilinear geometry to IFC4 spaces/walls/slab/openings/void relations, store artifact and re-import dimensional tests.</a></li>
+<li><a href="#t26-run-qwen-15b-prompted-only-compatibilityresource-pilot-within-fixed-budget">T26 Run Qwen 1.5B prompted-only compatibility/resource pilot within fixed budget</a></li>
+<li><a href="#t27-run-complete-implemented-flow-with-real-postgresql-cross-account-checks-conflicttimeout-and-exportreport-consistency-for-any-admitted-gates">T27 Run complete implemented flow with real PostgreSQL, cross-account checks, conflict/timeout and export/report consistency for any admitted gates.</a></li>
+<li><a href="#t28-fix-top-blocking-defects-from-t27-without-adding-features">T28 Fix top blocking defects from T27 without adding features</a></li>
+<li><a href="#t29-freeze-held-out-evaluation-protocol-permitted-datasource-family-splits-and-metrics">T29 Freeze held-out evaluation protocol, permitted data/source-family splits and metrics</a></li>
+<li><a href="#t30-audit-approved-scope-against-weighted-demonstrable-acceptance-bundles-reconcile-incomplete-work-and-prepare-40-evidence-summary-for-review">T30 Audit approved scope against weighted demonstrable acceptance bundles, reconcile incomplete work and prepare 40% evidence summary for review.</a></li>
+<li><a href="#t31-freeze-final-fyp-i-build-restore-backup-rehearse-presentation-and-generate-final-srssdsdiagramtestresult-package">T31 Freeze final FYP-I build, restore backup, rehearse presentation and generate final SRS/SDS/diagram/test/result package.</a></li>
+<li><a href="#t32-present-actual-completed-scoperesultslimits-submit-required-artifacts-and-obtain-evaluationlog-signatures-through-human-process">T32 Present actual completed scope/results/limits, submit required artifacts and obtain evaluation/log signatures through human process.</a></li>
+<li><a href="#t33-select-one-jurisdictioncategory-with-qualified-applicability-review">T33 Select one jurisdiction/category with qualified applicability review</a></li>
+<li><a href="#t34-implement-explicit-applicability-and-per-rule-evaluation-with-unknownnot-applicable-semantics-and-report-persistence">T34 Implement explicit applicability and per-rule evaluation with unknown/not-applicable semantics and report persistence.</a></li>
+<li><a href="#t35-connect-pack-selection-and-per-rule-highlightsevidence">T35 Connect pack selection and per-rule highlights/evidence</a></li>
+<li><a href="#t36-create-bounded-alternative-sets-using-available-providers-and-distinct-layout-hashes">T36 Create bounded alternative sets using available providers and distinct-layout hashes</a></li>
+<li><a href="#t37-implement-disclosed-same-validator-comparisonranking-and-existing-e24-adoption-without-parallel-geometry-format">T37 Implement disclosed same-validator comparison/ranking and existing E24 adoption without parallel geometry format.</a></li>
+<li><a href="#t38-run-one-permissioned-qlora-pilot-on-qwen25-15b-with-rank-8-or-16-batch-1short-sequence">T38 Run one permissioned QLoRA pilot on Qwen2.5 1.5B with rank 8 or 16, batch 1/short sequence</a></li>
+<li><a href="#t39-load-one-accepted-adapter-into-existing-provider-seam-with-bounded-inference-and-provenance">T39 Load one accepted adapter into existing provider seam with bounded inference and provenance</a></li>
+<li><a href="#t40-evaluate-one-fixed-paired-batch-across-retrievalpromptedadapted-and-rawrepaired-outputs">T40 Evaluate one fixed paired batch across retrieval/prompted/adapted and raw/repaired outputs</a></li>
+<li><a href="#t41-conduct-one-scheduled-reviewer-batch-with-fixed-correction-time-protocol-and-consentaccess-evidence">T41 Conduct one scheduled reviewer batch with fixed correction-time protocol and consent/access evidence</a></li>
+<li><a href="#t42-add-one-prioritized-missing-semanticproperty-relationship-or-supported-geometry-case-preserving-ifc4revision-contracts">T42 Add one prioritized missing semantic/property relationship or supported geometry case, preserving IFC4/revision contracts.</a></li>
+<li><a href="#t43-verify-one-small-local-rate-set-encode-exact-specificationunitsdatesource-apply-decimal-pricing-and-expose-unpriced-exclusions">T43 Verify one small local rate set, encode exact specification/units/date/source, apply decimal pricing and expose unpriced exclusions.</a></li>
+<li><a href="#t44-implement-private-pngjpeg-reference-upload-calibration-preview-and-manual-trace-to-grid">T44 Implement private PNG/JPEG reference upload, calibration preview and manual trace-to-grid</a></li>
+<li><a href="#t45-add-one-measured-visualization-usability-improvement-after-correctness-gate">T45 Add one measured visualization usability improvement after correctness gate</a></li>
+<li><a href="#t46-integrate-admitted-advanced-slices-and-rerun-complete-revisionoutputs-consistency">T46 Integrate admitted advanced slices and rerun complete revision→outputs consistency</a></li>
+<li><a href="#t47-implement-exactly-the-c7-two-room-single-partition-repair-model-exterior-fixed-movable-full-span-partition-with-its-openings-adjacent-clear-room-faces-recomputed-all-original-hard-constraints-revalidated">T47 Implement exactly the C7 two-room single-partition repair model: exterior fixed, movable full-span partition with its openings, adjacent clear room faces recomputed, all original hard constraints revalidated.</a></li>
+<li><a href="#t48-display-beforeafter-room-resizing-and-wallopening-updates">T48 Display before/after room resizing and wall/opening updates</a></li>
+</ul>
+</li>
+<li><a href="#12-fyp-i-completion-strategy">12. FYP I completion strategy</a></li>
+<li><a href="#13-fyp-ii-continuation-strategy">13. FYP II continuation strategy</a></li>
+<li><a href="#14-integration-and-testing-plan">14. Integration and testing plan</a></li>
+<li><a href="#15-srs-sds-traceability">15. SRS SDS traceability</a></li>
+<li><a href="#16-architecture-review-results">16. Architecture review results</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details><h1 id="document-b-final-implementation-blueprint">Document B Final Implementation Blueprint</h1>
+<p>Version 1.0, 25 October 2026. Planning specification only. Finality means internally reviewed planning baseline; university/supervisor approval and application implementation are not asserted. Document A is the SRS-ready full-system specification. Document C and its machine-readable companions are the technical contract authority. <code>Source_Audit.md</code> records source precedence and discrepancies. All engineering work is planned until observed acceptance evidence exists.</p>
+<h2 id="1-project-scope-and-decisions">1. Project scope and decisions</h2>
+<p>Build one local modular monolith for human-supervised, single-storey rectilinear residential concept design, with explicit constraints, editable geometry, bounded repair, IFC and limited quantities/costs. Keep React and FastAPI separate at the HTTP boundary; keep backend modules in one process and one PostgreSQL database. One private local artifact directory is sufficient. No Kubernetes, distributed services, message broker, background queue, Redis, vector database or public hosting is needed.</p>
+<p>The university schedule replaces proposal relative months for FYP-I. Week 4’s literal “26–10 Oct 2026” remains unresolved; W4–6 tasks are historical obligations to verify, not completed milestones. The 26 October SRS-ready baseline covers all planned features with honest statuses. Midterm requires a connected account/profile/project workflow and SRS/ERD/use cases/presentation, not 40% or trained AI. FYP-I final requires at least 40% against an approved completion basis plus SRS/SDS/tests/results/diagrams/evaluation.</p>
+<p>Material decisions: immutable whole-revision JSONB avoids divergent room/wall exports; composite relational keys protect ownership scope; a single revision writer prevents modules from fighting over head updates; typed provider adapters allow retrieval first without changing the frontend; synchronous bounded operations avoid job infrastructure; authenticated server sessions avoid browser token persistence and support logout revocation. Additional SQLAlchemy/Alembic/psycopg, Vite and password-hashing/test libraries are implementation utilities, not substitutions for the proposal stack. Pin versions after a compatibility check rather than invent a tested combination.</p>
+<p>Preserve proposal research limits: permissions before use, source-family split separation, raw/repaired result separation, measured compute feasibility, no assumed benefit over retrieval, one primary learning route after pilot, optional larger Qwen/HouseDiffusion only after evidence. Training is offline. Optional rendering/furniture/automatic sketch interpretation never displaces committed integration work.</p>
+<h2 id="2-system-architecture">2. System architecture</h2>
+<figure><img src="diagrams/diagram-02.svg" alt="BuildGen diagram-02"></figure>
+
+<p>Frontend owns interaction, local draft/undo, view transforms and camera. Backend owns trusted validation, authorization, persistence, canonical measurements, provider execution and export/report derivation. PostgreSQL owns structured records and immutable snapshots; files contain only private input/export bytes. Pure geometry functions import no HTTP, database, UI or model framework.</p>
+<p>Module boundaries and typed interfaces are enumerated in C5. Router → service → repository is the direction of calls. Revisions service is the sole writer of saved plan geometry/head. Generation and repair return candidates; they do not save over the current plan. Geometry checks are shared by retrieval, generation, repair, export and research metrics. No internal HTTP calls are required.</p>
+<h2 id="3-development-environment-and-repository-structure">3. Development environment and repository structure</h2>
+<pre><code class="language-text">buildgen/
+  web/                         React TypeScript Vite application
+    src/app/                   routes providers API client error boundary
+    src/features/              auth profile projects requirements editor candidates
+                               validation repair measurements visualization exports quantities
+    src/contracts/             generated or checked DTO types from OpenAPI
+    src/geometry/              pure view transforms and draft helpers
+    tests/                     component and browser integration tests
+  api/
+    app/main.py                app composition only
+    app/core/                  settings DB session errors logging limits auth dependencies
+    app/modules/               identity projects requirements revisions generation validation
+                               repair measurements visualization ifc quantities compliance
+                               alternatives artifacts
+      &lt;module&gt;/router.py       HTTP boundary
+      &lt;module&gt;/schemas.py      Pydantic DTOs
+      &lt;module&gt;/service.py      domain behavior transaction orchestration
+      &lt;module&gt;/repository.py   owned persistence queries where needed
+    app/geometry/              schema invariants topology measurement wall void utilities
+    migrations/                Alembic versions
+    tests/unit/                pure checks and provider fixtures
+    tests/integration/         real PostgreSQL and filesystem lifecycle
+  contracts/                   OpenAPI JSON Schema example payloads version manifests
+  fixtures/authored/           labelled synthetic geometry no restricted datasets
+  research/                    rights audit split manifests configs metrics no API training
+  docs/srs/ docs/sds/ docs/tests/ docs/demo/
+  var/                         ignored private artifacts trace data and logs
+  .env.example                 names and safe placeholders only
+  README.md                    setup migration seed demo test commands
+</code></pre>
+<p>Setup order for the future implementer:</p>
+<ol>
+<li>Inventory Windows/WSL choice, Python/Node/PostgreSQL versions, RAM/storage and GPU driver. Use native local CPU application first. Choose one supported Python minor compatible with Shapely/OR-Tools/IfcOpenShell wheels; Python 3.11 is the initial compatibility candidate, not an asserted validated lock. Use an available supported Node LTS, verify Vite/TypeScript, and pin exact resolved versions in lockfiles. Keep optional ML dependencies in a separate environment to prevent midterm dependency conflicts.</li>
+<li>Create Git repository and the directory skeleton, .gitignore and .env.example. Install core FastAPI/Pydantic/Uvicorn, SQLAlchemy/psycopg/Alembic, pwdlib Argon2 and testing libraries. Install React/TypeScript/Vite/router/testing dependencies. Defer Three.js, Shapely/solver/IFC and ML imports to their feature gates.</li>
+<li>Create PostgreSQL <code>buildgen_dev</code> and isolated <code>buildgen_test</code>; use a migration role for DDL and a runtime role restricted to application data. DATABASE_URL comes from environment; do not log it or commit secrets. Test engine/session lifecycle and readiness with real SELECT 1. Pool size 5, max overflow 0 is a design starting limit for one worker; record actual settings.</li>
+<li>Run M001 with Alembic and confirm account uniqueness/profile/ownership invariants. Document exact <code>alembic upgrade head</code> command and migration revision. Create a safe authored demo seed routine when implementing T07; seed must be repeatable and test/demo only.</li>
+<li>Start backend with <code>python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</code> from api. Start web with the locked package manager’s dev command on localhost:5173. Vite proxies <code>/api</code> to 8000; use one browser host consistently (<code>localhost</code>, not a mix with 127.0.0.1 cookies). For loopback development Secure=false only; production/non-loopback requires HTTPS.</li>
+<li>Verify browser→API→PostgreSQL before optional geometry. Build web with TypeScript check; run backend unit/integration and browser flows. Export generated OpenAPI and compare with contract before integrating new tickets. Add a feature module only after its fixtures and tests are ready.</li>
+</ol>
+<p>Configuration contract: APP_ENV=development/test, DATABASE_URL, TEST_DATABASE_URL, DATA_DIR, ALLOWED_ORIGIN=http://localhost:5173, SESSION_TTL_SECONDS=28800, CSRF_SECRET and REQUEST_HASH_SECRET (independent random values per environment, stable across restarts), COOKIE_SECURE=false for loopback only, LOG_LEVEL=INFO. Never provide a real secret in the example file. MODEL_ENABLED=false, REPAIR_ENABLED=false and IFC_ENABLED=false until compatible feature dependencies exist; UI displays honest availability. DB readiness failures must be visible. There is no requirement to install PostgreSQL/Docker/ML or modify the local application while producing this planning package.</p>
+<h2 id="4-canonical-geometry-schema">4. Canonical geometry schema</h2>
+<p>Use C2 and <code>geometry.schema.json</code> verbatim. Integer millimetres on a 10 mm grid; one plot polygon, clear room polygons, wall axes/thickness, openings and constraints; source/provenance and immutable requirements/revision IDs. Dimensions/areas/adjacency are derived or checked, not independently editable competing truth. The representative fixture has a 10 m × 8 m plot and 71.44 m2 clear room finish area. Geometry JSON and DB envelope columns must agree.</p>
+<p>An editor save creates a new snapshot. Every downstream request names a revision. Full DB keys, payload IDs and artifact metadata bind to that revision. Cache matching and late-response rejection prevent stale panels. Hashes support content consistency and experiment provenance; hashes do not replace authorization. Export/report preconditions reject unreliable geometry. Invalid drafts remain visible and cannot masquerade as a validated house.</p>
+<h2 id="5-database-hierarchy-and-erd">5. Database hierarchy and ERD</h2>
+<figure><img src="diagrams/diagram-03.svg" alt="BuildGen diagram-03"></figure>
+
+<p>The complete final schema is C3 and <code>database.schema.sql</code>; migrate it incrementally rather than provisioning unused future tables in W7. Required fields, types, checks, PK/FK/unique/index behavior are literal in the SQL specification. accounts→profiles/sessions/projects; projects→requirements_versions/floor_plans/trace_assets; plans→revisions/candidates/alternatives; revisions→validation/repair/artifacts/quantity/compliance. System-curated rule/rate versions are immutable and reports retain their references/snapshots. No separate table of mutable room coordinates is introduced alongside revision JSON.</p>
+<p>Composite keys enforce plan/project membership, including current head, parent revision and candidate/report references. App authorization additionally checks authenticated owner and refuses foreign nested IDs. Ordinary users cannot edit source rate/rule packs. Project deletion removes its metadata aggregate; private file orphan sweeps handle bytes. Backup/restore includes database and matching artifact manifest. Migration and runtime privilege decisions are explicit in C3.</p>
+<h2 id="6-api-contracts-and-frontend-consumption">6. API contracts and frontend consumption</h2>
+<p>Document C contains each operation’s method/path, DTO, request/response example, statuses, auth, DB effects, consumer, dependencies and implementation week. <code>openapi.planned.json</code> is a machine-readable planned contract, not evidence of running endpoints. DTO schemas reject additional fields; revision/head checks are mandatory. Standard errors, limits, retries and idempotency follow C1.</p>
+<table>
+<thead>
+<tr>
+<th>User action → React consumer</th>
+<th>API → module → database → response → UI update</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register/login → RegisterForm/LoginForm</td>
+<td>E01/E02→identity→accounts/profiles/sessions→User/Session→authenticated navigation after login.</td>
+</tr>
+<tr>
+<td>Edit profile → ProfileForm</td>
+<td>E06→identity→profiles→User→replace saved profile only on success.</td>
+</tr>
+<tr>
+<td>Create/rename/delete → Dashboard/ProjectSettings</td>
+<td>E07/E10/E11→projects→owned projects→Project/204→invalidate owned project list.</td>
+</tr>
+<tr>
+<td>Confirm brief → RequirementsForm</td>
+<td>E43 proposal then E12→requirements→requirements_versions→RequirementsVersion→display confirmed version.</td>
+</tr>
+<tr>
+<td>Request candidate → GeneratePanel</td>
+<td>E21→generation provider+validator→candidates→Candidate→preview method/source/checks.</td>
+</tr>
+<tr>
+<td>Adopt → CandidatePreview</td>
+<td>E24→revisions→revision insert/head CAS→Revision→editor selects new head.</td>
+</tr>
+<tr>
+<td>Save edit → SaveButton</td>
+<td>E18→revisions+schema→plan_revisions/floor_plans→Revision→clear draft, invalidate revision-dependent panels.</td>
+</tr>
+<tr>
+<td>Validate/repair → ValidationPanel/RepairPanel</td>
+<td>E25/E27→validation/repair→reports/candidate→checks/diff→highlight; repair adoption still E24.</td>
+</tr>
+<tr>
+<td>Inspect → MeasurementPanel/ThreeDViewport</td>
+<td>E29/E30→pure revision-derived data→read snapshot→Measurement/Scene→only matching revision updates panel.</td>
+</tr>
+<tr>
+<td>Export/report → ExportMenu/QuantityPanel</td>
+<td>E31/E32→IFC/quantities→artifact/report→metadata/report→authorized download or partial estimate.</td>
+</tr>
+<tr>
+<td>Rules/alternatives → future panels</td>
+<td>E36/E37→compliance/alternatives→versioned reports/candidates→evidence/metrics→explicit user review.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-feature-implementation-specifications">7. Feature implementation specifications</h2>
+<p>Each feature inherits C1 security/error/revision conventions and the common ticket DoD. AT details are in <code>Acceptance_Test_Catalogue.md</code>. A frontend fixture or backend unit test alone does not constitute a connected feature.</p>
+<h3 id="base-accounts-profiles-and-projects">BASE Accounts profiles and projects</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Accounts profiles and projects; Connected</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Credentials, profile fields, project CRUD DTOs → User/Session/Project</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>Register/Login/Profile/Dashboard/ProjectSettings</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>identity, projects, core</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>accounts, profiles, sessions, projects, request_receipts</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E01–E11/E40; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Normalize email; password→hash; session token→hash; owner added server-side</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>React/TypeScript, FastAPI/Pydantic, PostgreSQL, SQLAlchemy/Alembic, pwdlib</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T01 environment → T02 migrations → T03 auth → T04 forms/profile; T05 CRUD → T06 dashboard → T07 real integration → T08 demo</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>401/403/409/503 preserve forms; no fake persistence</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-BASE-01, AT-BASE-02, AT-BASE-03, AT-BASE-04, AT-BASE-05, AT-BASE-06; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W7–9; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f1-natural-language-floor-plan-generation">F1 Natural Language Floor Plan Generation</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Natural Language Floor Plan Generation; Connected with offline research</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Brief + confirmed RequirementsVersion + mode/seed → proposed requirements and Candidate</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>BriefPanel, GeneratePanel, CandidatePreview</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>generation adapters, requirements, validation, revisions</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>requirements_versions, candidates, plan_revisions</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E43/E12/E21–E24; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Brief→editable proposed fields→confirmed DTO→provider JSON→schema+geometry checks→candidate→approved revision</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>PyTorch/Transformers/Qwen2.5 for real prompted inference; PEFT later; retrieval over canonical records</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F2, REV, F3; F5 for preview/adoption workflow</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T18 authored retrieval/form-assist → T19 adoption → T26 prompted pilot → T38/39 adaptation → T40/41 evaluation</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Unavailable provider/timeout/invalid JSON never advances head; explicit retrieval fallback</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F1-01, AT-F1-02, AT-F1-03, AT-F1-04, AT-F1-05; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>retrieval W12; model W13 gate / FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f2-custom-design-requirements">F2 Custom Design Requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Custom Design Requirements; Connected; structured canvas plus later traced input</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Plot/rooms/bounds/adjacency/brief or calibrated trace → immutable requirements and geometry</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>RequirementsForm, RoomRequirementRows, AdjacencyEditor; TraceImportDialog later</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>requirements, geometry, artifacts, revisions</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>requirements_versions; trace_assets only for image reference</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E12–E14/E43/E41/E42/E18; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Width/depth form→plot ring; requested count→room instances; confirmed trace scale→mm grid with preview</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Pydantic for DTOs, SVG for structured canvas; image decode only for safe background</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>BASE; REV/F5 needed for visual geometry</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T10 form/versioning → T14 explicit geometry input → T44 calibrated manual trace</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Reject inconsistent bounds/references; never infer scale or promise automatic image recognition</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F2-01, AT-F2-02, AT-F2-03, AT-F2-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W10 structured; W12 canvas; FYP-II trace; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f3-automatic-floor-plan-validation">F3 Automatic Floor Plan Validation</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Automatic Floor Plan Validation; Backend checks plus connected feedback</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Geometry + referenced requirements → typed per-check report</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>ValidationPanel, element highlight overlay</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>geometry, validation</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>read revisions/requirements; insert validation_reports</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E25/E26; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Ring topology→containment/intersection; openings→door graph; requirements→count/bounds/adjacency checks</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Shapely on same mm coordinates; Pydantic schema; pure graph traversal</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F2, REV; F5 improves usability but validator fixture work independent</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T15 schema/topology → spatial checks → connectivity → persisted report/highlights</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Unknown evidence stays unknown; geometric fails are reports; unprocessable DTO rejected</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F3-01, AT-F3-02, AT-F3-03, AT-F3-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W11; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f4-automatic-floor-plan-repair">F4 Automatic Floor Plan Repair</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Automatic Floor Plan Repair; Backend solver plus connected proposal/approval</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Supported revision + locks/displacement/deadline → Repair + optional candidate</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>RepairPanel, diff overlay, Adopt control</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>repair, geometry/validation, revisions</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>repair_runs and candidates; new revision only after E24</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E27/E28/E24; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Room coordinates/10→integer variables; fixed sizes; plot bounds/nonoverlap/locks; minimize total Manhattan displacement; solution×10→candidate</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>OR-Tools CP-SAT, Shapely revalidation</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>REV, F3, E24; full fabric repair needs explicit wall/opening remapping design in FYP-II</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T24 translation-only rectangular wall-free pilot → T47 exact two-room wall/door-aware partition solver → T48 approval/downstream integration; C7 defines every transformation</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>INFEASIBLE applies to bounded encoded model only; UNKNOWN timeout; nonrectangular/wall network/door hard requirements unsupported in pilot; no silent relaxation</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F4-01, AT-F4-02, AT-F4-03, AT-F4-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>bounded pilot W13; remainder FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f5-interactive-2d-floor-plan-editor">F5 Interactive 2D Floor Plan Editor</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Interactive 2D Floor Plan Editor; Frontend interactions plus connected persistence</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Saved Geometry / GeometryInput draft → new revision</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>EditorShell, CanvasRenderer, Inspector, SaveButton, RevisionHistory</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>revisions, geometry</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>floor_plans/plan_revisions; referenced requirements immutable</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E15–E20; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>SVG y inversion/view zoom→world mm; snap preview; local edits→validated payload; Save→new server envelope</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>React/TypeScript/SVG; no competing geometry library authority</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>BASE, F2, REV</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T12 viewer → T13 room edit/history/undo → T14 walls/openings → T20 integrated stale-response guard</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Invalid fabric remains marked; rooms do not magically regenerate walls; stale save keeps draft</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F5-01, AT-F5-02, AT-F5-03, AT-F5-04, AT-F5-05; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W10–12; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f6-real-time-3d-visualization">F6 Real Time 3D Visualization</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Real Time 3D Visualization; Frontend rendering with backend scene contract</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Revision-bound Scene/Geometry → basic Three.js mesh</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>ThreeDViewport, camera toolbar, revision/draft label</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>visualization adapter</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>read plan_revisions only; no second 3D model table</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E30; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>mm→m once; wall footprint union extrusion minus opening voids; slab footprint from outer building wall envelope; clear-room labels/floors</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Three.js; deterministic scene adapter; WebGL</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F5 walls/openings, F3 renderability, REV</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T23 simple walls/slab/space surfaces → opening cuts → camera → saved revision sync; T45 enhancements</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Missing WebGL/unsupported geometry shows error; previous view must retain old revision label</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F6-01, AT-F6-02, AT-F6-03; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>basic W13; enhancements FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f7-architectural-measurements-and-information">F7 Architectural Measurements and Information</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Architectural Measurements and Information; Shared backend calculation plus provisional frontend display</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Geometry → Measurement</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>MeasurementPanel, dimension overlays, RoomInspector</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>geometry/measurements</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>read revision; calculate no persistence needed</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E29; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Shoelace area/perimeter on clear rings; rectangle widths; mm2→m2; no rounding before checks</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Pure integer arithmetic/Shapely; TypeScript preview verified with same fixtures</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>REV; editor integration F5</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T16 authoritative functions → panel → provisional helper → T20 sync</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Invalid rings block values; L-shaped dimensions null; old response discarded</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F7-01, AT-F7-02, AT-F7-03; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W11–12; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f8-building-rule-compliance-checking">F8 Building Rule Compliance Checking</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Building Rule Compliance Checking; Planned connected FYP-II</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Geometry + Requirements + verified applicable RulePack → Compliance</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>CompliancePanel, source/evidence viewer</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>compliance, geometry</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>rule_packs/compliance_reports</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E35/E36; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Applicability filter→supported predicates→pass/fail/unknown/not-applicable; preserve source clause</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Pydantic/rule DTOs; deterministic Shapely predicates where applicable</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F3, REV; real jurisdiction/category/reviewer evidence</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T33 pack/tests → T34 engine/report → T35 UI; no hardcoded invented Karachi rules</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Draft/missing evidence produces unknown; mismatch rejected; concept-only result</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F8-01, AT-F8-02, AT-F8-03; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f9-ifc-bim-export">F9 IFC BIM Export</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>IFC BIM Export; Backend artifact plus connected download</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Supported Geometry + IFC4 request → verified IFC artifact</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>ExportMenu, export limitations/download state</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>ifc, geometry, artifacts</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>read revision; insert artifacts, private file</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E31/E34; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>mm→m; project/site/building/storey; clear polygons→IfcSpace; wall union/pieces→IfcWall; slab→IfcSlab; cuts→IfcOpeningElement/IfcRelVoidsElement; revision properties</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>IfcOpenShell creation/re-import; no geometry via screenshots</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F5 walls/openings, F3, REV</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T25 minimal mapping → units/placements → holes/relations → re-import assertions → authorized file; T42 enhancements</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>No orphan success artifacts; unsupported geometry blocked; missing bytes 503</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F9-01, AT-F9-02, AT-F9-03, AT-F9-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>basic gated W13; enhancements FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f10-ai-assisted-design-alternatives">F10 AI Assisted Design Alternatives</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>AI Assisted Design Alternatives; Planned connected FYP-II</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Requirements/base + count/modes/seed → AlternativeSet/Candidates/metrics</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>AlternativesPanel, compare view, Adopt</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>alternatives, generation, validation, revisions</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>alternative_sets/alternative_members/candidates</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E37/E38/E24; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Reuse providers; canonical shape hash ignoring provenance/IDs detects identical layouts; common validator computes comparable metrics; disclosed rank</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Existing Qwen/retrieval adapters; no extra AI framework</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F1 provider seam, F3, REV/adoption</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T36 bounded distinct candidates → T37 metrics/UI/adoption</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Partial failures visible; unknown area targets stay null; no fabricated diversity/rank benefit</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-F10-01, AT-F10-02, AT-F10-03; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="qty-preliminary-quantity-and-cost-reporting">QTY Preliminary Quantity and Cost Reporting</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Preliminary Quantity and Cost Reporting; Backend calculations plus connected partial report</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Geometry + optional reviewed RateSet → immutable QuantityReport</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>QuantityPanel, rate selector, assumption/unpriced rows</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>quantities, geometry</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>quantity_reports/rate_sets; geometry read only</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E32/E33/E39; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Floor finish=sum clear room areas; wall material=union wall prisms minus union opening voids; opening count/size; exact Decimal pricing→partial total</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Shapely for footprint union, decimal arithmetic; no LLM quantity math</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>F7, F3 material consistency, REV; rates/reviewer for priced scope</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T21 hand-checked unpriced quantities/history → T43 verified specification/rates and partial pricing</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>Unpriced stays null; mismatched units blocked; quantities do not imply construction-ready BOQ</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-QTY-01, AT-QTY-02, AT-QTY-03, AT-QTY-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>quantities W12–13; priced coverage FYP-II; Planned</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rev-revision-tracking-and-consistency">REV Revision Tracking and Consistency</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Required design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>User-visible functionality / class</td>
+<td>Revision Tracking and Consistency; Cross-cutting connected foundation</td>
+</tr>
+<tr>
+<td>Input and output</td>
+<td>Expected head + GeometryInput → immutable Revision and exact downstream references</td>
+</tr>
+<tr>
+<td>Required UI components</td>
+<td>EditorStore, SaveButton, RevisionHistory, revision badges</td>
+</tr>
+<tr>
+<td>Backend modules</td>
+<td>revisions as sole writer; shared DTO/core</td>
+</tr>
+<tr>
+<td>Database interaction</td>
+<td>plan_revisions/floor_plans/requirements_versions; report FKs</td>
+</tr>
+<tr>
+<td>API contracts</td>
+<td>E18–E20/E24; all revision-specific endpoints; full cards and JSON in C4</td>
+</tr>
+<tr>
+<td>Data transformations</td>
+<td>Normalized deterministic serialization/hash; CAS head transaction; copied history saves with current head as parent</td>
+</tr>
+<tr>
+<td>Libraries and roles</td>
+<td>Pydantic, PostgreSQL row lock/composite FKs, SHA-256; typed client cache</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>BASE, F2 for first populated revision</td>
+</tr>
+<tr>
+<td>Incremental steps</td>
+<td>T11 save/load/hash/history → T19 adoption → T20 current-panel consistency</td>
+</tr>
+<tr>
+<td>Failure handling</td>
+<td>409 prevents stale write; user sees unsaved draft; generated/repair outputs never auto-adopt</td>
+</tr>
+<tr>
+<td>Acceptance criteria</td>
+<td>AT-REV-01, AT-REV-02, AT-REV-03, AT-REV-04; exact assertions in Acceptance_Test_Catalogue.md</td>
+</tr>
+<tr>
+<td>University week / status</td>
+<td>W10–12; Planned</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-feature-dependency-graph">8. Feature dependency graph</h2>
+<figure><img src="diagrams/diagram-04.svg" alt="BuildGen diagram-04"></figure>
+
+<p>Parallel work is safe only across stable DTO/pure-function boundaries. Examples: T04 profile/auth UI alongside T05 project API after T03; T15 validator and T16 measurements after T11 while T13 editor proceeds; T17 SDS drafting uses frozen contracts. Frontend mock handlers may proceed before real endpoints, but each ticket's completion requires its stated real integration tests. No task ownership assignments are made.</p>
+<h2 id="9-week-by-week-implementation-roadmap">9. Week by week implementation roadmap</h2>
+<p>Capacity assumption: two contributors, six calendar workdays per academic week; plan at most 8 focused development days combined after academic/documentation overhead, leaving roughly 4 for uncertainty, reviews and integration. A focused day is effort, not a deadline guarantee. W7 uses 6.5 engineering days plus 1 SRS day and 0.5 preparation day, leaving a substantial contingency within the 12-day theoretical total. Actual capacity must be checked; reduce optional gates first, never delete mandatory midterm/SRS work. Week 13 deliberately admits at most two 2-day optional slices alongside integration, not every advanced module at once.</p>
+<table>
+<thead>
+<tr>
+<th>Week / official dates</th>
+<th>University task and required evidence</th>
+<th>Planned scope and tickets</th>
+<th>Exit gate / status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1 14–19 Sep; W2 21–26 Sep; W3 28 Sep–3 Oct</td>
+<td>Proposal/orientation/gathering/defence and logs</td>
+<td>Historical only; source proposal exists, submissions/defence approval unverified</td>
+<td>No retroactive completion claim.</td>
+</tr>
+<tr>
+<td>W4 literal “26–10 Oct 2026”</td>
+<td>SRS preparation/start UI; soft copy and supervisor review</td>
+<td>T00 catch-up audit/baseline; requirements/feature/UI flow</td>
+<td>Date conflict SRC-01; actual submission/review pending evidence.</td>
+</tr>
+<tr>
+<td>W5 12–17 Oct</td>
+<td>Wireframes/screens/layouts/navigation and SRS corrections</td>
+<td>T00 includes required screen/navigation specification and correction register</td>
+<td>Submit missing evidence if required; no invented prior prototype.</td>
+</tr>
+<tr>
+<td>W6 19–24 Oct</td>
+<td>ERD/use cases/database schema; supervisor-reviewed artifacts</td>
+<td>T00 plus A/C and diagrams</td>
+<td>Review status pending.</td>
+</tr>
+<tr>
+<td>Additional 26 Oct</td>
+<td>SRS-ready full planned-system specification</td>
+<td>T00; Document A, use cases, scope/TBD review</td>
+<td>Suitable review candidate; human academic sign-off pending.</td>
+</tr>
+<tr>
+<td>W7 26–31 Oct</td>
+<td>API/backend/database/core development; schema, connection/progress screenshots</td>
+<td>T01–T07; stable auth/profile/project CRUD/dashboard</td>
+<td>Browser→API→PostgreSQL path passes, reload/restart persistence and foreign-account denial. Optional stored fixture only after this gate.</td>
+</tr>
+<tr>
+<td>W8–9 2–14 Nov</td>
+<td>Midterm working UI/auth/profile/CRUD/DB, SRS/ERD/use cases, presentation/evaluation</td>
+<td>T08; baseline freeze; targeted fixes only</td>
+<td>Demonstrate exact sequence in B10; record feedback. 40% not a midterm threshold.</td>
+</tr>
+<tr>
+<td>W10 16–21 Nov</td>
+<td>Test cases/results/validation/requirement feedback; revised SRS/diagrams</td>
+<td>T09–T12: formal tests, requirements, revisions, read-only geometry</td>
+<td>Saved fixture + requirements/version and measured BASE results; avoid simultaneous advanced work.</td>
+</tr>
+<tr>
+<td>W11 23–28 Nov</td>
+<td>SDS draft architecture/modules/database/specifications</td>
+<td>T13–T17: editor, walls/openings, validator, measurements, SDS draft</td>
+<td>Integrated save/check/measure slice; if capacity tight, T14 carries into W12 reserve before any new gate.</td>
+</tr>
+<tr>
+<td>W12 30 Nov–5 Dec</td>
+<td>Complete SDS; continue development; updated screenshots/log</td>
+<td>T18–T22: retrieval/form assist, adoption, revision sync, quantities, SDS</td>
+<td>Core requirements→retrieval→edit→validate→measure→quantities passes; SDS submitted/review status documented.</td>
+</tr>
+<tr>
+<td>W13 7–12 Dec</td>
+<td>Module integration and functional testing/progress updates</td>
+<td>Required core integration/retests; T26 small prompted pilot (&lt;=1.5 days); admit T23 3D first, then T25 IFC only if prerequisites and capacity pass. T24 repair is reserve/next priority, not assumed simultaneous.</td>
+<td>At most two advanced 2-day slices admitted; leave unfinished contracts planned and transfer tickets intact to FYP-II.</td>
+</tr>
+<tr>
+<td>W14 14–19 Dec</td>
+<td>Detailed tests/results/bug report/updated software</td>
+<td>T27–T29: test, defects, protocol; no new advanced modules</td>
+<td>Stable scope; no critical/high defect in demo path; real observed results.</td>
+</tr>
+<tr>
+<td>W15 21–26 Dec</td>
+<td>Validate &gt;=40%, final build/presentation/SRS/SDS/diagrams/tests/results/log</td>
+<td>T30–T31: weighted audit, backup restore, freeze/rehearsal</td>
+<td>Evidence-backed completion ratio; actual approval status stated; no mock credit.</td>
+</tr>
+<tr>
+<td>W16 28 Dec–2 Jan</td>
+<td>Final FYP-I evaluation and required submissions</td>
+<td>T32; final demo, presentation, results, signed artifacts only when obtained</td>
+<td>Submit actual scope/limitations/results and FYP-II continuation.</td>
+</tr>
+</tbody>
+</table>
+<p>W11 effort is 7.5 focused days; W12 is 6; W13 core/pilot plus two optional slices totals &lt;=7.5 before contingency. If editor/validator overruns, defer prompted/3D/IFC/repair gates and retain integrated core plus quantities. Proposal commitments are not cancelled by a missed gate: disclose the shortfall and carry it explicitly. No “completed F1” claim for retrieval alone. Optional slices never consume W14 defect/testing reserve.</p>
+<h2 id="10-midterm-prototype-specification">10. Midterm prototype specification</h2>
+<p>Required build: login/register/logout, basic own profile, dashboard and owned project create/read/update/delete, a real database, usable errors and initial API integration. Required documents: SRS, ERD, use-case diagram/descriptions, progress screenshots, presentation and available log/feedback evidence. Requirements/geometry are optional extensions only; no training, CP-SAT, 3D or IFC dependency exists.</p>
+<p>Required data: two demo accounts with known demonstration-only credentials created through registration/seed; at least one existing project, one new project created live, project selected for deletion, empty-account state, latest migration ID, tested database backup. Use authored data only. Optional fixture FX-01 is labelled stored example rather than generated output. Do not use real personal/client data in presentation.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Live action</th>
+<th>Required success evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Start PostgreSQL, API, web; open readiness and login page</td>
+<td>Readiness confirms actual DB connection.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Register new account; then log in</td>
+<td>User/profile inserted; protected dashboard opens after login.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Edit profile and reload</td>
+<td>New name persists from PostgreSQL.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Create project, open it, rename and reload</td>
+<td>Same project ID and persisted values in API/database.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Create disposable project and delete after confirmation</td>
+<td>List/direct read/database confirm removal.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Log out; try protected route; log in again</td>
+<td>401/redirect after logout; owned data restored after login.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Use second account and request first project ID</td>
+<td>404 and no data leakage.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Show ERD/use cases/SRS and brief API/database evidence</td>
+<td>Artifacts and screenshots match working foundation.</td>
+</tr>
+<tr>
+<td>9 optional</td>
+<td>Load stored authored example in a basic viewer</td>
+<td>Only if core gate passes; display provenance and avoid AI claim.</td>
+</tr>
+</tbody>
+</table>
+<p>Demonstration is accepted only if steps 1–8 work against real PostgreSQL and observed tests are recorded. Rehearse before W8, freeze backup/build and keep offline dependencies available. If optional viewer/requirements fails, hide that feature and continue mandatory sequence. If API/database fails, show clear failure and attempt documented local restart/restore; a recording can evidence prior progress but is explicitly a recording and does not satisfy the live functional-connectivity requirement. No mocked success fallback is permitted.</p>
+<h2 id="11-engineering-ticket-backlog">11. Engineering ticket backlog</h2>
+<p>Every ticket is sized 0.5–2 focused days. Estimates are starting planning values; split a ticket before work if new findings exceed two days. Common Definition of Done: stated output exists in the application/doc location, exact DTO/schema compatibility preserved, relevant ownership/validation/error paths verified, migrations applied on test DB where applicable, listed acceptance tests have observed results/evidence, no placeholder shown as finished, documentation/trace links updated and integration branch remains runnable. Documentation tickets require cross-reference consistency and actual submission/review status, not application tests. This common DoD plus each ticket’s output/tests is the full ticket DoD. A failed feasibility pilot may close its investigation ticket with evidence while its product feature remains incomplete and earns no functionality credit.</p>
+<h3 id="t00-verify-historical-submission-status">T00 Verify historical submission status</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>26 Oct; W4–6 catch-up / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>docs/SRS, UI flows, analysis models</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Verify historical submission status; baseline full-system SRS and review open assumptions; package required UI/use-case/ERD evidence without marking it previously submitted.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>A + Source_Audit; FR-*</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>SRS-ready review candidate and unresolved academic submission register</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Document hierarchy/FR/UC trace audit; no invented signatures</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t01-inventory-compatible-runtimes-start-reactfastapi-with-same-origin-proxy-configured-postgresql-and-private-data-paths">T01 Inventory compatible runtimes, start React/FastAPI with same-origin proxy, configured PostgreSQL and private data paths</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 0.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>web shell; api/core; local environment</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Inventory compatible runtimes, start React/FastAPI with same-origin proxy, configured PostgreSQL and private data paths; implement readiness result.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E40; DB SELECT 1</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Locked setup record and real readiness screen/log</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>E40 200 connected; stop DB and E40 503</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t02-add-sqlalchemy-sessiontransaction-boundary-and-alembic-m001-tablesrolesindexes">T02 Add SQLAlchemy session/transaction boundary and Alembic M001 tables/roles/indexes</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T01</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>api/core/db; identity/models; projects/models</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Add SQLAlchemy session/transaction boundary and Alembic M001 tables/roles/indexes; isolate migration and runtime privileges.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>accounts/profiles/sessions/projects/request_receipts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Clean migration and repeatable rollback/restore instructions</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Empty PostgreSQL migrate; uniqueness and ownership FK tests</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t03-implement-registerloginsessionlogout-with-argon2id-opaque-session-hashes-expiry-csrforigin-and-login-limiter">T03 Implement register/login/session/logout with Argon2id, opaque session hashes, expiry, CSRF/Origin and login limiter</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T02</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>identity router/service/repository</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement register/login/session/logout with Argon2id, opaque session hashes, expiry, CSRF/Origin and login limiter; standard error mapper.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E01–E04; accounts/profiles/sessions/receipts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Usable authenticated API and negative security fixtures</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-BASE-01/02; NFR-SEC-02/03</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t04-connect-auth-forms-and-profile-getupdate-with-labelled-errors-cookie-session-restoration-and-reload-persistence">T04 Connect auth forms and profile get/update with labelled errors, cookie session restoration and reload persistence.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T03</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>AuthProvider; Register/Login/Profile; identity/profile</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Connect auth forms and profile get/update with labelled errors, cookie session restoration and reload persistence.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E01–E06; profiles</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Working sign-up→login→profile UI</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-BASE-01/02/03; keyboard form test</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t05-implement-owner-scoped-project-createlistopenpatchdelete-version-checking-and-aggregate-deletion">T05 Implement owner-scoped project create/list/open/patch/delete, version checking and aggregate deletion.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T03</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>projects router/service/repository</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement owner-scoped project create/list/open/patch/delete, version checking and aggregate deletion.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E07–E11; projects</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Real CRUD API with no foreign-account access</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-BASE-04/05; stale project version</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t06-connect-dashboard-crud-forms-emptybusyerror-states-and-delete-confirmation">T06 Connect dashboard CRUD forms, empty/busy/error states and delete confirmation</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T05</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>Dashboard; ProjectPage; ProjectSettings</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Connect dashboard CRUD forms, empty/busy/error states and delete confirmation; reload from API.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E07–E11; Project DTO</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Usable persisted dashboard</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-BASE-04/06; cancel delete; DB-down UI</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t07-run-real-browserapipostgresql-authprofilecrud-flow-second-account-denial-and-restart-persistence">T07 Run real browser→API→PostgreSQL auth/profile/CRUD flow, second-account denial and restart persistence</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W7 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T04, T06</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>tests/e2e; api integration; demo guide</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Run real browser→API→PostgreSQL auth/profile/CRUD flow, second-account denial and restart persistence; fix critical integration defects within scope.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E01–E11/E40; M001</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Tagged stable baseline and observed evidence</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-BASE-01–06; CSRF and logout tests</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t08-rehearse-exact-midterm-sequence">T08 Rehearse exact midterm sequence</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W8–9 / BASE / 0.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T00, T07</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>docs/midterm; demo fixtures</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Rehearse exact midterm sequence; prepare presentation, SRS/ERD/use cases/screenshots and request supervisor feedback.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Baseline APIs/DB; A/B/C</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Midterm evidence package; no fabricated approvals</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Run demo checklist twice from documented clean state</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t09-create-university-test-caseresults-register">T09 Create university test-case/results register</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W10 / BASE / 0.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T08</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>docs/tests; requirement feedback</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Create university test-case/results register; triage feedback and revise requirements/diagrams using explicit change IDs.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>AT catalogue; A revision history</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Actual result rows with defects and decisions</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Every implemented BASE FR has observed pass/fail evidence</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t10-add-immutable-confirmed-requirements-versions-plot-rectangle-to-ring-conversion-room-instancesbounds-and-adjacency-validation">T10 Add immutable confirmed requirements versions, plot rectangle-to-ring conversion, room instances/bounds and adjacency validation.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W10 / F2 / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T07</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>RequirementsForm; requirements service; M002</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Add immutable confirmed requirements versions, plot rectangle-to-ring conversion, room instances/bounds and adjacency validation.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E12–E14; requirements_versions; RequirementsPayload</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Saved requirements form/history with exact version</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F2-01/02/03; stale expected_previous_id</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t11-implement-plansrevision-saveloadhistory-with-server-metadata-canonical-serializationhash-and-transactional-head-cas">T11 Implement plans/revision save/load/history with server metadata, canonical serialization/hash and transactional head CAS</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W10 / REV / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T10</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>revisions service; EditorStore; M002</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement plans/revision save/load/history with server metadata, canonical serialization/hash and transactional head CAS; no geometry UI required yet.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E15–E20; floor_plans/plan_revisions</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Stored canonical fixture and immutable history</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-REV-01/03; FX-04; cross-plan composite FK rejection</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t12-render-canonical-plotroomswallsopeningslabels-with-selectionpanzoom-and-unit-transform-using-real-saved-fixture">T12 Render canonical plot/rooms/walls/openings/labels with selection/pan/zoom and unit transform, using real saved fixture.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W10 / F5 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>CanvasRenderer; EditorShell</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Render canonical plot/rooms/walls/openings/labels with selection/pan/zoom and unit transform, using real saved fixture.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E17/E20; Geometry/GeometryInput</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Scaled SVG read-only viewer</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F5-01; coordinate round-trip and no geometry mutation</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t13-implement-rectangle-moveresize-labels-local-undoredo-and-savereload-with-draft-statusconflict-recovery">T13 Implement rectangle move/resize, labels, local undo/redo and save/reload with draft status/conflict recovery.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W11 / F5 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T12</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>EditorStore; RoomInspector; SaveButton</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement rectangle move/resize, labels, local undo/redo and save/reload with draft status/conflict recovery.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E18/E20; GeometryInput</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Connected rectangle editor</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F5-02/03/04/05; FX-04</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t14-add-explicit-wallopening-edits-and-validators">T14 Add explicit wall/opening edits and validators</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W11 / F5 / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T13</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>WallInspector; OpeningInspector; geometry</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Add explicit wall/opening edits and validators; preserve source/IDs; reject silent regeneration of building fabric on room edits.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E18; walls/openings/source fields</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Wall/opening editing slice; inconsistent room-wall edits visibly flagged</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F5-02; opening offset/height/connects negative cases</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t15-implement-topologycountboundsoverlapcontainment-and-door-connectivity-checks">T15 Implement topology/count/bounds/overlap/containment and door-connectivity checks</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W11 / F3 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>geometry/validation; ValidationPanel; M003</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement topology/count/bounds/overlap/containment and door-connectivity checks; store revision-bound reports with statuses/evidence.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E25/E26; validation_reports; Check DTO</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Deterministic validator with highlighted failed IDs</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F3-01–04; FX-01/02/03/05</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t16-implement-clear-areaperimeterrectangle-measurements-and-provisional-ui-helper-with-shared-fixtures">T16 Implement clear-area/perimeter/rectangle measurements and provisional UI helper with shared fixtures</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W11 / F7 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>geometry/measurements; MeasurementPanel</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement clear-area/perimeter/rectangle measurements and provisional UI helper with shared fixtures; saved results authoritative.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E29; Measurement DTO</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Correct measurement panel and hand-calculation evidence</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F7-01/02/03</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t17-draft-sds-architecturemoduledbinterface-sections-from-c">T17 Draft SDS architecture/module/DB/interface sections from C</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W11 / REV / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T09, T10, T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>docs/SDS</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Draft SDS architecture/module/DB/interface sections from C; record decisions, diagrams, unresolved risks and required supervisor review.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>SDS outline B15; source contracts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>SDS draft review artifact; review request status only</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>All current module/table/API names agree with A/C</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t18-implement-compatible-plan-retrieval-over-authoredpermissioned-canonical-fixtures-and-deterministic-form-assist">T18 Implement compatible-plan retrieval over authored/permissioned canonical fixtures and deterministic form assist</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W12 / F1 / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T10, T15</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>generation/provider; BriefPanel; M003</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement compatible-plan retrieval over authored/permissioned canonical fixtures and deterministic form assist; define provider seam; label all fixture sources.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E21–E23/E43; candidates</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Real retrieval baseline API and preview; no AI claim</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F1-01/02/03/05 for retrieval; FX-08</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t19-implement-explicit-candidate-adoption-with-failed-check-acknowledgement-schema-gate-and-head-cas">T19 Implement explicit candidate adoption with failed-check acknowledgement, schema gate and head CAS.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W12 / F1 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T18, T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>CandidatePreview; revisions adoption</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement explicit candidate adoption with failed-check acknowledgement, schema gate and head CAS.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E24; candidates/plan_revisions</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Candidate→saved editor workflow</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F1-04; AT-REV-04; repeated key creates one revision</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t20-bind-every-panel-response-to-selected-revisionhash">T20 Bind every panel response to selected revision/hash</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W12 / REV / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T13, T15, T16, T19</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>RevisionService; cache; panels</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Bind every panel response to selected revision/hash; integrate draft→save→measure→validate and historical view behavior.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E18/E20/E25/E29; revision convention</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Connected requirements/retrieval/editor/check workflow</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-REV-02/03; delayed stale response; AT-F7-02</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t21-implement-selected-deterministic-quantity-formulas-and-unpriced-report-rate-set-dtoread-only-import-contract-and-immutable-report-history">T21 Implement selected deterministic quantity formulas and unpriced report, rate-set DTO/read-only import contract and immutable report history.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W12 / QTY / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T15, T16</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>quantities; QuantityPanel; M004</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement selected deterministic quantity formulas and unpriced report, rate-set DTO/read-only import contract and immutable report history.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E32/E33/E39; rate_sets/quantity_reports</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Hand-checked wall/floor/opening quantities; null prices by default</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-QTY-01/03/04; isolated wall joint/void union test</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t22-complete-sds-draft-for-submission-sequencecomponent-diagrams-and-interface-snapshots">T22 Complete SDS draft for submission, sequence/component diagrams and interface snapshots</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W12 / REV / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T17, T20, T21</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>docs/SDS; contract tests</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Complete SDS draft for submission, sequence/component diagrams and interface snapshots; incorporate available review feedback, collect signed log only if actually supplied.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>SDS B15; A/C; M001–M004</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Completed SDS review/submission package</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Schema/API/FR consistency audit; record submission/review evidence</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t23-implement-basic-extrusionflooropening-cuts-and-revision-selection-synchronization">T23 Implement basic extrusion/floor/opening cuts and revision selection synchronization</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W13 gate / F6 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T20, T14</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>visualization; ThreeDViewport</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement basic extrusion/floor/opening cuts and revision selection synchronization; camera-only controls.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E30; Scene/Geometry</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Integrated saved-revision 3D slice</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F6-01/02/03; GPU/WebGL fallback</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t24-implement-bounded-translation-only-rectangular-wall-free-draft-solver-fixed-dimensionslocks-no-hard-requirement-relaxation-explicit-outcomesdiff-and-e24-adoption">T24 Implement bounded translation-only rectangular wall-free draft solver, fixed dimensions/locks, no hard-requirement relaxation, explicit outcomes/diff and E24 adoption.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W13 gate / F4 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T15, T19</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>repair CP-SAT adapter; RepairPanel; M004</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement bounded translation-only rectangular wall-free draft solver, fixed dimensions/locks, no hard-requirement relaxation, explicit outcomes/diff and E24 adoption.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E27/E28/E24; repair_runs/candidates</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Honest geometry-only repair slice; complete house/fabric repair remains planned</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F4-01–04 on FX-09; FX-07 unsupported</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t25-map-supported-rectilinear-geometry-to-ifc4-spaceswallsslabopeningsvoid-relations-store-artifact-and-re-import-dimensional-tests">T25 Map supported rectilinear geometry to IFC4 spaces/walls/slab/openings/void relations, store artifact and re-import dimensional tests.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W13 gate / F9 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T14, T15, T20</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>ifc adapter; ExportMenu; artifacts M004</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Map supported rectilinear geometry to IFC4 spaces/walls/slab/openings/void relations, store artifact and re-import dimensional tests.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E31/E34; artifacts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Verified limited IFC exporter; unsupported cases blocked</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F9-01–04; second-account artifact access</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t26-run-qwen-15b-prompted-only-compatibilityresource-pilot-within-fixed-budget">T26 Run Qwen 1.5B prompted-only compatibility/resource pilot within fixed budget</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W13 / F1 / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T20, T21</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>generation/model adapter; integration tests</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Run Qwen 1.5B prompted-only compatibility/resource pilot within fixed budget; integrate only if valid DTO generation/timeout isolation works. Otherwise close with failed pilot evidence and leave prompted feature incomplete.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E21/E43 provider seam; candidates; experiment manifest</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Measured prompted pilot or explicit unavailable result; integrated core regression</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F1-02/03/05 for real prompted outputs only; retrieval regression</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t27-run-complete-implemented-flow-with-real-postgresql-cross-account-checks-conflicttimeout-and-exportreport-consistency-for-any-admitted-gates">T27 Run complete implemented flow with real PostgreSQL, cross-account checks, conflict/timeout and export/report consistency for any admitted gates.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W14 / REV / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T22, T20, T21</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>tests/e2e/integration; test results</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Run complete implemented flow with real PostgreSQL, cross-account checks, conflict/timeout and export/report consistency for any admitted gates.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>All implemented APIs; AT catalogue</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Observed test report, defects by severity, stable demo scope</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>No required core AT omitted; gated tests only pass with real execution</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t28-fix-top-blocking-defects-from-t27-without-adding-features">T28 Fix top blocking defects from T27 without adding features</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W14 / REV / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T27</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>affected modules only</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Fix top blocking defects from T27 without adding features; rerun only affected tests plus core regression.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Defect-specific contracts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>No unresolved critical/high defects in demonstrated scope</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Reproduce defect before fix; prove corrected result after</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t29-freeze-held-out-evaluation-protocol-permitted-datasource-family-splits-and-metrics">T29 Freeze held-out evaluation protocol, permitted data/source-family splits and metrics</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W14 / F1 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T26</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>research/evaluation manifests; docs</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Freeze held-out evaluation protocol, permitted data/source-family splits and metrics; execute small labelled smoke sample only where rights/compute exist.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Provider contract; NFR-OTH-01–03</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Protocol and actual counts/failure/resource logs</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>No training/test leakage; no fixture-as-research-result claim</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t30-audit-approved-scope-against-weighted-demonstrable-acceptance-bundles-reconcile-incomplete-work-and-prepare-40-evidence-summary-for-review">T30 Audit approved scope against weighted demonstrable acceptance bundles, reconcile incomplete work and prepare 40% evidence summary for review.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W15 / REV / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T28, T29</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>completion ledger; docs</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Audit approved scope against weighted demonstrable acceptance bundles, reconcile incomplete work and prepare 40% evidence summary for review.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Completion rubric B12; traceability</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Signed-off status if obtained, otherwise explicit pending approval</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>All credited points link to observed tests and build evidence</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t31-freeze-final-fyp-i-build-restore-backup-rehearse-presentation-and-generate-final-srssdsdiagramtestresult-package">T31 Freeze final FYP-I build, restore backup, rehearse presentation and generate final SRS/SDS/diagram/test/result package.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W15 / BASE / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T30</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>release/demo/backup; documentation</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Freeze final FYP-I build, restore backup, rehearse presentation and generate final SRS/SDS/diagram/test/result package.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Implemented API snapshot and migration version</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Reproducible final demonstration build and evidence archive</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Restore test; exact demo run; no unlabelled mocks</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t32-present-actual-completed-scoperesultslimits-submit-required-artifacts-and-obtain-evaluationlog-signatures-through-human-process">T32 Present actual completed scope/results/limits, submit required artifacts and obtain evaluation/log signatures through human process.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>W16 / BASE / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T31</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>presentation; academic submissions</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Present actual completed scope/results/limits, submit required artifacts and obtain evaluation/log signatures through human process.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Academic W16 checklist</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Final evaluation submission evidence and FYP-II handoff</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Check submission receipts/signatures only if present; archive demonstrated commit</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t33-select-one-jurisdictioncategory-with-qualified-applicability-review">T33 Select one jurisdiction/category with qualified applicability review</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F8 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T29</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>compliance/rule packs; M005</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Select one jurisdiction/category with qualified applicability review; encode a small versioned pack with source clauses, exceptions and test fixtures.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E35; rule_packs</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Verified pack only when actual review evidence exists</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F8-01; draft pack remains inactive</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t34-implement-explicit-applicability-and-per-rule-evaluation-with-unknownnot-applicable-semantics-and-report-persistence">T34 Implement explicit applicability and per-rule evaluation with unknown/not-applicable semantics and report persistence.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F8 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T33, T15</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>compliance engine; report service</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement explicit applicability and per-rule evaluation with unknown/not-applicable semantics and report persistence.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E36; compliance_reports</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Revision-bound rule report API</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F8-02/03; mismatch and missing-evidence tests</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t35-connect-pack-selection-and-per-rule-highlightsevidence">T35 Connect pack selection and per-rule highlights/evidence</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F8 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T34</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>CompliancePanel</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Connect pack selection and per-rule highlights/evidence; show concept-only disclaimer.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E35/E36</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Usable local-rule workflow</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F8-01–03 browser→API→database</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t36-create-bounded-alternative-sets-using-available-providers-and-distinct-layout-hashes">T36 Create bounded alternative sets using available providers and distinct-layout hashes</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F10 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T19, T26</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>alternatives orchestration; M005</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Create bounded alternative sets using available providers and distinct-layout hashes; enforce shared requirements and total deadline.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E37/E38; alternative_sets/members/candidates</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>2–3-layout orchestration with partial failures</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F10-01; duplicates cannot count as distinct alternatives</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t37-implement-disclosed-same-validator-comparisonranking-and-existing-e24-adoption-without-parallel-geometry-format">T37 Implement disclosed same-validator comparison/ranking and existing E24 adoption without parallel geometry format.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F10 / 1.5 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T36, T15</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>AlternativesPanel; metric functions</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement disclosed same-validator comparison/ranking and existing E24 adoption without parallel geometry format.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E37/E38/E24</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Reviewable alternative comparison UI</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F10-02/03</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t38-run-one-permissioned-qlora-pilot-on-qwen25-15b-with-rank-8-or-16-batch-1short-sequence">T38 Run one permissioned QLoRA pilot on Qwen2.5 1.5B with rank 8 or 16, batch 1/short sequence</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F1 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T29</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>research/model training environment</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Run one permissioned QLoRA pilot on Qwen2.5 1.5B with rank 8 or 16, batch 1/short sequence; record memory/config/seed and stop if resource gate fails.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Offline manifests; PEFT provider artifact metadata</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>One reproducible pilot result or recorded blocked feasibility</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Peak VRAM/resource log; split audit; adapter/base revision IDs</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t39-load-one-accepted-adapter-into-existing-provider-seam-with-bounded-inference-and-provenance">T39 Load one accepted adapter into existing provider seam with bounded inference and provenance</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F1 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T38</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>generation/adapted provider</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Load one accepted adapter into existing provider seam with bounded inference and provenance; no retraining inside API.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E21 mode=adapted; candidates</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Adapted route only if pilot/artifact valid</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F1-02/03/05 with actual adapter; disabled state otherwise</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t40-evaluate-one-fixed-paired-batch-across-retrievalpromptedadapted-and-rawrepaired-outputs">T40 Evaluate one fixed paired batch across retrieval/prompted/adapted and raw/repaired outputs</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F1 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T39, T29</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>research/evaluation runner and records</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Evaluate one fixed paired batch across retrieval/prompted/adapted and raw/repaired outputs; report failures/time/VRAM and actual sample count. Repeat as separately estimated tickets for larger batches.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Held-out manifest; NFR-OTH-02/03</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Auditable comparative batch results</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Same briefs/splits/protocol across methods; no assumed 100-case completion</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t41-conduct-one-scheduled-reviewer-batch-with-fixed-correction-time-protocol-and-consentaccess-evidence">T41 Conduct one scheduled reviewer batch with fixed correction-time protocol and consent/access evidence</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F1 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T40</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>review protocol; documentation</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Conduct one scheduled reviewer batch with fixed correction-time protocol and consent/access evidence; report uncertainty and actual count.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>Reviewer forms; evaluation manifest</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Reviewer evidence if access exists; pending dependency otherwise</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>No invented assessments or time-saving result</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t42-add-one-prioritized-missing-semanticproperty-relationship-or-supported-geometry-case-preserving-ifc4revision-contracts">T42 Add one prioritized missing semantic/property relationship or supported geometry case, preserving IFC4/revision contracts.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F9 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T25</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>ifc adapter/verification</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Add one prioritized missing semantic/property relationship or supported geometry case, preserving IFC4/revision contracts.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E31/E34; artifacts</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>One verified IFC enhancement</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F9-01–04 plus new targeted re-import fixture</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t43-verify-one-small-local-rate-set-encode-exact-specificationunitsdatesource-apply-decimal-pricing-and-expose-unpriced-exclusions">T43 Verify one small local rate set, encode exact specification/units/date/source, apply decimal pricing and expose unpriced exclusions.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / QTY / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T21</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>rate curation; quantity pricing; UI</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Verify one small local rate set, encode exact specification/units/date/source, apply decimal pricing and expose unpriced exclusions.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E39/E32/E33; rate_sets/quantity_reports</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Traceable limited real pricing</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-QTY-02/03/04; incompatible units rejected</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t44-implement-private-pngjpeg-reference-upload-calibration-preview-and-manual-trace-to-grid">T44 Implement private PNG/JPEG reference upload, calibration preview and manual trace-to-grid</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F2 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T14, T11</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>TraceImportDialog/TraceCanvas; artifacts M005</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement private PNG/JPEG reference upload, calibration preview and manual trace-to-grid; no automatic image interpretation.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E41/E42/E18; trace_assets</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Calibrated structured visual-input workflow</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F2-04; file/scale/path/ownership negative tests</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t45-add-one-measured-visualization-usability-improvement-after-correctness-gate">T45 Add one measured visualization usability improvement after correctness gate</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F6 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T23</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>ThreeDViewport</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Add one measured visualization usability improvement after correctness gate; preserve shared geometry and camera separation.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E30; Scene</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Verified incremental 3D enhancement</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>AT-F6-01–03; record update latency on tested hardware</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t46-integrate-admitted-advanced-slices-and-rerun-complete-revisionoutputs-consistency">T46 Integrate admitted advanced slices and rerun complete revision→outputs consistency</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / REV / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T35, T37, T40, T42, T43, T44, T48</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>integration; final thesis evidence</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Integrate admitted advanced slices and rerun complete revision→outputs consistency; document remaining committed gaps and optional extensions.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>All implemented contracts; final migration set</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>FYP-II integration/research handoff and evidence</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Full end-to-end, restore, provenance and scope audit</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t47-implement-exactly-the-c7-two-room-single-partition-repair-model-exterior-fixed-movable-full-span-partition-with-its-openings-adjacent-clear-room-faces-recomputed-all-original-hard-constraints-revalidated">T47 Implement exactly the C7 two-room single-partition repair model: exterior fixed, movable full-span partition with its openings, adjacent clear room faces recomputed, all original hard constraints revalidated.</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F4 / 2 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T24, T14, T15, T19</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>repair/partition adapter; geometry fixtures</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Implement exactly the C7 two-room single-partition repair model: exterior fixed, movable full-span partition with its openings, adjacent clear room faces recomputed, all original hard constraints revalidated.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E27/E28/E24; Repair.changes before/after snapshots; repair_runs/candidates</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Bounded house-fabric repair candidate retaining valid wall/door relationships</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>Valid vertical/horizontal split fixtures; locks/max displacement/door crossing/infeasible cases; AT-F4-01–04</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t48-display-beforeafter-room-resizing-and-wallopening-updates">T48 Display before/after room resizing and wall/opening updates</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Ticket contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Target / feature / effort</td>
+<td>FYP-II / F4 / 1 focused days</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>T47, T16, T21, T25</td>
+</tr>
+<tr>
+<td>Frontend/backend modules</td>
+<td>RepairPanel; regression/IFC/quantity fixtures</td>
+</tr>
+<tr>
+<td>Exact objective</td>
+<td>Display before/after room resizing and wall/opening updates; integrate partition repair adoption and verify revision measurements/IFC/quantities follow changed geometry.</td>
+</tr>
+<tr>
+<td>APIs / DB / contracts</td>
+<td>E27/E24/E29/E31/E32; canonical revision</td>
+</tr>
+<tr>
+<td>Expected output</td>
+<td>Real house repair integrated with downstream views/reports</td>
+</tr>
+<tr>
+<td>Acceptance tests</td>
+<td>No head change before approval; stale repair cannot adopt; room areas/wall voids/IFC match accepted repaired revision</td>
+</tr>
+<tr>
+<td>Definition of Done</td>
+<td>Common DoD above + expected output + observed listed acceptance assertions; status Planned.</td>
+</tr>
+</tbody>
+</table>
+<p>The full ticket dependency graph is supplied as <code>ticket-dependencies.mmd</code>. Main development chain:</p>
+<figure><img src="diagrams/diagram-05.svg" alt="BuildGen diagram-05"></figure>
+
+<p>Safe parallel sets: {T04,T05}; {T13,T15,T16}; {T17,nonblocking editor work}; {T18,T21} after their individual prerequisites. At W13, select admitted gates from {T23,T24,T25}; do not treat graph independence as extra capacity. Use fixtures/interfaces in C6 and avoid changing shared geometry/DTO fields without a contract version review. T00 is an academic baseline prerequisite for T08, not a reason to delay independent T01 setup.</p>
+<h2 id="12-fyp-i-completion-strategy">12. FYP I completion strategy</h2>
+<p>Proposed evidence-weighted rubric below covers the whole committed application plus research/evaluation and supporting foundation, not ten equal feature checkboxes. Present it to the supervisor at midterm and freeze an approved denominator before W10; approval is <strong>pending</strong>. Until accepted, percentages are internal planning estimates only. Keep changed scope/weights as versioned decisions; never adjust the denominator merely to cross 40%.</p>
+<p>Each bundle earns points only for its listed tested acceptance slice. Fractional points must correspond to explicit independent subcriteria approved in the rubric, not subjective “80% coded”. Requirements/design documents alone earn no functional points. Docs/tests/diagrams are also mandatory final deliverables irrespective of points. A screenshot, UI-only mock, unavailable provider or investigation ticket earns zero corresponding functionality points. The ledger must link accepted criteria→test result→build→demo evidence.</p>
+<table>
+<thead>
+<tr>
+<th>Bundle across approved project scope</th>
+<th>Weight / 100</th>
+<th>Proposed auditable subcriteria</th>
+<th>Conservative FYP-I target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foundation access and projects</td>
+<td>8</td>
+<td>auth/session/security 4; profile+persistent project CRUD 4</td>
+<td>8</td>
+</tr>
+<tr>
+<td>F2 requirements</td>
+<td>8</td>
+<td>structured validated versions 5; calibrated structured visual-input integration 3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>REV shared geometry/history</td>
+<td>10</td>
+<td>canonical save/load/history/CAS 7; all admitted outputs revision-bound 3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>F5 editor</td>
+<td>12</td>
+<td>viewer/selection/pan/zoom 3; rooms/undo/save 5; explicit walls/openings/history 4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>F3 validation</td>
+<td>10</td>
+<td>topology/overlap/containment 4; counts/bounds 3; door adjacency/connectivity/report evidence 3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>F7 measurements</td>
+<td>6</td>
+<td>area/perimeter/dimensions 4; edited/saved update correctness 2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>F1 generation and retrieval</td>
+<td>14</td>
+<td>truthful compatible retrieval/adoption 4; real prompted generation 4; adapted provider 3; comparative evaluation 3</td>
+<td>4; prompted gated +4</td>
+</tr>
+<tr>
+<td>F4 repair</td>
+<td>7</td>
+<td>bounded geometry-only solver/diff/approval 2; coherent fabric/connectivity repair 3; evaluated robust scope 2</td>
+<td>0; gated +2</td>
+</tr>
+<tr>
+<td>F6 visualization</td>
+<td>5</td>
+<td>revision-synced basic walls/slab/openings 3; advanced usability/robustness 2</td>
+<td>0; gated +3</td>
+</tr>
+<tr>
+<td>F9 IFC</td>
+<td>7</td>
+<td>verified basic entities/units/openings/revision 4; enhanced semantics/robustness 3</td>
+<td>0; gated +4</td>
+</tr>
+<tr>
+<td>QTY preliminary quantities/costs</td>
+<td>7</td>
+<td>deterministic hand-verified quantities/history/unpriced scope 3; reviewed rates/partial prices/provenance 4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>F8 verified rule checks</td>
+<td>3</td>
+<td>applicable reviewed pack 1; tested engine/report/UI 2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>F10 alternatives</td>
+<td>3</td>
+<td>distinct bounded alternatives 1; comparable metrics/adoption 2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>100</td>
+<td>All weights proposed; no earned points at planning baseline</td>
+<td>Core target 58; gated work can add only actual accepted evidence</td>
+</tr>
+</tbody>
+</table>
+<p>This is a margin above the university’s 40% minimum, not an achieved score or guarantee. Stress case: if foundation points are ruled non-creditable, denominator becomes 92 and conservative functional target becomes 50/92=54.35% under a revised approved rubric. If the rubric changes more broadly, recompute and secure review early. The core target still depends on real editor/wall/check integration; do not count 58 automatically because tickets exist. At W12, audit actual accepted points. If evidence is below the approved 40% trajectory, prioritize missing core tests/functionality; ask the supervisor to resolve scope interpretation rather than reweighting opportunistically. Proposal FYP-I chart includes broad F1–F7/F9 work: deferred slices must be disclosed even if the aggregate threshold is met.</p>
+<h2 id="13-fyp-ii-continuation-strategy">13. FYP II continuation strategy</h2>
+<p>Keep the same schema/API/module boundaries. First complete any missed committed FYP-I slices with their existing tickets. Then T33–T35 verified local rules; T36–T37 alternatives; T38–T41 one measured learning route/comparative evaluation/reviewer batches; T42 IFC semantics; T43 reviewed preliminary prices; T44 calibrated tracing; T45 visualization; T47–T48 coherent bounded house repair, then T46 integration. No FYP-II dates are invented. Larger Qwen2.5 7B requires confirmed university resources; QLoRA ranks/batches are pilot settings only. HouseDiffusion is conditional on reproduction/data feasibility and never a mandatory parallel model programme.</p>
+<p>Research records: exact source release/license decision and anonymization; source-family grouped split and duplicate scan before augmentation; synthetic pair origin; base model/revision/adapter/tokenizer/config/seed; raw JSON/schema outcome; geometric checks and repaired output separately; correction effort under fixed protocol; latency and peak GPU memory. Proposal targets of 100 held-out briefs and 10–20 reviewed cases remain provisional. Disclose actual count, failed cases, paired comparisons and uncertainty. No accuracy, useful-layout or time-saving result is presumed.</p>
+<p>Remaining full-feature work includes robust nonrectangular editor operations where supported, coherent wall/opening-aware repair, real model adaptation where feasible, rule exceptions/applicability, broader IFC robustness and remaining quantity/rate specification coverage. Optional photorealistic rendering/furniture/automatic sketch understanding remain outside the committed core until evaluation capacity exists.</p>
+<h2 id="14-integration-and-testing-plan">14. Integration and testing plan</h2>
+<p>Test layers: pure unit fixtures for geometry/serialization/measurements/solver outcomes; DTO/OpenAPI contract tests for every implemented request/response/error; real PostgreSQL integration for FKs/transactions/ownership/head conflicts/idempotency; filesystem artifact staging/missing/corruption/GC tests; browser end-to-end for actual connected workflows; IFC re-import and hand-calculated quantity checks. Do not use SQLite as PostgreSQL integrity evidence. FastAPI test dependency overrides may use an isolated PostgreSQL transaction or dedicated test DB, never production/demo data.</p>
+<p>Integration gates: G0 clean core setup/readiness; G1 T07 mandatory midterm path; G2 T20 saved revision→checks/measurements; G3 T21 quantities and T22 SDS; G4 W13 admitted features all pass their own end-to-end tests; G5 W14 regression/defect closure; G6 W15 restore and accepted completion evidence. Run relevant tests per ticket; broaden to whole core at integration gates and after material shared-contract changes. No test result in this package is labelled passed.</p>
+<p>Defect record fields: defect ID, linked FR/AT, build/migration/fixture, reproduction, expected/observed, severity, status, fix commit, retest result and evidence. Critical = data loss/auth breach/unstartable baseline; High = mandatory flow or revision/export correctness blocked; Medium = limited feature defect with documented safe unavailable state; Low = cosmetic/documentation issue. Final demonstration scope has zero unresolved critical/high defects. Deferred optional feature defects disable that slice explicitly and earn no credit.</p>
+<p>Backup/restore, session/CSRF/foreign-ID, stale-write and stale-response cases are release gates. Logging/error behavior follows C1; no secrets/prompt content in logs. W10 and W14 university test documents include actual results, not the planned AT catalogue. SDS/API snapshot/test evidence reference one Git commit and migration revision so reviewers can reproduce the claim.</p>
+<h2 id="15-srs-sds-traceability">15. SRS SDS traceability</h2>
+<p>SRS states behavior and priorities. SDS explains how the accepted contracts implement it. SDS draft is due W11 and completed for W12, with later controlled revisions when integrated code diverges. Required SDS sections and prerequisites:</p>
+<table>
+<thead>
+<tr>
+<th>SDS section</th>
+<th>Content</th>
+<th>Prerequisite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Design overview and constraints</td>
+<td>Scope, assumptions, approved decisions, supported geometry</td>
+<td>A1–3, source audit, T00</td>
+</tr>
+<tr>
+<td>2 Architecture</td>
+<td>Context/container/module diagrams, runtime/deployment boundaries</td>
+<td>B2–3, T01–T07 evidence</td>
+</tr>
+<tr>
+<td>3 Module specifications</td>
+<td>Responsibilities, DTOs, allowed dependencies, algorithms</td>
+<td>C5, T10–T16</td>
+</tr>
+<tr>
+<td>4 Database design</td>
+<td>ERD, full columns/keys/indexes, immutability/deletion/migrations</td>
+<td>C3 and migration evidence</td>
+</tr>
+<tr>
+<td>5 Interfaces</td>
+<td>OpenAPI, errors/auth/limits/revision and artifact contracts</td>
+<td>C1/C4 and actual API diff</td>
+</tr>
+<tr>
+<td>6 Data flow and detailed design</td>
+<td>Canonical transformations, class/components, sequences</td>
+<td>B diagrams, C2, T20</td>
+</tr>
+<tr>
+<td>7 Technical decisions</td>
+<td>Session choice, shared geometry, monolith, provider isolation, deferrals</td>
+<td>Decision log with rationale/impacts</td>
+</tr>
+<tr>
+<td>8 Integration and failure handling</td>
+<td>Transactions/CAS/timeouts/retries/rollback/filesystem lifecycle</td>
+<td>C1/C3, integration tests</td>
+</tr>
+<tr>
+<td>9 Testing and reproducibility</td>
+<td>Unit/contract/DB/browser/IFC/quantity strategy, fixtures, versions</td>
+<td>AT catalogue and T09/T27 results</td>
+</tr>
+<tr>
+<td>10 Limitations and continuation</td>
+<td>Actual supported slices, unresolved permissions/compute/rules/rates</td>
+<td>Completion ledger and FYP-II tickets</td>
+</tr>
+</tbody>
+</table>
+<p>Component diagram:</p>
+<figure><img src="diagrams/diagram-06.svg" alt="BuildGen diagram-06"></figure>
+
+<p>Sequence for saved editing and downstream results:</p>
+<figure><img src="diagrams/diagram-07.svg" alt="BuildGen diagram-07"></figure>
+
+<p>Sequence for candidate/repair approval:</p>
+<figure><img src="diagrams/diagram-08.svg" alt="BuildGen diagram-08"></figure>
+
+<p>Authentication/project sequence: browser E02→identity hash check→sessions insert→protected cookie; E07→owner dependency→projects insert→Project; E10 compares version then returns updated Project; E04 deletes session. Export/report sequence: select revision→authorize→load exact snapshot→check module preconditions→derive artifact/report→persist immutable metadata→return revision-bound result→owner-only download. These flows use the same service boundary and error contract in C.</p>
+<p>Detailed per-requirement traceability is supplied in <code>Traceability_Matrix.md</code> and CSV. Each row identifies university week/deliverable, requirement/feature, ticket, API/table and acceptance test. Nonfunctional rows additionally bind security/reproducibility/research requirements to their gate. Trace rows describe planned relationships, not completed evidence.</p>
+<h2 id="16-architecture-review-results">16. Architecture review results</h2>
+<p>See <code>Validation_Log.md</code> for the Codex review, independent Backend Architect execution status, actionable issues and resolutions. “Final” is used only after those review passes have actually executed or an unavailable review is explicitly recorded with a handoff. Neither review substitutes for supervisor approval, runtime tests, source permissions or professional architectural review.</p></main></html>

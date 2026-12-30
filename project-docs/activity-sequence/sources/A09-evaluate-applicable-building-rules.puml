@@ -1,0 +1,74 @@
+@startuml A09-evaluate-applicable-building-rules
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A09  Evaluate applicable building rules
+caption Planned design: FYP-I sample preview; verified rules FYP-II
+
+|Residential designer|
+start
+:Select saved revision and assessment mode;
+if (Assessment mode?) then (FYP-I sample demo)
+  :Review labelled configurable sample threshold;
+  |BuildGen|
+  :Evaluate supported sample predicate on selected geometry;\nmissing inputs or unsupported geometry remain unknown;
+  :Display SAMPLE DEMO result and threshold;\nexclude it from local compliance conclusions;
+  note right
+    Demo interaction is specified by updated SRS UC15.
+    Its API / DTO / persistence contract is not yet defined.
+    No numeric or legal threshold is invented here.
+  end note
+  stop
+else (Verified local assessment)
+  :Select jurisdiction / category and versioned pack (E35);
+endif
+|BuildGen|
+:Authorize; load geometry, requirements and pack;
+repeat
+if (Pack verified and relevant inputs available?) then (Yes)
+  :Evaluate rule applicability;
+  if (Rule applicable?) then (Yes)
+    if (Supported predicate with resolved exceptions?) then (Yes)
+      :Evaluate geometry; record pass / fail and clause evidence;
+    else (No)
+      :Record unknown with manual-review reason;
+    endif
+  else (No)
+    :Record not_applicable with reason;
+  endif
+else (No)
+  :Record unknown with missing-source / input reason;
+endif
+repeat while (Another rule?) is (Yes) not (No)
+:Persist revision-bound local-rule report and pack version (E36);
+:Display evidence and concept-review limitations;\nno permit or structural certification claim;
+stop
+
+@enduml

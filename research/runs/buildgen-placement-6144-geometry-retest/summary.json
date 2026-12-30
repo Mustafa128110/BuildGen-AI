@@ -1,0 +1,5719 @@
+{
+  "summary": {
+    "adapter_training_performed": false,
+    "training_examples_staged": 6144,
+    "new_train_families": 4000,
+    "geometry_training_families": 11680,
+    "test_examples": 8,
+    "test_sha256": "9451a43e5903e50183ae72d8fd765b681b79c1e3cbef4d637f27fd39cc3ca8b4",
+    "calibration_examples": 96,
+    "calibration_sha256": "912c793c7a5199f7d5507d18653cc3266561c7f27e5dd55f2c67a51da320d649",
+    "selected_inference": "whole_plan_templates_and_centers",
+    "calibration": {
+      "previous_geometry": {
+        "rooms_in_reference": 324,
+        "rooms": 772,
+        "entrances_in_reference": 32,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.903083931584124,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2522723864335123,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 24.485722448465964,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      },
+      "expanded_geometry": {
+        "rooms_in_reference": 329,
+        "rooms": 772,
+        "entrances_in_reference": 36,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.26266171007884,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2661372193732745,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 24.790526143005433,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      },
+      "expanded_geometry_and_centers": {
+        "rooms_in_reference": 336,
+        "rooms": 772,
+        "entrances_in_reference": 36,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.284005727081764,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2661372193732745,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 24.790526143005433,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      },
+      "whole_plan_templates": {
+        "rooms_in_reference": 352,
+        "rooms": 772,
+        "entrances_in_reference": 36,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.410042856404006,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2729431678159152,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 22.56293995550134,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      },
+      "whole_plan_templates_and_centers": {
+        "rooms_in_reference": 355,
+        "rooms": 772,
+        "entrances_in_reference": 36,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.367911819995427,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2729431678159152,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 22.56293995550134,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      },
+      "expanded_geometry_with_previous_entrances": {
+        "rooms_in_reference": 328,
+        "rooms": 772,
+        "entrances_in_reference": 35,
+        "entrances": 96,
+        "points_in_envelope": 868,
+        "points": 868,
+        "mean_room_distance_to_reference_pct_diagonal": 12.273897800243489,
+        "hints_in_constructed_spaces": 868,
+        "spatial_checks_passed": 96,
+        "mean_room_polygon_iou": 0.2660638027613713,
+        "valid_json": 96,
+        "coordinate_system_matches": 96,
+        "all_room_polygons_valid": 96,
+        "mean_entrance_distance_to_reference_pct_diagonal": 25.285100847013656,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 0
+      }
+    },
+    "previous_workflow": {
+      "rooms_in_reference": 23,
+      "rooms": 47,
+      "entrances_in_reference": 4,
+      "entrances": 8,
+      "points_in_envelope": 55,
+      "points": 55,
+      "mean_room_distance_to_reference_pct_diagonal": 10.104986467812795,
+      "hints_in_constructed_spaces": 55,
+      "spatial_checks_passed": 8,
+      "mean_room_polygon_iou": 0.3365373486399834,
+      "valid_json": 8,
+      "coordinate_system_matches": 8,
+      "all_room_polygons_valid": 8,
+      "mean_entrance_distance_to_reference_pct_diagonal": 18.122737083665278,
+      "disconnected_rooms": 0,
+      "renderer_fallbacks": 0
+    },
+    "selected_workflow": {
+      "rooms_in_reference": 28,
+      "rooms": 47,
+      "entrances_in_reference": 5,
+      "entrances": 8,
+      "points_in_envelope": 55,
+      "points": 55,
+      "mean_room_distance_to_reference_pct_diagonal": 9.638533684001034,
+      "hints_in_constructed_spaces": 55,
+      "spatial_checks_passed": 8,
+      "mean_room_polygon_iou": 0.3862911192796409,
+      "valid_json": 8,
+      "coordinate_system_matches": 8,
+      "all_room_polygons_valid": 8,
+      "mean_entrance_distance_to_reference_pct_diagonal": 8.524621325007594,
+      "disconnected_rooms": 0,
+      "renderer_fallbacks": 0
+    },
+    "fresh_audit": {
+      "examples": 32,
+      "previous_geometry_only": {
+        "rooms_in_reference": 100,
+        "rooms": 276,
+        "entrances_in_reference": 12,
+        "entrances": 32,
+        "points_in_envelope": 308,
+        "points": 308,
+        "mean_room_distance_to_reference_pct_diagonal": 13.259414783082107,
+        "hints_in_constructed_spaces": 297,
+        "spatial_checks_passed": 32,
+        "mean_room_polygon_iou": 0.23173606176325723,
+        "valid_json": 32,
+        "coordinate_system_matches": 32,
+        "all_room_polygons_valid": 32,
+        "mean_entrance_distance_to_reference_pct_diagonal": 27.35547511878607,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 1
+      },
+      "selected_geometry_only": {
+        "rooms_in_reference": 127,
+        "rooms": 276,
+        "entrances_in_reference": 12,
+        "entrances": 32,
+        "points_in_envelope": 308,
+        "points": 308,
+        "mean_room_distance_to_reference_pct_diagonal": 12.417986644919784,
+        "hints_in_constructed_spaces": 302,
+        "spatial_checks_passed": 32,
+        "mean_room_polygon_iou": 0.28339268261710443,
+        "valid_json": 32,
+        "coordinate_system_matches": 32,
+        "all_room_polygons_valid": 32,
+        "mean_entrance_distance_to_reference_pct_diagonal": 20.522534184346195,
+        "disconnected_rooms": 0,
+        "renderer_fallbacks": 1
+      }
+    }
+  },
+  "plans": [
+    {
+      "plan_id": 2804,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 2804,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 5,
+        "requested_rooms": 5,
+        "valid_room_polygons": 5,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 6,
+        "placement_hints": 6,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              4615.890625,
+              995.015625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.265980254782313
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              6315.109375,
+              2113.890625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.594705786746712
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8694.015625,
+              4351.640625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4955.734375,
+              6029.953125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              3936.203125,
+              3512.484375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              728.2429424447455,
+              1583.6044487358724
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.17425661892015978,
+          0.0,
+          0.8367584341207635,
+          0.6218745490758762,
+          0.7222645531360555
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 11754,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 11754,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 5,
+        "requested_rooms": 5,
+        "valid_room_polygons": 5,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 6,
+        "placement_hints": 6,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              3948.734375,
+              1064.703125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5036.109375,
+              1985.328125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              7210.859375,
+              4056.734375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4492.421875,
+              4977.359375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              2317.671875,
+              2675.796875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              662.520729352044,
+              72.50594663935432
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.5435582726729871,
+          0.5275230079653269,
+          0.8844382282856913,
+          0.7338624168929436,
+          0.7363940448335895
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 12842,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 12842,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              1216.515625,
+              12483.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.283219516342136
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              3275.234375,
+              12483.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 18.34668365856013
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              4398.171875,
+              11173.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 49.34975827536098
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              1965.140625,
+              2440.609375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 49.70526046825127
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              1216.515625,
+              8553.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 19.316626749000537
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              3088.078125,
+              6807.171875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              5222.128668493626,
+              3787.9774753539355
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 1.836083371038251
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.686209154082521
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 3809,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 3809,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 5,
+        "requested_rooms": 5,
+        "valid_room_polygons": 5,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 6,
+        "placement_hints": 6,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              949.921875,
+              3326.53125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 51.81558425261871
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              2306.953125,
+              3326.53125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 32.55577550332293
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              2578.359375,
+              5716.59375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.260242671921953
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4749.609375,
+              1467.59375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 18.61010964212454
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5292.421875,
+              3592.09375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              6111.24221922924,
+              545.2270048068659
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.2646777056639846,
+          0.0,
+          0.4675596109431855
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 1811,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 1811,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              2931.421875,
+              1567.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5269.359375,
+              6935.25
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.84209294985939
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              9945.234375,
+              2132.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2152.109375,
+              5522.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              8776.265625,
+              6935.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6438.328125,
+              4392.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              7356.081194029851,
+              72.8
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.5093161831068943,
+          0.0,
+          0.7941674875054341,
+          0.6266386266498238,
+          0.37597249011577216,
+          0.7092227561081671
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 14045,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 14045,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7282.171875,
+              1004.625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.528402910208702
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9047.546875,
+              1451.125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              11695.609375,
+              2344.125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2868.734375,
+              4130.125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              3310.078125,
+              1451.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.00753239112608
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7723.515625,
+              2790.625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.3372388560100318
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              14040.781875521767,
+              683.3895223006334
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 40.91175601370253
+          }
+        ],
+        "room_polygon_iou": [
+          0.27828555661796733,
+          0.4381525794691512,
+          0.5306621519035793,
+          0.19210721614921683,
+          0.0,
+          0.2699352810025531
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 15582,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 15582,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              8562.421875,
+              7788.921875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7555.078125,
+              2772.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 29.553675362820876
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              8898.203125,
+              2508.296875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8562.421875,
+              5148.609375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              1846.796875,
+              2772.328125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4533.046875,
+              6204.734375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              4868.828125,
+              3564.421875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              2427.366958167764,
+              96.0158269344898
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 25.449131215319973
+          }
+        ],
+        "room_polygon_iou": [
+          0.6400564121814807,
+          0.0,
+          0.47034139281033344,
+          0.8280991231679601,
+          0.7283950778805682,
+          0.2067570390679933,
+          0.8137362071742745
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 13057,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 13057,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              11905.234375,
+              2442.609375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              10345.859375,
+              5028.859375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 28.784207504329267
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              7616.953125,
+              8908.234375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              9566.171875,
+              7938.390625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.955645952042
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              4888.046875,
+              7938.390625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              9566.171875,
+              2119.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 33.89834044262001
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6447.421875,
+              4705.578125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              77.5,
+              723.3257575757576
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.7333665757105986,
+          0.0,
+          0.49932775149538666,
+          0.0,
+          0.7038665814401496,
+          0.0,
+          0.6078995199927317
+        ],
+        "passes_spatial_checks": true
+      }
+    }
+  ],
+  "fresh_audit_plans": [
+    {
+      "plan_id": 17059,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 17059,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              14276.15625,
+              11330.296875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 63.649411856814226
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6533.15625,
+              2191.390625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              7017.09375,
+              10932.953125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 36.51670584277613
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              2661.65625,
+              6959.515625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 33.903740822259415
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              10888.59375,
+              8946.234375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 19.19551522645456
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              3145.59375,
+              2986.078125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 31.680748723193307
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3145.59375,
+              9740.921875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.161585548553198
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              10404.65625,
+              9740.921875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 29.733050592076093
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7501.03125,
+              6562.171875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              5081.34375,
+              6959.515625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 44.46367418209623
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              876.7,
+              1229.9268750000003
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 66.69510362142717
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.4699151836058707,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.2805130024718393,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 13961,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 13961,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 9,
+        "requested_rooms": 9,
+        "valid_room_polygons": 9,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 10,
+        "placement_hints": 10,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              2034.5625,
+              4676.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 53.85033319191775
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              12433.4375,
+              4998.578125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 50.10018353016514
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              2034.5625,
+              5642.265625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 37.18902977706154
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              11981.3125,
+              7573.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 19.991384109729015
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              11981.3125,
+              2745.671875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 17.114017026912826
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              2486.6875,
+              2745.671875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              2938.8125,
+              7895.171875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7912.1875,
+              4998.578125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              4747.3125,
+              8860.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.808072251918436
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              13992.590433823161,
+              127.97736726806366
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.51777658060227
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.49779308785810017,
+          0.7578388147303392,
+          0.8024192182795042,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 3110,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 3110,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              8910.84375,
+              2208.75
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 56.733213787461715
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              1359.28125,
+              4564.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              4379.90625,
+              7804.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              2265.46875,
+              2208.75
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              1963.40625,
+              7215.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              6192.28125,
+              6037.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5286.09375,
+              3386.75
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.7252447489059525
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              8950.008113207548,
+              95.09999999999998
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.6838335074891235,
+          0.40218742584945594,
+          0.4473048724219639,
+          0.5575683077422864,
+          0.4798260049381037,
+          0.6080305832047841
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 3469,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 3469,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              14827.609375,
+              13391.6875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              14827.609375,
+              11934.8125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 31.30477487176789
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6572.515625,
+              9506.6875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.14531859185977
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              12399.640625,
+              9021.0625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              9971.671875,
+              14362.9375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 13.737322160451303
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              11914.046875,
+              4164.8125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              10942.859375,
+              12420.4375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3173.359375,
+              3193.5625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              7058.109375,
+              1736.6875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.70763800152534
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              8029.296875,
+              7078.5625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              656.8000000000001,
+              189.49999999999997
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 46.246953222464825
+          }
+        ],
+        "room_polygon_iou": [
+          0.5704228344145447,
+          0.0,
+          0.0,
+          0.41983093035889346,
+          0.0,
+          0.2538136016075019,
+          0.3661831567482069,
+          0.42855054020571415,
+          0.0,
+          0.424854200530853
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 13727,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 13727,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 5,
+        "requested_rooms": 5,
+        "valid_room_polygons": 5,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 6,
+        "placement_hints": 6,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5239.9375,
+              942.5625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 8.142098502971384
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              7046.8125,
+              1113.9375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.47219950095393
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              9576.4375,
+              3513.1875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              5601.3125,
+              3855.9375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 4.210958759138862
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              3794.4375,
+              2313.5625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.4956654459614919
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              65.0213091850713,
+              616.056024101508
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.59665160078393
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.8760190364280076,
+          0.056989738618243545,
+          0.5862241376466892
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 15533,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 15533,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              11321.21875,
+              2473.96875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 66.26702717555918
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5753.40625,
+              1601.15625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5011.03125,
+              7710.84375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.07930621510595265
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              9094.09375,
+              2183.03125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.10502715448437
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2412.71875,
+              6838.03125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.356149105437698
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              9465.28125,
+              7419.90625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 30.422319659482167
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6124.59375,
+              4510.53125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              10897.147380952381,
+              55.9
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.58863907089914
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.35815606119437426,
+          0.0745551820765165,
+          0.0,
+          0.0,
+          0.0,
+          0.2384911584074265
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 11209,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 11209,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 2,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              6803.952941176471,
+              6102.117647058823
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.987659378604473
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6504.4078431372545,
+              2548.0
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 7.527121732896669
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5905.317647058823,
+              4904.941176470588
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 10.024517414574142
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              7488.6274509803925,
+              4568.235294117647
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 4.655395125791649
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              6033.694117647059,
+              5241.64705882353
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.7840836355182188
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              5135.058823529412,
+              5765.411764705882
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 5.150926243269778
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              4407.5921568627455,
+              4268.941176470588
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              2267.98431372549,
+              2622.823529411765
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 14.329710143655921
+          }
+        ],
+        "passes_spatial_checks": true,
+        "room_polygon_iou": [
+          0.0957245402991312,
+          0.18617107686014647,
+          0.0,
+          0.0,
+          0.07945738635265617,
+          0.0,
+          0.6605960274970817
+        ],
+        "renderer_fallback": true
+      }
+    },
+    {
+      "plan_id": 15656,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 15656,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 9,
+        "requested_rooms": 9,
+        "valid_room_polygons": 9,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 10,
+        "placement_hints": 10,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6409.546875,
+              2175.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 7.018853375550151
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              2136.515625,
+              7443.078125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              13056.484375,
+              7443.078125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 44.689081912870584
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_3",
+            "point": [
+              1186.953125,
+              9358.453125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 38.23411641485886
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              12581.703125,
+              11273.828125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 32.37336712128946
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              3560.859375,
+              2654.640625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 32.39537072467789
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3086.078125,
+              3612.328125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              3086.078125,
+              12710.359375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 37.273253329732626
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              9258.234375,
+              7443.078125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.6199090461058364
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              15094.696068193754,
+              540.0182423144566
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 47.40695122701356
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.4428063357126082,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.4173601085249082,
+          0.0,
+          0.4274321332163393
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 9985,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 9985,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              16152.171875,
+              9028.59375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 38.857146553088036
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              1368.828125,
+              11088.84375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              9034.265625,
+              5938.21875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.94010938431102
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9034.265625,
+              11603.90625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              10676.859375,
+              14179.21875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.567632161556036
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              13962.046875,
+              7998.46875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 16.648964056934744
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              12866.984375,
+              9543.65625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 15.89529604671822
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              5749.078125,
+              11088.84375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 29.87259020424047
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              5749.078125,
+              2847.84375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 35.050426082788725
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6844.140625,
+              7483.40625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 1.0303872162060532
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              14851.194473414964,
+              4314.430009970607
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 7.15337605815648
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.44163636976345577,
+          0.0,
+          0.2952866803529529,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.22300340342552089
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 9150,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 9150,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 12,
+        "requested_rooms": 12,
+        "valid_room_polygons": 12,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 13,
+        "placement_hints": 13,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              8603.90625,
+              15101.234375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 60.230212019156895
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              806.71875,
+              4351.203125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_2",
+            "point": [
+              1326.53125,
+              13565.515625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              8603.90625,
+              2815.484375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 4.89207041670223
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              2366.15625,
+              5886.921875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 30.437681584148354
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              13282.21875,
+              9470.265625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 37.19885469851861
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_3",
+            "point": [
+              12242.59375,
+              14589.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 37.44099695282815
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              13282.21875,
+              12029.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 31.722024398624953
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              5485.03125,
+              3839.296875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.234334601950373
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3405.78125,
+              12029.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.699423979581837
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              7044.46875,
+              12541.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 15.15702546021407
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7564.28125,
+              7934.546875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              12891.699999999999,
+              7884.999999999999
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.08438342930169138
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.4401762567648062,
+          0.5332595414191175,
+          0.16875979823526885,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5112878386371428
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 15069,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 15069,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              2055.390625,
+              9075.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 40.86252661548516
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5788.828125,
+              6927.390625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.00661519359693
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              6535.515625,
+              6927.390625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              2428.734375,
+              3858.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 34.01928724949073
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2055.390625,
+              6313.578125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 36.433323943190665
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              9895.609375,
+              6620.484375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 43.7445734374034
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7655.546875,
+              3551.421875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.6824649646749386
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              138.50000000000054,
+              484.16470588235296
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.597751823025898,
+          0.0,
+          0.0,
+          0.0,
+          0.1764741998129772
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 1187,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 1187,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 9,
+        "requested_rooms": 9,
+        "valid_room_polygons": 9,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 10,
+        "placement_hints": 10,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              16605.125,
+              2143.984375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              2480.625,
+              9730.390625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 59.764255472063894
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              10629.375,
+              1484.296875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              13888.875,
+              4782.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.495554309841143
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              13345.625,
+              2473.828125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              12259.125,
+              7421.484375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              2480.625,
+              6761.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.432143492066935
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              8999.625,
+              6761.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.551358248398126
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              8999.625,
+              4123.046875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              2617.3559999999998,
+              218.09999999999997
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 10.385869333140773
+          }
+        ],
+        "room_polygon_iou": [
+          0.6531746197942023,
+          0.0,
+          0.6595959375634708,
+          0.0,
+          0.8694905461409728,
+          0.6731856139276811,
+          0.0,
+          0.0,
+          0.3894323144170067
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 7543,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 7543,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              13695.453125,
+              3540.46875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5612.890625,
+              1180.15625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 15.119419081835431
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9205.140625,
+              4811.40625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 1.181615716798258
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              11450.296875,
+              3903.59375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2469.671875,
+              2814.21875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              7409.015625,
+              4629.84375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.432864175846447
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6510.953125,
+              2632.65625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              9417.275151515152,
+              2264.9
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 28.11829869049877
+          }
+        ],
+        "room_polygon_iou": [
+          0.7696980172886922,
+          0.0,
+          0.02005403490730304,
+          0.8123879404337973,
+          0.6628506912068166,
+          0.0,
+          0.5828327923744632
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 7727,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 7727,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              5508.421875,
+              13812.375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 28.1135682237874
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              1502.296875,
+              5886.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 3.1886429083953978
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9180.703125,
+              7284.875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 10.811141123508516
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              1502.296875,
+              7751.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 5.4338398804251415
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8846.859375,
+              11481.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 14.594461506595044
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              1836.140625,
+              11014.875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.355759875643503
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              2503.828125,
+              2622.375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              8513.015625,
+              2156.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 59.24274041680034
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5174.578125,
+              6818.625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              7845.328125,
+              7751.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 7.5462712124313
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              9857.225999999999,
+              135.7
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.09429777769198973,
+          0.0,
+          0.0,
+          0.020074457156759373,
+          0.0,
+          0.6269276129942666,
+          0.0,
+          0.5335291202947812,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 445,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 445,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              2196.484375,
+              4250.875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 22.374973019170525
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              8933.359375,
+              4525.125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.316553885764442
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8259.671875,
+              1782.625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2196.484375,
+              6170.625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              8933.359375,
+              6719.125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5228.078125,
+              3702.375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              9875.354444444445,
+              88.0
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 61.85946276912691
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.5285348052356694,
+          0.7996581491086131,
+          0.5062092318170351,
+          0.5885973561193993
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 5920,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 5920,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 9,
+        "requested_rooms": 9,
+        "valid_room_polygons": 9,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 10,
+        "placement_hints": 10,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              16817.890625,
+              5036.109375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              8546.796875,
+              1983.921875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9649.609375,
+              8393.515625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              10201.015625,
+              8393.515625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.66895371963045
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              13509.453125,
+              7783.078125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              4135.546875,
+              2289.140625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              4686.953125,
+              7783.078125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4135.546875,
+              5036.109375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              9649.609375,
+              4730.890625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              11022.63945945946,
+              2424.3000000000006
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.20646501559388805
+          }
+        ],
+        "room_polygon_iou": [
+          0.7484527800044648,
+          0.544649567009762,
+          0.2744216379678951,
+          0.0,
+          0.8772042244033887,
+          0.6258625232115939,
+          0.6536998648582438,
+          0.7716772678103664,
+          0.8839568300494307
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 6943,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 6943,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              3280.015625,
+              1680.25
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 4.847525889140285
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5561.765625,
+              5625.75
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 10.27115546628491
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              4991.328125,
+              8357.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              2709.578125,
+              7143.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2139.140625,
+              5625.75
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.4408143625893919
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              7558.296875,
+              5929.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5276.546875,
+              3501.25
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              9057.626103448983,
+              892.3563419672408
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.062161651703123565,
+          0.0,
+          0.7487963131042075,
+          0.5059858066001512,
+          0.4591780624331848,
+          0.5581498686268022,
+          0.6535397807397032
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 16101,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 16101,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              1161.734375,
+              7531.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 52.96572739480965
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              7898.140625,
+              14321.5
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              4754.484375,
+              9956.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 33.51828966703212
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              7898.140625,
+              10441.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 14.660302074282306
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              1610.828125,
+              4136.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 58.805837460024605
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              10143.609375,
+              11896.5
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              4754.484375,
+              8016.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 14.2044549266384
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3856.296875,
+              5591.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.168485753403562
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              11939.984375,
+              2196.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 35.4633602612338
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              11041.796875,
+              4136.5
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 15.392045810819607
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              14334.400000000001,
+              1261.5343478260866
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 67.18594917707492
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.559545544402922,
+          0.0,
+          0.0,
+          0.0,
+          0.37514589792237535,
+          0.0,
+          0.0,
+          0.0,
+          0.029574810656231056
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 12188,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 12188,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 12,
+        "requested_rooms": 12,
+        "valid_room_polygons": 12,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 13,
+        "placement_hints": 13,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              10689.765625,
+              10709.65625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              7191.296875,
+              13431.78125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_2",
+            "point": [
+              4470.265625,
+              13431.78125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 58.503556615152476
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_3",
+            "point": [
+              971.796875,
+              8894.90625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5636.421875,
+              4811.71875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 7.8176155660242586
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              6025.140625,
+              5719.09375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 22.450296608024495
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              2526.671875,
+              9802.28125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.724163067779532
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              7191.296875,
+              10255.96875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 28.220717570399763
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              4081.546875,
+              9802.28125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              2526.671875,
+              5719.09375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              9134.890625,
+              2089.59375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.12477995843238
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              8746.171875,
+              5719.09375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              12310.45736319678,
+              1111.350524236472
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.98258987650622
+          }
+        ],
+        "room_polygon_iou": [
+          0.680354205054799,
+          0.6680708995727098,
+          0.0,
+          0.48126179457541096,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.28125239409021385,
+          0.45377400277317215,
+          0.0,
+          0.3756494317006114
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 6948,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 6948,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 8,
+        "requested_rooms": 8,
+        "valid_room_polygons": 8,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 9,
+        "placement_hints": 9,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              473.953125,
+              3185.546875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              473.953125,
+              4823.828125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 25.76790640007628
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5845.421875,
+              4641.796875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.207935554756055
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8057.203125,
+              4277.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.472681721561528
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              3001.703125,
+              4277.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.952590348997381
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3001.703125,
+              1547.265625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.278242631900282
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              5213.484375,
+              1001.171875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 26.13667458774279
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5845.421875,
+              2639.453125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              10060.681037479459,
+              666.7012840118194
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 25.429147392536763
+          }
+        ],
+        "room_polygon_iou": [
+          0.20965701809410336,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.2283766737998486
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 676,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 676,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              8223.28125,
+              8616.640625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7459.90625,
+              1463.203125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.05453826895896
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              4406.40625,
+              2763.828125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 16.560625024166395
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              10131.71875,
+              3739.296875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 22.31370861524196
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2497.96875,
+              3739.296875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              7459.90625,
+              6990.859375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 17.65888589399236
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7078.21875,
+              4714.765625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              1057.7965677457566,
+              1783.9858247067123
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 63.07296685358395
+          }
+        ],
+        "room_polygon_iou": [
+          0.6618809904490273,
+          0.0,
+          0.0,
+          0.0,
+          0.5184916269740802,
+          0.0,
+          0.22227851640784402
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 4390,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 4390,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7006.578125,
+              3893.296875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              4435.671875,
+              7053.390625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              7006.578125,
+              1882.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.75034924878888
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              7006.578125,
+              6191.546875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.32178976498036
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              1579.109375,
+              6478.828125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              3864.359375,
+              3893.296875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              1275.4999999999998,
+              447.61176470588236
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.5529749791930226,
+          0.563240527017952,
+          0.0,
+          0.0,
+          0.6083944576308133,
+          0.7645546930359053
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 1423,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 1423,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 9,
+        "requested_rooms": 9,
+        "valid_room_polygons": 9,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 10,
+        "placement_hints": 10,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              14549.03125,
+              5776.890625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.13988337014339
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              9617.15625,
+              2064.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 38.36523894502465
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7644.40625,
+              1322.265625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.37814926878499
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              5178.46875,
+              8375.421875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 3.2170698559293553
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              12083.09375,
+              5776.890625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              7151.21875,
+              9117.859375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              2712.53125,
+              5034.453125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6164.84375,
+              5034.453125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              3205.71875,
+              1693.484375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              2743.2766674494414,
+              749.2309848233928
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.0,
+          0.0,
+          0.10644157848662075,
+          0.5299333648654131,
+          0.5041905821747418,
+          0.5242553202480953,
+          0.436023696613783,
+          0.24907735478211418
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 14336,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 14336,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 6,
+        "requested_rooms": 6,
+        "valid_room_polygons": 6,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 7,
+        "placement_hints": 7,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              5628.46875,
+              1442.171875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 23.678082086856772
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              4605.65625,
+              6944.828125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 3.0693689828434536
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              8355.96875,
+              3800.453125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.6129948081469
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              1878.15625,
+              5896.703125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 26.524516679144863
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              1196.28125,
+              2752.328125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 27.354245270058527
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              5287.53125,
+              3538.421875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.6564860519659548
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              55.20000000000001,
+              671.2288095238096
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.30667041421784386,
+          0.5855376042743495,
+          0.0,
+          0.0,
+          0.2794922064330337
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 12559,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 12559,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7555.765625,
+              3748.6875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              13892.859375,
+              5727.1875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 44.81363192516319
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              12430.453125,
+              8200.3125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.3984499544530856
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_3",
+            "point": [
+              13892.859375,
+              14630.4375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 14.163078352781323
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              12430.453125,
+              2759.4375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              12917.921875,
+              10673.4375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 13.735590136251455
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3168.546875,
+              10178.8125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 35.82555155149886
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_3",
+            "point": [
+              2193.609375,
+              9189.5625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              12917.921875,
+              13146.5625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.055942357260138
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              8530.703125,
+              7211.0625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              4870.499999999999,
+              1350.45
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.37538406592476686,
+          0.0,
+          0.10857543680243445,
+          0.0,
+          0.704648392751877,
+          0.0,
+          0.0,
+          0.492572364709128,
+          0.0,
+          0.5115034627445029
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 12823,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 12823,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 10,
+        "requested_rooms": 10,
+        "valid_room_polygons": 10,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 11,
+        "placement_hints": 11,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              12022.71875,
+              2532.765625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 32.31857491944356
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              1379.65625,
+              11494.859375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6109.90625,
+              1753.453125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              2168.03125,
+              6039.671875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 26.212232413395164
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              7686.65625,
+              11105.203125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 29.49864187169902
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              10051.78125,
+              2143.109375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 34.30972438585918
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2956.40625,
+              9156.921875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              3744.78125,
+              2532.765625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.508563984106294
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              10840.15625,
+              9546.578125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 36.311910846432845
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6504.09375,
+              5260.359375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              5483.817283950615,
+              91.69999999999999
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 21.902760813004477
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.716381356533811,
+          0.7777994135872852,
+          0.0,
+          0.0,
+          0.0,
+          0.34248992458627125,
+          0.0,
+          0.0,
+          0.3677091967596206
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 3141,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 3141,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 8,
+        "requested_rooms": 8,
+        "valid_room_polygons": 8,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 9,
+        "placement_hints": 9,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              2494.9375,
+              12417.53125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              12386.6875,
+              1072.46875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              12386.6875,
+              4433.96875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              5192.6875,
+              4433.96875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              12386.6875,
+              6955.09375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              9239.3125,
+              9476.21875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              5642.3125,
+              9476.21875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6541.5625,
+              6114.71875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              756.4359999999999,
+              92.49999999999999
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.8139876223780319,
+          0.6706844634762369,
+          0.5944360057659811,
+          0.690112512353555,
+          0.7556458063712334,
+          0.7104752488899797,
+          0.5797032139099525,
+          0.6142231749686262
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 14112,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 14112,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 11,
+        "requested_rooms": 11,
+        "valid_room_polygons": 11,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 12,
+        "placement_hints": 12,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              9626.953125,
+              13242.734375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 44.25252923263745
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              7142.578125,
+              2020.078125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              17701.171875,
+              5611.328125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              4037.109375,
+              6958.046875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_3",
+            "point": [
+              12111.328125,
+              10998.203125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              15837.890625,
+              8753.671875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              13353.515625,
+              8304.765625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              4037.109375,
+              3366.796875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4658.203125,
+              9651.484375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              9626.953125,
+              6060.234375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              9626.953125,
+              1571.171875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              11825.413617447899,
+              1882.871534039048
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.0,
+          0.4038299757225098,
+          0.6323673854626043,
+          0.6065323599715207,
+          0.676090658956937,
+          0.5933663016270397,
+          0.40366960224372633,
+          0.7620260507265728,
+          0.5633840573315263,
+          0.6126147983061317,
+          0.640471970316255
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 14494,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 14494,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 7,
+        "requested_rooms": 7,
+        "valid_room_polygons": 7,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 8,
+        "placement_hints": 8,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6795.421875,
+              2476.328125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              6383.578125,
+              8359.515625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              10090.171875,
+              7378.984375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 24.656324956559278
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              3088.828125,
+              7705.828125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 11.903963935992424
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              10090.171875,
+              8359.515625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.2491703106088514
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              7619.109375,
+              4764.234375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              3912.515625,
+              6398.453125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.882611098656845
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              138.4999999999997,
+              2233.1882352941175
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 71.97984904483837
+          }
+        ],
+        "room_polygon_iou": [
+          0.3163099638470358,
+          0.5644837357093386,
+          0.0,
+          0.02675783313886254,
+          0.13099334475638605,
+          0.35289830992539195,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 16494,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 16494,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 8,
+        "requested_rooms": 8,
+        "valid_room_polygons": 8,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 9,
+        "placement_hints": 9,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              6025.78125,
+              9503.8125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              11738.90625,
+              9146.6875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.238926003859834
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              14595.46875,
+              9146.6875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 19.502321799459388
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              9453.65625,
+              8432.4375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 2.093437634705254
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              2597.90625,
+              7003.9375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              14595.46875,
+              2361.3125
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 12.888201038753845
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              10024.96875,
+              4504.0625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              15166.78125,
+              5932.5625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 9.14761078473193
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              110.36509191344267,
+              1071.2407394751435
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.36799161768223515,
+          0.0,
+          0.0,
+          0.19169672314086303,
+          0.7784582539810129,
+          0.0,
+          0.6602467943358027,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 14996,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 14996,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 15,
+        "requested_rooms": 15,
+        "valid_room_polygons": 15,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 16,
+        "placement_hints": 16,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              17880.828125,
+              12755.140625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_1",
+            "point": [
+              10735.296875,
+              12755.140625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "balcony_2",
+            "point": [
+              2290.578125,
+              12755.140625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              991.390625,
+              1081.859375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              12684.078125,
+              3243.578125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_2",
+            "point": [
+              18530.421875,
+              5837.640625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_3",
+            "point": [
+              5538.546875,
+              10593.421875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              17231.234375,
+              9728.734375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              15282.453125,
+              3243.578125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_2",
+            "point": [
+              13333.671875,
+              9728.734375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_3",
+            "point": [
+              2940.171875,
+              10161.078125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_4",
+            "point": [
+              2290.578125,
+              3243.578125
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              4888.953125,
+              2811.234375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              8786.515625,
+              5837.640625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "stair_0",
+            "point": [
+              9436.109375,
+              2811.234375
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 41.02297694700445
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              10203.299892803794,
+              1109.0060307381962
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 41.97818997886827
+          }
+        ],
+        "room_polygon_iou": [
+          0.6251407654090678,
+          0.7301961247993181,
+          0.7528827099040744,
+          0.6652317064357736,
+          0.5507850509117028,
+          0.49895384553597366,
+          0.6647973948689728,
+          0.7585198392950663,
+          0.7577153641194154,
+          0.6939153284688384,
+          0.8514746313698165,
+          0.7887456646739086,
+          0.7698888253860999,
+          0.6854709586492713,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    },
+    {
+      "plan_id": 16612,
+      "valid_json": true,
+      "selected_workflow": {
+        "plan_id": 16612,
+        "valid_json": true,
+        "passes_layout_checks": true,
+        "missing_fields": [],
+        "schema_and_units_match": true,
+        "coordinate_system": "plan_local",
+        "coordinate_system_matches": true,
+        "generated_rooms": 8,
+        "requested_rooms": 8,
+        "valid_room_polygons": 8,
+        "rooms_match": true,
+        "entrances_match": true,
+        "all_room_polygons_valid": true,
+        "overlapping_space_pairs": 0,
+        "spaces_outside_envelope": 0,
+        "hints_in_assigned_space": 9,
+        "placement_hints": 9,
+        "disconnected_rooms": 0,
+        "normalized_input_envelope": false,
+        "points": [
+          {
+            "group": "rooms",
+            "id": "balcony_0",
+            "point": [
+              10940.125,
+              7363.40625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 1.3078960814904494
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_0",
+            "point": [
+              2042.125,
+              4151.15625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 46.90614517251532
+          },
+          {
+            "group": "rooms",
+            "id": "bathroom_1",
+            "point": [
+              9827.875,
+              4151.15625
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 46.871127817555525
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_0",
+            "point": [
+              9457.125,
+              2009.65625
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "bedroom_1",
+            "point": [
+              2412.875,
+              2277.34375
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "kitchen_0",
+            "point": [
+              2783.625,
+              7095.71875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "living_0",
+            "point": [
+              6120.375,
+              3883.46875
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          },
+          {
+            "group": "rooms",
+            "id": "storage_0",
+            "point": [
+              7232.625,
+              6024.96875
+            ],
+            "in_reference": false,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 20.994631343703922
+          },
+          {
+            "group": "entrances",
+            "id": "front_door_0",
+            "point": [
+              6598.046246214337,
+              74.10808320457342
+            ],
+            "in_reference": true,
+            "in_envelope": true,
+            "distance_to_reference_pct_diagonal": 0.0
+          }
+        ],
+        "room_polygon_iou": [
+          0.18593105061672136,
+          0.0,
+          0.0,
+          0.5175981952714155,
+          0.7807678249677681,
+          0.8193358183321611,
+          0.7556360144397828,
+          0.0
+        ],
+        "passes_spatial_checks": true
+      }
+    }
+  ]
+}

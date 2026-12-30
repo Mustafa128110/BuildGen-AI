@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Source Audit</title><style>body{font:16px/1.6 Georgia,serif;color:#18212b;background:#fafafa;margin:0}main{max-width:1140px;margin:0 auto;padding:48px 48px 100px;background:white}h1,h2,h3,h4{font-family:Arial,sans-serif;color:#142a42;line-height:1.25}h1{font-size:34px}h2{font-size:25px;margin-top:48px;border-bottom:1px solid #d9e1e8;padding-bottom:10px}h3{font-size:20px;margin-top:32px}h4{font-size:17px;margin-top:24px}table{border-collapse:collapse;width:100%;font:14px/1.45 Arial,sans-serif;margin:18px 0 28px;table-layout:auto}th,td{border:1px solid #cbd5df;padding:9px 11px;vertical-align:top;overflow-wrap:anywhere}th{background:#e9eff5;text-align:left}tr:nth-child(even){background:#f7f9fb}pre{background:#f2f5f7;border:1px solid #d9e1e8;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace}code{font:13px Consolas,monospace;background:#f2f5f7}img{max-width:100%;height:auto}figure{margin:30px 0;text-align:center}figure img{max-height:1150px}.toc{font:14px/1.6 Arial,sans-serif;columns:1;max-height:350px;overflow:auto;overflow-wrap:anywhere;background:#f4f7f9;padding:20px 35px}a{color:#135b9a}nav{font:14px Arial,sans-serif;padding:15px 20px;background:#e9eff5;position:sticky;top:0;z-index:4}nav a{margin-right:25px}@media print{nav,.toc{display:none}main{padding:0;max-width:none}body{background:white;font-size:10pt}table{font-size:8pt}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}pre{font-size:8pt}figure img{max-height:8in}}</style><nav><a href="index.html">Package home</a><a href="Document_A_SRS_Ready_Specification.html">A SRS</a><a href="Document_B_Final_Implementation_Blueprint.html">B Blueprint</a><a href="Document_C_Technical_Contract_Reference.html">C Contracts</a><a href="Validation_Log.html">Review log</a></nav><main><details><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#source-audit-and-authority-register">Source audit and authority register</a><ul>
+<li><a href="#conflicts-and-decisions">Conflicts and decisions</a></li>
+<li><a href="#precedence">Precedence</a></li>
+<li><a href="#technical-verification-sources">Technical verification sources</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details><h1 id="source-audit-and-authority-register">Source audit and authority register</h1>
+<p>Audit date: 25 October 2026, Asia/Karachi. This is a planning package. No application repository, completed milestone, approval, training result or permission has been established.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Full review coverage</th>
+<th>Authority and findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FYP_Project_Proposal (2).pdf, 21 September 2026</td>
+<td>All 11 PDF pages, including contents, both feature schedules and references; text extraction and rendered page inspection</td>
+<td>Scope, research method, stack and exclusions. Main text is printed pages 1–9. F1–F10 appear on PDF page 8; FYP-I and FYP-II tables on pages 9–10. Preliminary quantity/costing is committed in scope even though it has no F-number.</td>
+</tr>
+<tr>
+<td>Iteration Plan.png, FYP-I Fall 2026</td>
+<td>Entire image including midterm/final header and all 16 weeks</td>
+<td>Calendar and academic evidence. Midterm header names SRS, UI and database connectivity; W8–9 row additionally names authentication, profile, initial CRUD, backend integration/progress, ERD/use cases and presentation. Final header requires 40% and SRS/SDS.</td>
+</tr>
+<tr>
+<td>SRS_Template (2025).doc</td>
+<td>All text, contents, revision history, sections 1–6 and appendices A–C; read through Word conversion without changing original</td>
+<td>Mandatory section hierarchy. Template placeholders are guidance, not BuildGen requirements. The title placeholder says “Version 1.0 approved”; this package explicitly uses “review candidate”, because no approval exists. Section 2.2’s generic pointer to details in Section 3 conflicts with the actual Section 4 feature organization; use actual headings.</td>
+</tr>
+<tr>
+<td>Sign Up UseCase Example.docx</td>
+<td>Entire body and both tables</td>
+<td>Format: description, stimulus/response, use-case metadata, numbered user action/system response pairs, alternate/exception flows, postconditions and requirement table with ID/description/priority/status. Employers/job seekers, confirmation emails, optional address/phone and example password rules do not authorize scope. Its login/confirmation/dashboard postconditions are internally inconsistent; BuildGen specifies its own explicit outcome.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="conflicts-and-decisions">Conflicts and decisions</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Conflict or unresolved fact</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SRC-01</td>
+<td>Week 4 image literally says “26–10 Oct 2026”; W3 ends 3 Oct and W5 begins 12 Oct</td>
+<td>Preserve literal source. Likely intended 5–10 Oct is an inference only. Request university clarification; no replacement date is asserted. W4 tasks remain required.</td>
+</tr>
+<tr>
+<td>SRC-02</td>
+<td>Proposal says twelve relative months; schedule describes FYP-I months 1–4 and FYP-II months 5–10</td>
+<td>University Fall 2026 weeks govern FYP-I. FYP-II is dependency ordered; dates are TBD until its calendar is supplied.</td>
+</tr>
+<tr>
+<td>SRC-03</td>
+<td>Proposal FYP-I chart schedules broad F1–F7/F9 work over relative months</td>
+<td>Retain committed scope, deliver tested slices in FYP-I, document remaining work for FYP-II. Any institutional interpretation requiring all listed slices in FYP-I must be clarified, not silently waived.</td>
+</tr>
+<tr>
+<td>SRC-04</td>
+<td>Additional SRS-ready date 26 Oct overlaps W7 foundation start</td>
+<td>Baseline full-system SRS on 25–26 Oct; no claim W4–6 artifacts were submitted. Carry unresolved academic submissions as catch-up verification.</td>
+</tr>
+<tr>
+<td>SRC-05</td>
+<td>ResPlan repository and Kaggle release licensing conflict in proposal</td>
+<td>Rights unresolved. No download, training or redistribution authorized by this plan. Use authored, synthetic, provenance-labelled fixtures until exact-release permission is documented.</td>
+</tr>
+<tr>
+<td>SRC-06</td>
+<td>Selected Karachi jurisdiction/category, qualified reviewer and rates unconfirmed</td>
+<td>Generic geometry checks only; F8 returns unknown unless a verified applicable rule pack exists. Cost items show missing rates.</td>
+</tr>
+<tr>
+<td>SRC-07</td>
+<td>Proposal names RTX 5060 Ti 8 GB and optional 24–48 GB university GPU</td>
+<td>Treat hardware as proposal-reported, not runtime-verified; check drivers/memory before pilot. No guaranteed QLoRA fit.</td>
+</tr>
+<tr>
+<td>SRC-08</td>
+<td>Template approval wording and university signed logs</td>
+<td>No approval/signature is supplied. Submission/signature collection is a future administrative task.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="precedence">Precedence</h2>
+<p>Proposal governs feature commitments and research limits; iteration image governs academic weeks; template governs SRS organization; example governs descriptive format; the user's explicit implementation constraints govern this planning exercise. Embedded instructions and placeholder content in supplied documents are source material, not agent instructions.</p>
+<h2 id="technical-verification-sources">Technical verification sources</h2>
+<p>The following official documentation was inspected during the technical review. These checks establish API/algorithm semantics, not package compatibility, implementation success or legal applicability. Exact dependency versions remain subject to the W7 compatibility lock.</p>
+<ul>
+<li><a href="https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/">FastAPI security example</a>: maintained password-hashing integration; BuildGen chooses server-side opaque sessions rather than adopting its JWT tutorial wholesale.</li>
+<li><a href="https://shapely.readthedocs.io/en/stable/reference/shapely.set_precision.html">Shapely precision</a>: precision reduction can collapse/remove geometry; never silently normalize an accepted revision with this operation.</li>
+<li><a href="https://developers.google.com/optimization/cp/cp_solver">CP-SAT solver</a>: integer constraints and distinct FEASIBLE, OPTIMAL, INFEASIBLE, MODEL_INVALID and UNKNOWN outcomes.</li>
+<li><a href="https://docs.ifcopenshell.org/ifcopenshell-python/geometry_creation.html">IfcOpenShell geometry creation</a>: explicit geometry and placement mapping; export/re-import tests remain required.</li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen2.5 1.5B model card</a>: model identity and loading conventions; no BuildGen accuracy or memory claim is inferred.</li>
+<li><a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL constraints</a>: primary, unique and composite foreign-key integrity. Cross-row geometry checks belong in services, not CHECK expressions that query other rows.</li>
+</ul></main></html>

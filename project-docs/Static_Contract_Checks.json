@@ -1,0 +1,19 @@
+{
+  "openapi_validation": "pass",
+  "geometry_schema_example": "pass",
+  "dto_examples": "pass",
+  "sql_parse_statements": 43,
+  "ticket_count": 49,
+  "ticket_dag": "pass",
+  "functional_requirements": 52,
+  "trace_coverage": "pass",
+  "operation_count": 45,
+  "runtime_application_tests": "not run; planning only",
+  "srs_visual_pages": 35,
+  "srs_renderer": "native Microsoft Word; packaged LibreOffice unavailable",
+  "html_local_links_checked": 338,
+  "html_link_failures": 0,
+  "diagram_rendering": "all document diagrams and complete ticket DAG rendered",
+  "release_packaged_date": "2026-10-26",
+  "release_timezone": "Asia/Karachi"
+}

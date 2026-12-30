@@ -1,0 +1,79 @@
+@startuml S07-calculate-quantities-and-partial-costs
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S07  Calculate quantities and partial costs
+caption Planned design: FYP-II quantities; reviewed rates optional
+
+actor Designer as U
+boundary "Quantity UI" as UI
+control "FastAPI API" as API
+control "Quantity service" as Q
+control "Geometry + decimal pricing" as G
+database PostgreSQL as DB
+opt Choose optional rate set
+  UI -> API : E39 GET /rate-sets
+  API -> Q : List immutable rate-set metadata
+  Q -> DB : Read rate sets
+  DB --> Q : Provenance and specifications
+  Q --> API : RateSetPage
+  API --> UI : 200; display assumptions
+  U -> UI : Explicitly confirm compatible specification
+end
+U -> UI : Request report for saved revision R
+UI -> API : E32 POST .../revisions/{R}/quantity-reports + key
+API -> Q : Authorize exact revision and optional rate set
+Q -> DB : Read immutable geometry + selected rates
+DB --> Q : Geometry, rates and specification assumptions
+Q -> G : Check measurable geometry; derive supported quantities
+alt Unsupported geometry / rate unit or category mismatch
+  G --> Q : Controlled failure
+  Q --> API : 422 GEOMETRY_NOT_MEASURABLE / RATE_UNIT_MISMATCH
+  API --> UI : Explain failure; no successful report
+else Measurable and rate units valid
+  G -> G : Match confirmed specifications; mark others unpriced
+  G -> G : Decimal line pricing; round each line; partial PKR total
+  G --> Q : Items + missing rates + assumptions + partial total
+  Q -> DB : Reauthorize; insert report snapshot + receipt; COMMIT
+  DB --> Q : Revision-bound QuantityReport
+  Q --> API : Report
+  API --> UI : 201; show only in matching revision panel
+  UI --> U : Quantities, exclusions and partial cost status
+  opt Reopen stored report
+    UI -> API : E33 GET .../quantity-reports/{id}
+    API -> Q : Authorize and read stored snapshot
+    Q -> DB : Read report for owned revision
+    DB --> Q : Original immutable report
+    Q --> API : QuantityReport
+    API --> UI : 200; historical rates remain unchanged
+  end
+end
+
+@enduml

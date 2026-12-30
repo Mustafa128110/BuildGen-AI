@@ -1,0 +1,28 @@
+flowchart TB
+ U[Residential designer] --> WEB[React TypeScript application]
+ WEB --> SVG[SVG editor and local draft]
+ WEB --> THREE[Three.js revision renderer]
+ WEB -->|same origin JSON and session cookie| API[FastAPI API v1]
+ subgraph MONO[One modular monolith]
+ API --> ID[Identity and projects]
+ API --> REQ[Requirements and revisions]
+ API --> GEN[Retrieval and model adapters]
+ API --> GEO[Geometry validation and measurements]
+ API --> REP[Bounded repair adapter]
+ API --> OUT[IFC quantities and rule reports]
+ GEN --> GEO
+ REP --> GEO
+ OUT --> GEO
+ REQ --> GEO
+ end
+ ID --> DB[(PostgreSQL)]
+ REQ --> DB
+ GEN --> DB
+ REP --> DB
+ OUT --> DB
+ OUT --> FILES[Private local artifacts]
+ GEN --> MODEL[Optional local Qwen inference subprocess]
+ REP --> SOLVER[OR-Tools bounded subprocess]
+ FILES --> IFC[External IFC viewer]
+ DATA[Permissioned dataset and rate rule manifests] --> GEN
+ DATA --> OUT

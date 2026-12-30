@@ -1,0 +1,106 @@
+@startuml S02-requirements-generation-and-adoption
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S02  Requirements, generation and adoption
+caption Planned design: FYP-I generation + explicit retrieval fallback
+
+actor Designer as U
+boundary "React UI" as UI
+control "FastAPI API" as API
+control "Requirements / generation" as G
+control "Provider + validator" as P
+control "Revision writer" as R
+database PostgreSQL as DB
+opt Interpret brief (proposal only)
+  U -> UI : Enter natural-language brief
+  UI -> API : E43 POST .../requirements/interpret
+  API -> G : Interpret within deadline
+  G -> P : Propose editable fields
+  P --> G : Draft + unknowns / unavailable
+  G --> API : Draft / error; no confirmed version
+  API --> UI : 200 RequirementsDraft / 503 / 504
+end
+U -> UI : Review structured fields and confirm
+UI -> API : E12 POST .../requirements + expected_previous_id
+API -> G : Authorize; validate bounds and references
+G -> DB : Lock project; compare latest; insert version + receipt
+DB --> G : RequirementsVersion / conflict
+G --> API : Confirmed version / error
+API --> UI : 201 / 409 / 422
+group Only after requirements confirmation succeeds
+  U -> UI : Choose prompted generation or explicit retrieval
+  loop Initial request; one retrieval fallback only if user selects it
+    UI -> API : E21 POST .../candidates (requirements ID, mode, seed) + key
+    API -> G : Load owned plan and confirmed requirements
+    G -> DB : Read exact requirements and optional base
+    DB --> G : Immutable inputs
+    G -> P : Produce geometry within bounded deadline
+    P -> P : Check schema and shared geometry rules
+    alt No match / invalid / unavailable / timeout / busy
+      P --> G : Controlled failure
+      G --> API : 422 / 503 / 504 / 409; no head change
+      API --> UI : Explain failed mode; no candidate
+      alt Prompted generation unavailable or failed
+        UI --> U : Offer labelled retrieval fallback
+        opt User explicitly selects fallback
+          U -> UI : Select retrieval mode for next E21 request
+          UI -> UI : New mode / body uses a new idempotency key
+        end
+      else Retrieval failed
+        UI --> U : No compatible plan / retrieval error; exit loop
+      end
+    else Structurally valid candidate
+      P --> G : Geometry + checks + provenance
+      G -> DB : Reauthorize; insert candidate + receipt
+      DB --> G : Candidate; head unchanged
+      G --> API : Candidate
+      API --> UI : 201 Candidate; label actual method and checks
+    end
+  end
+  opt Candidate exists and designer explicitly chooses Adopt
+    U -> UI : Review source and checks; acknowledge permitted issues
+    UI -> API : E24 POST .../candidates/{id}/adopt + expected head
+    API -> R : Authorize; schema / acknowledgement gates
+    R -> DB : Replay receipt, else lock head and compare
+    alt Conflict / unusable candidate
+      DB --> R : Current head / failed gate
+      R --> API : 409 / 422
+      API --> UI : Preserve candidate; review before retry
+    else Accepted
+      R -> DB : Insert immutable revision + move head + receipt; commit
+      DB --> R : New revision
+      R --> API : Revision
+      API --> UI : 201; select revision; invalidate dependent panels
+    end
+  end
+end
+
+@enduml

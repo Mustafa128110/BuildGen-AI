@@ -1,0 +1,83 @@
+@startuml S03-save-edits-and-reuse-history-safely
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title S03  Save edits and reuse history safely
+caption Planned design: Single immutable revision writer
+
+actor Designer as U
+boundary "Editor + history UI" as UI
+control "FastAPI API" as API
+control "Revision service" as R
+control "Geometry checks" as V
+database PostgreSQL as DB
+opt Browse and reuse history
+  U -> UI : Select old revision
+  UI -> API : E19 list; E20 read revision; E44 read results
+  API -> R : Authorize nested IDs and load history
+  R -> DB : Read immutable snapshots / result manifest
+  DB --> R : Historical content
+  R --> API : Revision and results
+  API --> UI : 200; viewing does not move head
+  U -> UI : Copy to draft; retain current head as expected parent
+end
+U -> UI : Apply 2D edit; undo / redo locally
+ref over UI : S05 refresh unsaved 3D + provisional measurements
+U -> UI : Save reviewed draft
+UI -> API : E18 POST .../revisions (draft, expected head) + key
+API -> R : Authorize owner, plan and referenced requirements
+R -> DB : Begin; lock receipt scope; check successful receipt
+alt Matching receipt exists
+  DB --> R : Original successful response
+  R --> API : Replay original Revision
+  API --> UI : Original success; no duplicate revision
+else New request
+  R -> DB : Lock floor_plan; compare expected current head
+  DB --> R : Locked current head
+  alt Head differs / key reused with different body
+    R --> API : 409 REVISION_CONFLICT / IDEMPOTENCY_CONFLICT
+    API --> UI : Preserve draft; show current head
+  else Head matches
+    R -> V : Validate DTO, references, plot and requirements binding
+    V --> R : Structural status + known geometry defects
+    alt Invalid schema / references
+      R --> API : 422 SCHEMA_INVALID
+      API --> UI : Highlight errors; retain unsaved draft
+    else Structurally valid
+      R -> DB : Assign IDs / parent / sequence / hash; insert snapshot
+      R -> DB : Move head; write receipt; COMMIT atomically
+      DB --> R : Persisted Revision
+      R --> API : Revision (may need geometric correction)
+      API --> UI : 201; clear draft; invalidate derived panels
+    end
+  end
+end
+
+@enduml

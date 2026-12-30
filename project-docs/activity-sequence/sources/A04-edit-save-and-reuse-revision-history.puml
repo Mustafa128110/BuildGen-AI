@@ -1,0 +1,72 @@
+@startuml A04-edit-save-and-reuse-revision-history
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 9
+skinparam ArrowColor #263C50
+skinparam ArrowThickness 1.2
+skinparam activity {
+  BackgroundColor #F2F6FA
+  BorderColor #263C50
+  FontColor #14283A
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #6E5724
+  StartColor #263C50
+  EndColor #263C50
+}
+skinparam sequence {
+  ParticipantBackgroundColor #F2F6FA
+  ParticipantBorderColor #263C50
+  LifeLineBorderColor #718398
+  GroupBackgroundColor #F8FAFC
+  GroupBorderColor #718398
+  GroupHeaderFontSize 13
+  MessageAlign center
+}
+skinparam NoteBackgroundColor #FFF8E4
+skinparam NoteBorderColor #8E783D
+skinparam maxMessageSize 260
+hide footbox
+
+title A04  Edit, save and reuse revision history
+caption Planned design: Planned revision workflow
+
+|Residential designer|
+start
+:Open saved revision or revision history;
+if (Reuse historical geometry?) then (Yes)
+  |BuildGen|
+  :Load immutable historical snapshot and results;
+  |Residential designer|
+  :Choose Copy to draft; review lineage;
+else (No)
+  :Create local draft from selected geometry;
+endif
+:Apply 2D edits; undo / redo locally;\nrefresh draft 3D and provisional measurements\nfrom the same geometry; label unsaved (A06 / S05);
+if (Save draft?) then (Yes)
+  |BuildGen|
+  :Authorize; check successful idempotency receipt;
+  if (Matching successful receipt exists?) then (Yes)
+    :Return original saved revision;\nno second revision or head comparison;
+    stop
+  endif
+  :Lock plan and compare expected current head;
+  if (Head matches?) then (Yes)
+    if (Schema and reference integrity valid?) then (Yes)
+      :Insert immutable revision with current parent;\nmove head and write receipt atomically (E18);
+      :Mark known geometry defects as needing correction;\nclear draft only after persistence succeeds;
+      :Invalidate revision-dependent panels;
+    else (No)
+      :Return 422; preserve local draft;
+    endif
+  else (No)
+    :Return 409 and current head; preserve draft;
+    :Offer reload and explicit review / reapplication;
+  endif
+else (No)
+  :Keep local draft or explicitly discard it;
+endif
+stop
+
+@enduml
