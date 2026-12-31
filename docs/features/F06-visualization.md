@@ -50,3 +50,9 @@ The approved F06 brief authorizes updating [`docs/diagrams/context/components/sy
 ## Limitations and follow-up
 
 The renderer displays canonical plot, room, wall and opening dimensions. The model omits inferred perimeter walls, slabs, roofs, door leaves, frames and glazing. WebGL 2 is required for 3D. Reloading after a context loss provides a fresh viewer attempt. Chrome acceptance uses software WebGL 2 and mobile touch emulation. Physical touch devices and hardware GPU drivers were not tested.
+
+### Pan-position test timing
+
+The [Studio browser test](../../tests/plan-revisions/postgres/browser.test.mjs) could sample the sheet while the entrance animation still scaled its parent to 96%. The measured screen point moved as the entrance animation settled, while the stage's pan transform stayed identical through the 2D → 3D → 2D switch. The test now waits for the entrance transform to settle before measuring. It checks the expected drag displacement on both axes within one CSS pixel and still asserts exact position restoration after switching back.
+
+Verified on `feature/studio-pan-test-timing` from dev at `b8f9275`. The focused `saved Studio orbits` Chrome case passed twice, then `npm run test:geometry-postgres` passed all eight cases on disposable PostgreSQL.
