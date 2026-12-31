@@ -141,12 +141,22 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await visible(page, inspector, "Select a room to inspect it.");
     await expectMeasurements(page);
 
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector(".js-studio-canvas");
+      if (!canvas) return false;
+      const { opacity, transform } = getComputedStyle(canvas);
+      return opacity === "1" && (transform === "none" || new DOMMatrixReadOnly(transform).isIdentity);
+    });
     await studioButton(page, "Zoom in").click();
-    const originalPosition = await screenPoint(page, [2000, 7200]);
+    await expectZoom(page, "115%");
+    const panAnchor = [2000, 7200];
+    const panDelta = [240, 110];
+    const target = await screenPoint(page, panAnchor.map((coordinate, axis) => coordinate + panDelta[axis]));
     await studioButton(page, "Pan Sheet").click();
-    await drag(page, [2000, 7200], [240, 110]);
-    const pannedPosition = await screenPoint(page, [2000, 7200]);
-    assert.ok(Math.abs(pannedPosition.x - originalPosition.x) > 5);
+    await drag(page, panAnchor, panDelta);
+    const pannedPosition = await screenPoint(page, panAnchor);
+    assert.ok(Math.abs(pannedPosition.x - target.x) <= 1 && Math.abs(pannedPosition.y - target.y) <= 1,
+      `Expected the pan to land within one CSS pixel of ${JSON.stringify(target)}, got ${JSON.stringify(pannedPosition)}`);
     const fitted = await openAxo(page, "Saved revision 1", original.id);
     assert.match(await page.$eval(canvas, element => element.getContext("webgl2").getParameter(
       element.getContext("webgl2").VERSION)), /^WebGL 2\.0/);
@@ -169,7 +179,7 @@ test("saved Studio orbits the PostgreSQL model, applies a shared-wall edit, and 
     await studioButton(page, "2D PLAN").click();
     await expectZoom(page, "115%");
     assert.equal(await page.$eval('button[aria-label="Pan Sheet"]', node => node.getAttribute("aria-pressed")), "true");
-    assert.deepEqual(await screenPoint(page, [2000, 7200]), pannedPosition);
+    assert.deepEqual(await screenPoint(page, panAnchor), pannedPosition);
     await studioButton(page, "Select / Inspect").click();
     await drag(page, [2200, 4200], [200, 0]);
     await visible(page, '[role="status"]', "would change a modeled wall attachment");
