@@ -27,11 +27,16 @@ test("optional chat hands an unconfirmed draft into the shared F02 and F01 workf
     rooms: [{ id: "bedroom-a", type: "bedroom" }, { id: "bedroom-b", type: "bedroom" }, { id: "bath-a", type: "bath" }],
   };
   const writes = [];
+  let chatUnavailable = true;
   await page.setRequestInterception(true);
   page.on("request", request => {
     if (!request.url().startsWith(base + "/")) return request.abort();
     const path = new URL(request.url()).pathname;
     if (path === "/api/v1/design-chat" && request.method() === "POST") {
+      if (chatUnavailable) {
+        return request.respond({ status: 503, contentType: "application/json",
+          body: JSON.stringify({ error: "The design assistant is unavailable right now." }) });
+      }
       return request.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "Review your courtyard brief.", brief }) });
     }
     if (request.method() === "POST" && path.startsWith("/api/v1/")) writes.push(path);
@@ -42,6 +47,12 @@ test("optional chat hands an unconfirmed draft into the shared F02 and F01 workf
   await button(page, "Toggle AI Copilot").click();
   await page.locator('::-p-aria([name="Draft with chat"][role="link"])').click();
   await button(page, "Try a two-bedroom home").click();
+  await status(page, "The design assistant is unavailable right now.");
+  assert.match(await page.$eval("#design-input", input => input.value), /two bedrooms/);
+  assert.equal(await page.$eval('nav[aria-label="Floor plan navigation"] a', link => link.getAttribute("href")), "/plans");
+  assert.deepEqual(writes, []);
+  chatUnavailable = false;
+  await button(page, "Send message").click();
   await page.locator('::-p-aria([name="Open brief in Requirements"][role="button"])').wait();
   assert.deepEqual(writes, []);
 
@@ -84,6 +95,12 @@ test("optional chat hands an unconfirmed draft into the shared F02 and F01 workf
   const { head } = await planResponse.json();
   assert.equal(head.briefVersionId, briefId);
   assert.ok(head.candidateId);
+  const sourceResponse = await http.get(`/api/v1/plans/${planId}/candidates/${head.candidateId}`, jar);
+  assert.equal(sourceResponse.status, 200);
+  const source = await sourceResponse.json();
+  assert.equal(source.method, process.env.BUILDGEN_F01_EXPECT_METHOD ?? "fixture");
+  assert.equal(source.briefVersionId, briefId);
+  assert.deepEqual(head.geometry, source.geometry);
 });
 
 test("Studio, F02, editable review, reload, explicit adoption and conflicting save", { timeout: 90000 }, async t => {

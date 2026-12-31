@@ -30,7 +30,7 @@ Source: the user-provided schedule titled **12.1. FYP-I**. Month numbers are rel
 
 Compare retrieval, prompted generation, and adapter-tuned generation where feasible. Measure schema validity, hard constraints, area error, adjacency, correction effort, latency, and peak GPU memory. Preserve raw and repaired results separately. Split by source building or design family to reduce leakage.
 
-The selected model is Qwen2.5-7B-Instruct, with cloud fine-tuning planned. The fine-tuning method and output coordinate grid remain experimental. Use authored fixtures and compatible retrieval while research and integrations are being validated. Record the exact dataset release, permissions, and anonymization as applicable before incorporating data. The held-out and reviewer sample sizes are provisional.
+BuildGen ResPlan 70/30 is the integrated spatial model for layout inference. Optional Qwen2.5-7B-Instruct chat prepares an unconfirmed structured brief, and the separately evaluated Qwen 1.5B fine-tuning experiment is research evidence. Report served-worker results separately from offline renderer refinements. Authored fixtures and compatible retrieval support reproducible app tests. Record exact dataset releases, permissions, and anonymization as applicable before incorporating data. The held-out and reviewer sample sizes are provisional. [F01 handoff](features/F01-generation.md)
 
 ## Feature briefs
 

@@ -17,6 +17,7 @@ From the repository root, install root and frontend dependencies with `npm ci` a
 | `plan-revisions/postgres` | Ownership, brief version isolation, immutable history, concurrent saves, and 2D and 3D Studio workflows on Chrome. |
 | `shared/unit` | Project identity handoff, immutable catalogue and unknown IDs. |
 | `features/browser` | Marketing and login, the expected 404 for the retired About route, projects/studio/requirements interactions, aliases and mobile routes. |
+| `features/postgres` | One signed-in browser workflow using the real ResPlan worker, exact brief and candidate provenance, the Studio editor, WebGL 2 and immutable revisions. |
 | `platform` | Runtime separation, frontend boundaries, dependency cycles, route registry and active UI baselines. |
 | `support`, `features/support`, `platform/support` | Test-only loaders, server lifecycle, loopback member-session fixture and analyzers. |
 | `artifacts` | Git-ignored generated screenshots. |
@@ -35,7 +36,25 @@ npm run test:features-browser  # needs frontend build, Python dependencies and C
 npm run lint
 ```
 
-The default auth HTTP and browser suites launch FastAPI behind the frontend server with its database connection disabled to verify failure behavior. Feature browser tests use a loopback, test-only session fixture. Run the separate PostgreSQL suite against a disposable Compose stack so fixture accounts stay outside the development database.
+The default test command also runs F01 and F03 unit coverage, including provider failures and validation report correlation. The default auth HTTP and browser suites launch FastAPI behind the frontend server with its database connection disabled to verify failure behavior. Feature browser tests use a loopback, test-only session fixture. Run the separate PostgreSQL suite against a disposable Compose stack so fixture accounts stay outside the development database.
+
+### Live ResPlan core workflow
+
+Use the [trained worker setup](../docs/features/F01-generation.md#local-resplan-provider). Start the worker on a bind address reachable by Docker, using the same temporary `BUILDGEN_RESPLAN_TOKEN` as the API. Start the disposable F03 Compose stack on port 3101 in ResPlan mode. The port and test volume must be free before starting.
+
+```powershell
+$env:POSTGRES_PASSWORD = 'core-live-test-postgres'
+$env:BUILDGEN_DB_PASSWORD = 'core-live-test-app'
+$env:BUILDGEN_GEOMETRY_TEST_ORIGIN = 'http://localhost:3101'
+$env:BUILDGEN_F03_GENERATION_MODE = 'resplan'
+$env:BUILDGEN_RESPLAN_ENDPOINT = 'http://host.docker.internal:8765/v1/layouts'
+$env:BUILDGEN_RESPLAN_SERVING_RELEASE = 'resplan-70-30-native-ranked'
+docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml up --build -d --wait
+npm run test:core-live
+docker compose -p buildgen-f03-test -f compose.yaml -f tests/validation/postgres/compose.test.yaml down -v
+```
+
+The test requires a real `resplan` candidate. It checks the confirmed entrance target, validation, explicit adoption before save, stable brief and candidate links, a translated room with undo and redo, bounding measurements, rendered orbit, and exact reopening with the parent snapshot intact. The separate auth suite verifies browser registration, login and logout.
 
 ### PostgreSQL auth acceptance
 
@@ -141,7 +160,7 @@ npm run test:f01-browser
 
 Repeat both suites with `BUILDGEN_GENERATION_MODE: off` in the override, adding `$env:BUILDGEN_F01_EXPECT_METHOD = 'retrieved'` before running the tests. Recreate the API with the same Compose up command after changing the override. The authored catalogue can satisfy the odd-mm courtyard brief and supplies actual wall and door evidence. The browser fixture uses the same room mix and plot. Run the F02 pre-migration seed using the separate [F02 stack procedure](#f02-brief-acceptance) after freeing port 3101, or give one stack a distinct port. Clean up the F01 stack with `docker compose -p buildgen-f01-test -f compose.yaml -f .cache/f01-test.yaml down -v`.
 
-Run `npm run test:f01-storage` after the PostgreSQL and Chrome suites to confirm migration 0005, runtime grants and persisted source links. The check targets the documented F01 test project on port 3101 and PostgreSQL 18.7. Run it with other database suites idle. It uses its own brief fixtures and briefly revokes the disposable runtime role's brief-read privilege, which it restores in a finally block. With the loopback overlay active, it also checks the provider call ledger and candidate row count.
+Run `npm run test:f01-storage` after the PostgreSQL and Chrome suites on the **same test volume** to confirm migration 0005, runtime grants and persisted source links. The transport tests alone do not seed a candidate-linked revision. Run it with other database suites idle. It uses its own brief fixtures and briefly revokes the disposable runtime role's brief-read privilege, which it restores in a finally block. With the loopback overlay active, it also checks the provider call ledger and candidate row count.
 
 For the live transport mapping without sending any data outside the test machine, add the loopback-provider Compose overlay. It shares the API's network namespace, exposes stub controls only on host loopback, and starts from an empty call ledger each time it is recreated. Port 3102 must be free.
 

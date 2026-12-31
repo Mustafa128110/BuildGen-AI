@@ -23,5 +23,6 @@ The [FYP-I schedule](../project-context.md#fyp-i-implementation-schedule) sets p
 | Implemented and verified | [F03 floor plan validation](../features/F03-validation.md), including exact historical brief linkage, transient draft reports and the edited adoption workflow on disposable PostgreSQL. |
 | Implemented and verified | [F05 interactive 2D editor](../features/F05-editor.md) uses persisted heads, canonical SVG edits and validation, with immutable save and stale-draft recovery. |
 | Implemented and verified | [F06 real-time 3D visualization](../features/F06-visualization.md) orbits the same saved or draft geometry, updates after committed edits, and retains the losing view during stale-save recovery. |
-| Implemented and verified on the feature branch | [F07 architectural measurements](../features/F07-measurements.md) shows the selected room's dimensions and polygon area from the committed snapshot, verified through resize, history, save, and reopen. |
-| Planned | The full FYP-I brief-to-3D workflow linked from the feature index. |
+| Implemented and verified on dev | [F07 architectural measurements](../features/F07-measurements.md) shows the selected room's dimensions and polygon area from the committed snapshot. Authored rooms were tested through resize and imported rooms through translation. |
+| Verified on dev with a live ResPlan worker | A confirmed structured brief with an entrance target generated an editable candidate, passed through F03 review and adoption, and reopened after a Studio edit, 3D review and save. See the [core workflow test](../../tests/README.md#live-resplan-core-workflow). |
+| Planned | F04, F08, F09 and F10 previews and the remaining structured visual-input workflow. |

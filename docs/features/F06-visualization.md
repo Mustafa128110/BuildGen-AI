@@ -2,7 +2,7 @@
 
 **Milestone** FYP-I core
 
-**Status** Implemented and verified on local `feature/f06-real-time-3d` from approved `dev` commit `0f7c2efd8c88e63e6225414d8b8d499dbb9df355`.
+**Status** Implemented on `dev` through PR #7 and verified in the [live ResPlan core workflow](../../tests/README.md#live-resplan-core-workflow).
 
 ## Start here and approved scope
 

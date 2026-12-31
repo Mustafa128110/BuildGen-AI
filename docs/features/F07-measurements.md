@@ -2,7 +2,7 @@
 
 **Milestone** FYP-I core
 
-**Status** Implemented locally on `feature/f07-measurements` from approved `dev` commit `e9afec9a4db2c7988ef1de53cb91f4c8fb5e34a9`.
+**Status** Implemented on `dev` through PR #8. Authored and imported readings are covered by the feature and [live core tests](../../tests/README.md#live-resplan-core-workflow).
 
 ## Start here and approved scope
 
@@ -14,7 +14,7 @@ Open a persisted plan from **Saved plans → Open in Studio** and select a room 
 | --- | --- |
 | [Saved plans entry](../../frontend/src/features/plan-revisions/plan-editor.tsx) and [StudioCanvasInner](../../frontend/src/features/studio/studio-page.tsx) | Open the current head in Studio and render the shared inspector on desktop and mobile. |
 | [CanonicalSheet](../../frontend/src/features/studio/canonical-sheet.tsx) and [useSavedStudio](../../frontend/src/features/studio/use-saved-studio.ts) | Select the room by stable ID and resolve it against the active committed snapshot. The sheet owns previews and the controller owns history, open, save, and conflict recovery. |
-| [measureRoom](../../frontend/src/features/studio/model/room-measurements.ts) and [canonicalRingAreaMm2](../../frontend/src/shared/contracts/geometry-guard.ts) | F07 owns the measurement result and dimension rule. The shared geometry guard owns v1 ring checks and the shoelace sum used by both geometry validation and F07. |
+| [measureZone](../../frontend/src/features/studio/model/room-measurements.ts) and [geometry guard](../../frontend/src/shared/contracts/geometry-guard.ts) | Measures authored rings and imported footprints from the same active snapshot. The shared geometry guard owns the ring-area calculation. |
 | [formatRoomMeasurements](../../frontend/src/features/studio/room-measurement-display.ts) and [SavedInspector](../../frontend/src/features/studio/saved-inspector.tsx) | Convert and format measurements, then render the approved rows below the room label alongside the existing snapshot identity. |
 | [Revision client](../../frontend/src/features/plan-revisions/client.ts), [Express](../../frontend/serve.mjs), [FastAPI revision routes](../../backend/buildgen_api/revision_routes.py), and [PostgreSQL revision store](../../backend/buildgen_api/revision_store.py) | Reuse the existing owner-scoped plan read and revision save. |
 
@@ -22,7 +22,7 @@ Open a persisted plan from **Saved plans → Open in Studio** and select a room 
 
 [StudioPlanSnapshot](../../frontend/src/features/studio/contracts.ts) belongs to F05 and carries canonical v1 geometry with either the revision ID or the draft token and base revision ID. F07 uses the room from that snapshot. Pointer previews leave readings on the committed geometry. A commit, undo, or redo recomputes them. Pending, failed, and stale saves keep the active draft readings, including while the latest revision is open for comparison. A successful save adopts the returned revision and resets history. Reopening loads the head. Select a room again to display its readings.
 
-Width is the rectangular span along X and depth is the span along Y. A validated ring is rectangular when its polygon area equals its bounding rectangle area, including when it has redundant collinear vertices. Area is half the shoelace cross-product sum, including the closing edge. A valid non-rectangular ring gets its numeric area and `Rectangular rooms only` for both dimensions. An unsupported ring reaching the derivation yields `Unavailable` for all three rows. An unreadable revision follows the existing Studio load error. A missing selection shows `Select a room to inspect it.`
+Width is the span along X and depth is the span along Y. For authored rings, the editor shows both dimensions when the polygon area equals the bounding rectangle area. A valid non-rectangular authored ring gets its numeric area and `Rectangular rooms only` for both dimensions. Imported footprints display dimensions marked `(bounding)` and floor area summed across their parts with holes subtracted. An unsupported authored ring yields `Unavailable` for all three rows. An unreadable revision follows the existing Studio load error. A missing selection shows `Select a room to inspect it.`
 
 The domain result retains mm and mm². The display formatter divides lengths by 1,000 and area by 1,000,000 and shows two decimal places in metres and square metres. Halfway values round up. The floor area represents the canonical layout zone before wall-face deductions. For the [two-room fixture](../../frontend/src/features/plan-revisions/data/two-room-plan.json), the living room measures `4.50 m × 6.00 m` and `27.00 m²`. The kitchen measures `3.50 m × 6.00 m` and `21.00 m²`. [Canonical v1 decision](../progress/decisions/0001-plan-revision-contract.md)
 
@@ -59,4 +59,4 @@ The owner approved updating only [`docs/diagrams/context/components/system.md`](
 
 ## Limitations and verification reference
 
-The browser acceptance uses synthetic plans, headless Chrome with software WebGL 2, and mobile touch emulation. Irregular and unsupported measurements are verified at the unit level. The implementation and evidence are local to `feature/f07-measurements`.
+The authored browser acceptance uses synthetic plans, headless Chrome with software WebGL 2, and mobile touch emulation. The live core test verifies the bounding dimensions and area on a ResPlan room. Unsupported measurements are verified at the unit level.
