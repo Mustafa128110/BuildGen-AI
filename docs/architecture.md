@@ -2,7 +2,7 @@
 
 ## Current checkout
 
-This baseline describes the local FastAPI working tree, which includes changes beyond Git commit `061a215`. Use a verified commit or tag when citing the architecture in an evaluation deliverable.
+This map describes the implemented React, FastAPI and PostgreSQL workflow. Use the linked feature handoffs and a verified commit or tag when citing the architecture in an evaluation deliverable.
 
 | Layer | Entry point and role |
 | --- | --- |

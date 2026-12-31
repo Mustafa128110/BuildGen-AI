@@ -2,7 +2,7 @@
 
 **Milestone** FYP-I core
 
-**Status** Implemented on `feature/f05-interactive-2d-editor` from the F03 merge at `3f30617738bf0e2cdb65e68e330c2c0926002d50`. GitHub `dev` and local `origin/dev` matched before the isolated worktree was created.
+**Status** Implemented on `dev`. PR #6 introduced saved-plan editing. The live ResPlan workflow now also verifies translation of an imported room.
 
 ## Workflow and UI
 
@@ -12,7 +12,7 @@
 4. Select **Save draft**. A successful save opens the returned head in place. The **Saved plans** link returns to the same plan. Reopen either workspace URL to see the saved head. Leaving a dirty page or reloading prompts before the tab draft is lost.
 5. On a stale save the local drawing and history stay available. **Review latest revision** opens a read-only comparison in the inspector with independently keyed findings. **Discard draft and reopen latest** asks for confirmation and reloads the current head. Reapply edits on that head and save again.
 
-Saved-plan mode has one active **2D Plan** viewport. The unscoped Studio and CAD routes retain the sample drawing, tools and Copilot. The markup regression refresh covers the approved Studio mode and the Saved plans entry link.
+Saved-plan mode opens in **2D PLAN** and can switch to the [F06 3D AXO](F06-visualization.md) view. The unscoped Studio and CAD routes retain the sample drawing, tools and Copilot.
 
 ## Code map
 
@@ -27,9 +27,9 @@ Saved-plan mode has one active **2D Plan** viewport. The unscoped Studio and CAD
 
 ## Geometry and history
 
-The canonical draft uses integer millimetres with X right and Y up. The SVG flips Y for display. A primary-pointer gesture captures the initial SVG screen transform and inverts it, including the sheet pan, zoom and fitted scale. The editor snaps total displacement to the nearest 10 mm, ties away from zero, so existing odd coordinates retain their offsets. The fitted SVG bounds are held across previews and draft history and recalculated for a newly loaded or saved head.
+The canonical draft uses local millimetres with X right and Y up. Authored coordinates are integers, and imported footprints may have fractional coordinates. The SVG flips Y for display. A primary-pointer gesture captures the initial SVG screen transform and inverts it, including the sheet pan, zoom and fitted scale. The editor snaps total displacement to the nearest 10 mm, ties away from zero, so existing odd or fractional coordinates retain their offsets. The fitted SVG bounds are held across previews and draft history and recalculated for a newly loaded or saved head.
 
-All canonical polygons render and can be inspected. Room edits apply to single axis-aligned rectangles. A body drag translates the room while preserving modeled wall contacts. A free resize moves one edge and fixes its opposite. A supported shared resize requires two rectangles on opposite sides of the same full edge with one coincident, unjoined wall. It moves both room edges and the directed wall together. Hosted opening IDs, wall reference, dimensions, sill and offset are carried unchanged.
+All canonical polygons render and can be inspected. Authored axis-aligned rectangles support translation and edge resize subject to modeled wall contacts. A free resize moves one edge and fixes its opposite. A supported shared resize requires two rectangles on opposite sides of the same full edge with one coincident, unjoined wall. It moves both room edges and the directed wall together. Hosted opening IDs, wall reference, dimensions, sill and offset are carried unchanged. Imported footprints support translation where it does not affect a modeled wall contact. They have no edge-resize handles.
 
 The editor rejects changed wall attachments, ambiguous modeled shared edges, joined or crossing shared walls, destination wall junctions, invalid openings, out-of-range geometry, and collapsed or inverted rectangles. Unmodeled relationships such as room overlap or containment are reported by F03 when the geometry remains structurally valid. A valid nonzero gesture adds one history entry. Cancellation, rejection and zero displacement preserve the previous snapshot. Undo and redo restore whole snapshots, a new commit drops redo, and geometry equal to the saved head is clean. Tab history contains geometry only. A successful save resets it.
 
@@ -109,4 +109,4 @@ The F05 task approved updates to exactly these context records.
 
 ## Limitations
 
-History lasts in the active tab until save, confirmed exit or reload. Conflict recovery uses comparison followed by manual reapplication. Supported gestures are rectangular moves and single-edge resizes, including the documented shared-wall case. Findings are informational. Konva integration, finding-to-canvas highlighting, F06, F07 and preview features are deferred. Verification is recorded on the local feature branch.
+History lasts in the active tab until save, confirmed exit or reload. Conflict recovery uses comparison followed by manual reapplication. Findings are informational. Konva integration and finding-to-canvas highlighting remain deferred. See the [live core workflow test](../../tests/README.md#live-resplan-core-workflow) for imported-room translation and the [F06](F06-visualization.md) and [F07](F07-measurements.md) handoffs for their Studio views.

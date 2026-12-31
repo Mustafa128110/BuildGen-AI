@@ -53,7 +53,7 @@ The owner approved updating [the candidate-review state chart](../diagrams/conte
 
 Verification on `feature/f01-adoption-validation-gate` from `dev` at `c0d4467`: the new browser regression reproduced the enabled checkbox after HTTP 503 on the baseline and passed with the fix. `npm test`, `npm run lint`, `npm run test:f01`, `npm run test:f03`, `npm run test:f01-ui`, `npm run test:f03-browser` and `npm run test:f03-postgres` passed. `npm run test:f01-browser` passed in fixture and authored retrieval modes on disposable PostgreSQL.
 
-`npm run test:geometry-postgres` passed seven of eight cases. The remaining case failed at the [Studio pan-position assertion](../../tests/plan-revisions/postgres/browser.test.mjs#L172) after switching from 3D to 2D. The failure reproduced in a serial rerun and on the unchanged `dev` application. Its cause remains unverified.
+`npm run test:geometry-postgres` initially passed seven of eight cases. The remaining Studio pan-position assertion also failed on the unchanged `dev` application. [The Studio timing fix](F06-visualization.md#pan-position-test-timing) resolved the test failure in PR #12.
 
 Verification from `dev` at `88db775`: `npm test` passed. On the disposable PostgreSQL stack, `npm run test:f01-postgres` passed, `npm run test:f01-browser` passed both routes in fixture and retrieval modes, and `npm run test:f02-browser` and `npm run test:f03-browser` each passed three cases. The chat browser case stubs the assistant reply and runs the confirmed brief, generation, validation, acknowledgement, adoption and save through the running app. Live Qwen and ResPlan acceptance was outside this run.
 
@@ -130,3 +130,7 @@ During acceptance, longer brief option labels exposed a mobile grid overflow. Sa
 ## Approved diagram paths
 
 The nine approved Markdown contexts were updated from code, migrations and fixtures. [Candidate review](../diagrams/context/states/candidate-review.md), [brief to adopted plan](../diagrams/context/activities/brief-to-adopted-plan.md), [components](../diagrams/context/components/system.md), [ERD](../diagrams/context/erd.md), [class](../diagrams/context/class.md), [plan draft](../diagrams/context/states/plan-draft.md), [save revision](../diagrams/context/sequences/save-revision.md), [request candidate](../diagrams/context/sequences/request-floor-plan-candidate.md) and [index](../diagrams/index.md).
+
+## Core workflow audit
+
+The [live ResPlan core workflow](../../tests/README.md#live-resplan-core-workflow) passed through the structured route with the actual worker and disposable PostgreSQL. The optional chat test also verifies that an unavailable assistant retains the user's message, leaves the direct route available, and issues no project or brief writes before handoff. Live Qwen was outside the audit. The adoption gap found in the audit was resolved by PR #11. See the [validation gate](#validation-gate-for-candidate-adoption) and [candidate-review state chart](../diagrams/context/states/candidate-review.md).

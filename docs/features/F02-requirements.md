@@ -1,7 +1,7 @@
 # F02 · Custom design requirements
 
 **Milestone:** FYP-I core  
-**Status:** Implemented on `feature/f02-design-requirements` from `origin/dev` at `b4a1a2b`. Verification references below use the local working tree.
+**Status:** Implemented on `dev` through PR #3. The F01 chat handoff also uses this editor for explicit review and confirmation.
 
 ## Start here
 
